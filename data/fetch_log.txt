@@ -1,24 +1,24 @@
-Run 2026-12-21 18:56 IST (offline)
-repo           rbi_home:repo                cached; cache 1 pts
-wacr           fred:IRSTCI01INM156N         cached; cache 0 pts
-crr            rbi_home:crr                 cached; cache 1 pts
-slr            rbi_home:slr                 cached; cache 1 pts
-tbill91        rbi_home:tbill91             cached; cache 1 pts
-cpi            fred:INDCPIALLMINMEI         cached; cache 0 pts
-gdp            fred:NGDPRNSAXDCINQ          cached; cache 0 pts
-iip            fred:INDPROINDMISMEI         cached; cache 0 pts
-m3             fred:MABMM301INM189S         cached; cache 0 pts
-gsec10         fred:INDIRLTLT01STM          cached; cache 0 pts
-gsec10         rbi_home:gsec10              cached; cache 1 pts
-usdinr         fred:DEXINUS                 cached; cache 0 pts
-usdinr         rbi_home:usdinr              cached; cache 1 pts
-usdinr         yahoo:INR=X                  cached; cache 2601 pts
-cad            worldbank:BN.CAB.XOKA.GD.ZS  cached; cache 51 pts
-us10y          fred:DGS10                   cached; cache 0 pts
-us10y          yahoo:^TNX                   cached; cache 2514 pts
-fedfunds       fred:FEDFUNDS                cached; cache 0 pts
-dxy            yahoo:DX-Y.NYB               cached; cache 2515 pts
-brent          fred:DCOILBRENTEU            cached; cache 0 pts
-brent          yahoo:BZ=F                   cached; cache 2516 pts
-vix            yahoo:^INDIAVIX              cached; cache 2451 pts
-imf_gdp        imf:NGDP_RPCH                cached; cache 0 pts
+Run 2026-12-21 19:34 IST
+repo           rbi_home:repo                ok (1 pts); cache 1 pts
+wacr           fred:IRSTCI01INM156N         failed: The read operation timed out; cache 0 pts
+crr            rbi_home:crr                 ok (1 pts); cache 1 pts
+slr            rbi_home:slr                 ok (1 pts); cache 1 pts
+tbill91        rbi_home:tbill91             ok (1 pts); cache 1 pts
+cpi            fred:INDCPIALLMINMEI         failed: skipped, site unreachable earlier this run (The read operation timed out); cache 0 pts
+gdp            fred:NGDPRNSAXDCINQ          failed: skipped, site unreachable earlier this run (The read operation timed out); cache 0 pts
+iip            fred:INDPROINDMISMEI         failed: skipped, site unreachable earlier this run (The read operation timed out); cache 0 pts
+m3             fred:MABMM301INM189S         failed: skipped, site unreachable earlier this run (The read operation timed out); cache 0 pts
+gsec10         fred:INDIRLTLT01STM          failed: skipped, site unreachable earlier this run (The read operation timed out); cache 0 pts
+gsec10         rbi_home:gsec10              ok (1 pts); cache 1 pts
+usdinr         fred:DEXINUS                 failed: skipped, site unreachable earlier this run (The read operation timed out); cache 0 pts
+usdinr         rbi_home:usdinr              ok (1 pts); cache 1 pts
+usdinr         yahoo:INR=X                  ok (2601 pts); cache 2601 pts
+cad            worldbank:BN.CAB.XOKA.GD.ZS  ok (51 pts); cache 51 pts
+us10y          fred:DGS10                   failed: skipped, site unreachable earlier this run (The read operation timed out); cache 0 pts
+us10y          yahoo:^TNX                   ok (2513 pts); cache 2515 pts
+fedfunds       fred:FEDFUNDS                failed: skipped, site unreachable earlier this run (The read operation timed out); cache 0 pts
+dxy            yahoo:DX-Y.NYB               ok (2515 pts); cache 2515 pts
+brent          fred:DCOILBRENTEU            failed: skipped, site unreachable earlier this run (The read operation timed out); cache 0 pts
+brent          yahoo:BZ=F                   ok (2516 pts); cache 2516 pts
+vix            yahoo:^INDIAVIX              ok (2451 pts); cache 2451 pts
+imf_gdp        imf:NGDP_RPCH                failed: HTTP Error 403: Forbidden; cache 0 pts
