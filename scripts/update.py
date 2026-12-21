@@ -138,6 +138,18 @@ def fetch_rbi_home(field):
 
 
 def fetch_fred(series):
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key:   # official API (free key, stored as a GitHub secret) - reliable from servers
+        url = (f"https://api.stlouisfed.org/fred/series/observations?series_id={series}"
+               f"&api_key={key}&file_type=json")
+        j = json.loads(http_get(url, timeout=60))
+        out = {}
+        for o in j.get("observations", []):
+            if o.get("value") not in (".", "", None):
+                out[d(o["date"])] = float(o["value"])
+        if not out:
+            raise ValueError("no observations")
+        return out
     txt = http_get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}", timeout=60)
     out = {}
     for row in list(csv.reader(txt.splitlines()))[1:]:
