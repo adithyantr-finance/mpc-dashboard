@@ -95,6 +95,20 @@ To test: **Actions → Update data and publish dashboard → Run workflow**, tic
 
 **Release dates** are in `scripts/calendar_rules.py`. When the RBI announces the MPC schedule for a new year, add the decision days to `MPC_DATES` in that file.
 
+## 3c. MPC decision panel
+
+Open the **🗳️ MPC decision panel** tab (or add `#mpc` to the address). It shows:
+
+- **Evidence balance**: every indicator's textbook lean (Hike +1, Hold 0, Cut −1), grouped into five pillars weighted 30/25/20/15/10 (inflation today, inflation outlook, growth, external & global, stance & liquidity), giving one score from −1 to +1.
+- **Policy rule check**: a Taylor-type rule, r* + π + 0.5(π − 4) + 0.5(growth − potential), compared with today's repo rate. r*, potential growth and the inflation measure can be changed.
+- **Where policy stands**: the repo rate, real rates against the neutral rate, and liquidity.
+- **Your vote**: pick the repo decision and stance, write your notes, and get a ready-made member's statement (copy, download or print to PDF).
+- **Past votes vs the RBI**: once the RBI announces its decision, each vote you made is marked as the same, the same direction, or different.
+
+Use **⚖️ Adjust pillar weights** to set your own weights. The score, the lean and your statement update straight away.
+
+Votes and notes are saved **in your browser only**: nothing is uploaded, and they don't move to another device. Open, edit or delete them under *Your past votes*. Clearing your browser's site data also erases them, so keep important statements with **Download .txt** or **Print / PDF**.
+
 ## 4. Using it on your own computer
 
 Double-click `index.html`. It opens in your browser with the last downloaded data, with no internet or server needed.

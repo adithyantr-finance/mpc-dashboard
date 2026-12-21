@@ -41,6 +41,12 @@
 </header>
 
 <main>
+  <nav class="viewtabs" role="tablist" aria-label="Views">
+    <button role="tab" data-view="dash" aria-selected="true">📊 Indicators</button>
+    <button role="tab" data-view="mpc" aria-selected="false">🗳️ MPC decision panel</button>
+  </nav>
+
+  <div id="dash-view">
   <section class="overview" id="overview" aria-label="Overview"></section>
 
   <nav class="filters" aria-label="Filters">
@@ -49,6 +55,9 @@
   </nav>
 
   <div id="sections"></div>
+  </div>
+
+  <section id="mpc-view" aria-label="MPC decision panel" hidden></section>
 
   <footer class="foot muted small">
     Data: RBI, MoSPI, FBIL, Ministry of Commerce, IMD, CWC, Ministry of Agriculture, S&amp;P Global/HSBC, NSDL, IMF, World Bank, FRED, Yahoo Finance.
@@ -92,5 +101,6 @@
 <script src="assets/config.js"></script>
 <script src="data/dashboard.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/mpc.js"></script>
 </body>
 </html>

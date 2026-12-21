@@ -402,6 +402,9 @@
   });
   $("#guide-btn").onclick = () => { lastFocus = document.activeElement; showDrawer("#guide"); };
 
+  // shared with the MPC decision panel (assets/mpc.js)
+  window.MPCUI = { D, byId, esc, fmtVal, fmtDate, fmtNum, pill, openDetail };
+
   // ---------------------------------------------------------------- go
   renderOverview();
   renderChips();
