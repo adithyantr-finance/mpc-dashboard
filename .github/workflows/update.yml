@@ -7,6 +7,11 @@ on:
   push:
     branches: [main]          # rebuild whenever you edit a manual CSV or the page
   workflow_dispatch:          # "Run workflow" button in the Actions tab
+    inputs:
+      test_email:
+        description: "Send a test email"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -34,6 +39,14 @@ jobs:
         run: python scripts/update.py
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+
+      - name: Send email alerts
+        continue-on-error: true    # a mail problem must never stop the dashboard update
+        run: python scripts/notify.py ${{ inputs.test_email && '--test' || '' }}
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
 
       - name: Save refreshed data to the repository
         run: |
