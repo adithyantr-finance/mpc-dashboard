@@ -32,6 +32,8 @@ jobs:
 
       - name: Fetch data and build dashboard
         run: python scripts/update.py
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
 
       - name: Save refreshed data to the repository
         run: |
