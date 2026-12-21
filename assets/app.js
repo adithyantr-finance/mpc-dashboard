@@ -92,7 +92,7 @@
       <div class="widget"><h2>Key numbers</h2>
         <div class="key-tiles">${key.map((i) => `<button data-open="${i.id}"><span class="k">${esc(i.name.replace(/ \(.*\)/, ""))}</span>
           <span class="v">${i.last != null ? fmtVal(i, i.last) : "-"}</span></button>`).join("")}</div>
-        <p class="note">Next MPC meeting: 3–5 Feb 2027</p>
+        <p class="note">Next MPC decision: ${esc((byId.repo && byId.repo.next_release) || "see RBI schedule")}</p>
       </div>`;
     $("#overview").querySelectorAll("[data-status]").forEach((b) => (b.onclick = () => { state.status = b.dataset.status; renderChips(); renderSections(); }));
     $("#overview").querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openDetail(b.dataset.open)));

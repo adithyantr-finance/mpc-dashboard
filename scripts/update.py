@@ -19,6 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog import INDICATORS, GROUPS  # noqa: E402
+import calendar_rules  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -314,10 +315,14 @@ STALE_DAYS = {"D": 45, "W": 21, "F": 40, "M": 75, "Q": 200, "H": 400, "A": 800, 
 
 
 def next_release(ind):
+    eid = calendar_rules.event_of(ind["id"])
+    if eid:
+        nd = calendar_rules.next_date(eid, TODAY)
+        if nd:
+            t = calendar_rules.EVENTS[eid]["time"]
+            return nd.strftime("%d %b %Y") + (f" ({t})" if t else "")
     if ind["next_hint"]:
         return ind["next_hint"]
-    if ind["id"] == "gdp":
-        return None
     rd = ind["release_day"]
     if rd:
         y, m = TODAY.year, TODAY.month
@@ -418,6 +423,7 @@ def main():
         meta["series"] = [[dt.isoformat(), round(v, 4)] for dt, v in pts]
         meta["notes"] = notes
         meta["manual_points"] = sum(1 for dt, _ in pts if origin.get(dt) == "manual")
+        meta["last_origin"] = origin.get(pts[-1][0]) if pts else None
         if ind["forecast_years"]:
             meta["forecast_from"] = TODAY.year
             cur = [p for p in pts if p[0].year == TODAY.year]
