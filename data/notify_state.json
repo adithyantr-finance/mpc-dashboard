@@ -1,0 +1,190 @@
+{
+ "ind": {
+  "repo": {
+   "last_date": "2026-12-21",
+   "last": 6.0,
+   "status": "info"
+  },
+  "laf": {
+   "last_date": null,
+   "last": null,
+   "status": "nodata"
+  },
+  "wacr": {
+   "last_date": "2026-11-01",
+   "last": 5.75,
+   "status": "info"
+  },
+  "wacr_spread": {
+   "last_date": "2026-11-01",
+   "last": 25.0,
+   "status": "bad"
+  },
+  "crr": {
+   "last_date": "2026-12-21",
+   "last": 3.0,
+   "status": "info"
+  },
+  "slr": {
+   "last_date": "2026-12-21",
+   "last": 18.0,
+   "status": "info"
+  },
+  "tbill91": {
+   "last_date": "2026-12-21",
+   "last": 6.1342,
+   "status": "info"
+  },
+  "real_rate": {
+   "last_date": "2026-11-01",
+   "last": -0.6699999999999999,
+   "status": "bad"
+  },
+  "term_spread": {
+   "last_date": "2026-12-21",
+   "last": 122.89000000000003,
+   "status": "good"
+  },
+  "cpi": {
+   "last_date": "2026-11-01",
+   "last": 6.17,
+   "status": "bad"
+  },
+  "core": {
+   "last_date": "2026-10-01",
+   "last": 4.5,
+   "status": "good"
+  },
+  "food": {
+   "last_date": "2026-11-01",
+   "last": 9.04,
+   "status": "bad"
+  },
+  "fuel": {
+   "last_date": null,
+   "last": null,
+   "status": "nodata"
+  },
+  "infl_exp": {
+   "last_date": null,
+   "last": null,
+   "status": "nodata"
+  },
+  "gdp": {
+   "last_date": "2026-09-30",
+   "last": 7.9,
+   "status": "good"
+  },
+  "iip": {
+   "last_date": "2023-01-01",
+   "last": 5.552647300770763,
+   "status": "nodata"
+  },
+  "pmi": {
+   "last_date": "2026-11-01",
+   "last": 55.7,
+   "status": "good"
+  },
+  "credit": {
+   "last_date": null,
+   "last": null,
+   "status": "nodata"
+  },
+  "m3": {
+   "last_date": "2018-12-01",
+   "last": 9.648435526344157,
+   "status": "nodata"
+  },
+  "gsec10": {
+   "last_date": "2026-12-21",
+   "last": 7.2289,
+   "status": "info"
+  },
+  "usdinr": {
+   "last_date": "2026-12-21",
+   "last": 92.36000061035156,
+   "status": "watch"
+  },
+  "fpi": {
+   "last_date": null,
+   "last": null,
+   "status": "nodata"
+  },
+  "fxres": {
+   "last_date": "2026-12-11",
+   "last": 702.04,
+   "status": "info"
+  },
+  "trade": {
+   "last_date": "2026-10-01",
+   "last": 39.9,
+   "status": "bad"
+  },
+  "cad": {
+   "last_date": "2025-12-31",
+   "last": -0.517469460281285,
+   "status": "good"
+  },
+  "monsoon": {
+   "last_date": null,
+   "last": null,
+   "status": "nodata"
+  },
+  "reservoir": {
+   "last_date": null,
+   "last": null,
+   "status": "nodata"
+  },
+  "kharif": {
+   "last_date": null,
+   "last": null,
+   "status": "nodata"
+  },
+  "us10y": {
+   "last_date": "2026-12-21",
+   "last": 5.0279998779296875,
+   "status": "bad"
+  },
+  "fedfunds": {
+   "last_date": "2026-11-01",
+   "last": 3.88,
+   "status": "info"
+  },
+  "dxy": {
+   "last_date": "2026-12-21",
+   "last": 106.14199829101562,
+   "status": "bad"
+  },
+  "brent": {
+   "last_date": "2026-12-21",
+   "last": 88.54000091552734,
+   "status": "watch"
+  },
+  "vix": {
+   "last_date": "2026-12-21",
+   "last": 13.614999771118164,
+   "status": "good"
+  },
+  "imf_gdp": {
+   "last_date": null,
+   "last": null,
+   "status": "nodata"
+  },
+  "rbi_cpi_proj": {
+   "last_date": "2026-12-04",
+   "last": 5.3,
+   "status": "watch"
+  },
+  "rbi_gdp_proj": {
+   "last_date": "2026-12-04",
+   "last": 7.5,
+   "status": "good"
+  },
+  "gnpa": {
+   "last_date": "2026-03-31",
+   "last": 1.8,
+   "status": "good"
+  }
+ },
+ "sent": {}
+}
