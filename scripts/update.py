@@ -214,6 +214,9 @@ def _run_source(ind, src):
         return fetch_rbi_home(src[1])
     if kind == "fred":
         pts = fetch_fred(src[1])
+        if ind["freq"] == "Q":   # FRED dates a quarter by its first day; use the quarter's last day (like manual entries)
+            pts = {(date(dt.year + (dt.month + 2) // 12, (dt.month + 2) % 12 + 1, 1) - timedelta(days=1)): v
+                   for dt, v in pts.items()}
         return yoy(pts) if src[2] == "yoy" else pts
     if kind == "worldbank":
         return fetch_worldbank(src[1])
@@ -234,7 +237,10 @@ def collect(ind, log):
         if not OFFLINE:
             try:
                 fresh = run_source(ind, src)
-                cached.update(fresh)                 # keep history, add/overwrite new points
+                if src[0] == "rbi_home":
+                    cached.update(fresh)             # daily snapshots: build history up over time
+                else:
+                    cached = fresh                   # full-history sources: replace (also drops revised points)
                 write_cache(cache_path, cached)
                 status = f"ok ({len(fresh)} pts)"
             except Exception as e:                   # noqa: BLE001 - any failure just falls back to cache
@@ -304,7 +310,7 @@ def value_near(pts, target):
     return best
 
 
-STALE_DAYS = {"D": 10, "W": 21, "F": 40, "M": 75, "Q": 200, "H": 400, "A": 800, "E": 9999, "S": 9999}
+STALE_DAYS = {"D": 45, "W": 21, "F": 40, "M": 75, "Q": 200, "H": 400, "A": 800, "E": 9999, "S": 9999}
 
 
 def next_release(ind):
@@ -365,6 +371,10 @@ def analyse(ind, pts):
         info["status_text"] = "Status needs about 3 months of history - it will appear as data builds up"
     if (TODAY - last_dt).days > STALE_DAYS.get(ind["freq"], 9999) and not ind["forecast_years"]:
         info["stale"] = True
+        if (TODAY - last_dt).days > 400:   # far too old to judge the economy today
+            info["status"], info["signal"] = "nodata", "none"
+            info["status_text"] = (f"Latest available figure is from {last_dt.strftime('%b %Y')} - too old to judge today's economy. "
+                                   + (f"Add recent values in data/manual/{ind['id']}.csv." if ind["manual"] else ""))
     return pts, info
 
 
