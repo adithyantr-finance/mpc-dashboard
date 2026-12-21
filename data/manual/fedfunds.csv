@@ -1,0 +1,4 @@
+# US Fed Funds Rate  (unit:%)
+# Source: Federal Reserve / FRED - https://fred.stlouisfed.org/series/FEDFUNDS
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note

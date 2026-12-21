@@ -1,0 +1,15 @@
+# Cash Reserve Ratio (CRR)  (unit:%)
+# Source: Reserve Bank of India - https://www.rbi.org.in/
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note
+2013-02-09,4.0,
+2020-03-28,3.0,COVID relief
+2021-03-27,3.5,
+2021-05-22,4.0,
+2022-05-21,4.5,
+2024-12-14,4.25,
+2024-12-28,4.0,
+2025-09-06,3.75,Tranche 1 of 100 bp cut
+2025-10-04,3.5,
+2025-11-01,3.25,
+2025-11-29,3.0,

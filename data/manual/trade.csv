@@ -1,0 +1,5 @@
+# Merchandise Trade Deficit  (unit: $ bn)
+# Source: Ministry of Commerce & Industry - https://commerce.gov.in/trade-statistics/
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note
+2026-10,39.9,Ministry of Commerce

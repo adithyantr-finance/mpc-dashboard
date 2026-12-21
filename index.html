@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student MPC Dashboard - India</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  // apply saved theme / text size before first paint
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Student MPC Dashboard <span class="muted">· India</span></h1>
+    <p class="muted small" id="updated">Loading…</p>
+  </div>
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search indicators…" aria-label="Search indicators">
+    <label class="ctl">Theme
+      <select id="theme" aria-label="Theme">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="sepia">Sepia</option>
+        <option value="contrast">High contrast</option>
+      </select>
+    </label>
+    <div class="ctl size" role="group" aria-label="Text size">
+      <button id="size-down" title="Smaller text">A−</button>
+      <button id="size-reset" title="Default text size">A</button>
+      <button id="size-up" title="Larger text">A+</button>
+    </div>
+    <button id="guide-btn" class="ghost">How to use</button>
+  </div>
+</header>
+
+<main>
+  <section class="overview" id="overview" aria-label="Overview"></section>
+
+  <nav class="filters" aria-label="Filters">
+    <div class="chips" id="group-chips"></div>
+    <div class="chips" id="status-chips"></div>
+  </nav>
+
+  <div id="sections"></div>
+
+  <footer class="foot muted small">
+    Data: RBI, MoSPI, FBIL, Ministry of Commerce, IMD, CWC, Ministry of Agriculture, S&amp;P Global/HSBC, NSDL, IMF, World Bank, FRED, Yahoo Finance.
+    Status colours use the RBI's targets and long-run ranges; they are learning aids, not official assessments.
+  </footer>
+</main>
+
+<div id="detail" class="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" hidden>
+  <div class="drawer-backdrop" data-close></div>
+  <div class="drawer-panel" tabindex="-1"></div>
+</div>
+
+<div id="guide" class="drawer" role="dialog" aria-modal="true" aria-label="How to use" hidden>
+  <div class="drawer-backdrop" data-close></div>
+  <div class="drawer-panel guide" tabindex="-1">
+    <div class="d-head"><h2>How to use this dashboard</h2><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+    <h3>Reading a card</h3>
+    <ul>
+      <li><b>Big number</b>: the latest published value, with the period it refers to.</li>
+      <li><b>Arrow line</b>: change from the previous release. It is <span class="t-good">green</span> when the move is good for the economy and <span class="t-bad">red</span> when it is bad, using each indicator's own rule.</li>
+      <li><b>Status pill</b>: ✔ Good, ▲ Watch, ✖ Bad, compared with the RBI target or historical healthy range. ● Info means the number has no good or bad level by itself (for example, the repo rate).</li>
+      <li><b>Frequency badge</b>: how often the data is published. "Next release" estimates when it is due.</li>
+      <li>Click a card for the chart, history, explanation and a link to the original data provider.</li>
+    </ul>
+    <h3>Preparing your MPC vote</h3>
+    <ol>
+      <li><b>Inflation first.</b> Check headline CPI against the 4% target and the 2–6% band, then core (demand-driven?) versus food and fuel (supply shocks?).</li>
+      <li><b>Look forward.</b> Check the RBI projection, household expectations, the monsoon and reservoirs, Brent and the rupee. Policy works with a 4–6 quarter lag.</li>
+      <li><b>Growth.</b> Check GDP against potential (~6.5–7%), PMI, IIP and credit growth.</li>
+      <li><b>Stance check.</b> Is the real policy rate above or below neutral (~1–1.5%)? Is liquidity (LAF, WACR–Repo spread) consistent with that stance?</li>
+      <li><b>External constraints.</b> Check US yields, the Fed, DXY, FPI flows and reserves.</li>
+      <li>The <b>Signal tally</b> counts each indicator's textbook lean (hike / hold / cut). It is a starting point for discussion, not an answer. Weigh the indicators; don't just count them.</li>
+    </ol>
+    <h3>Updating data yourself</h3>
+    <p>Indicators marked <span class="badge">Manual</span> have no free automatic feed. When you get the release email, add one line to <code>data/manual/&lt;id&gt;.csv</code> on GitHub (the card's detail page shows the exact file):</p>
+    <pre>2026-12,6.21,MoSPI release 12-Jan-2027</pre>
+    <p>Use <code>YYYY-MM</code> for monthly figures and <code>YYYY-MM-DD</code> otherwise. The dashboard rebuilds itself within a few minutes.</p>
+  </div>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="data/dashboard.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Real GDP Growth (YoY)  (unit:%)
+# Source: MoSPI - National Accounts - https://www.mospi.gov.in/
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note
+2026-09-30,7.9,"Q2 FY2026-27, per RBI MPC resolution 04-Dec-2026"

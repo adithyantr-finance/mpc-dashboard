@@ -1,0 +1,4 @@
+# Bank Credit Growth (YoY)  (unit:%)
+# Source: RBI - Weekly Statistical Supplement - https://www.rbi.org.in/Scripts/WSSView.aspx
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note

@@ -1,0 +1,6 @@
+# Foreign Exchange Reserves  (unit: $ bn)
+# Source: RBI - Weekly Statistical Supplement - https://www.rbi.org.in/Scripts/WSSView.aspx
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note
+2026-12-04,698.59,RBI WSS
+2026-12-11,702.04,RBI WSS

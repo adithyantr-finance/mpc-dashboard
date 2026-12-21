@@ -1,0 +1,4 @@
+# Fuel Inflation (CPI Fuel & Light, YoY)  (unit:%)
+# Source: MoSPI - CPI Fuel & Light - https://www.mospi.gov.in/
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note

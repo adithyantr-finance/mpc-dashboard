@@ -1,0 +1,4 @@
+# Net FPI Flows (Equity + Debt)  (unit: $ bn)
+# Source: NSDL - FPI Monitor - https://www.fpi.nsdl.co.in/
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note

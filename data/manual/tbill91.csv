@@ -1,0 +1,4 @@
+# 91-Day Treasury Bill Yield  (unit:%)
+# Source: Reserve Bank of India - https://www.rbi.org.in/
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note

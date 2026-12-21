@@ -1,0 +1,4 @@
+# Reservoir Live Storage (% of capacity)  (unit:%)
+# Source: Central Water Commission - https://cwc.gov.in/en/reservoir-level-storage-bulletin
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note

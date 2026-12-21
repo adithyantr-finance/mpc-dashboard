@@ -1,0 +1,6 @@
+# Food Inflation (CFPI, YoY)  (unit:%)
+# Source: MoSPI - Consumer Food Price Index - https://www.mospi.gov.in/
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note
+2026-10,8.94,MoSPI CFPI
+2026-11,9.04,MoSPI CFPI (provisional)

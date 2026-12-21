@@ -1,0 +1,29 @@
+# Policy Repo Rate  (unit:%)
+# Source: Reserve Bank of India - https://www.rbi.org.in/Scripts/Annualpolicy.aspx
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note
+2015-09-29,6.75,RBI policy
+2016-04-05,6.5,
+2016-10-04,6.25,First MPC meeting
+2017-08-02,6.0,
+2018-06-06,6.25,
+2018-08-01,6.5,
+2019-02-07,6.25,
+2019-04-04,6.0,
+2019-06-06,5.75,
+2019-08-07,5.4,
+2019-10-04,5.15,
+2020-03-27,4.4,COVID off-cycle cut
+2020-05-22,4.0,COVID off-cycle cut
+2022-05-04,4.4,Off-cycle hike
+2022-06-08,4.9,
+2022-08-05,5.4,
+2022-09-30,5.9,
+2022-12-07,6.25,
+2023-02-08,6.5,
+2025-02-07,6.25,
+2025-04-09,6.0,
+2025-06-06,5.5,50 bp cut
+2025-12-05,5.25,
+2026-10-01,5.5,Oct-2026 MPC hike; exact date approximate - please verify
+2026-12-04,6.0,"RBI MPC resolution 04-Dec-2026: +50 bp, stance calibrated tightening"

@@ -1,0 +1,4 @@
+# Kharif Sowing Area (% change YoY)  (unit:%)
+# Source: Ministry of Agriculture & Farmers Welfare - https://agriwelfare.gov.in/
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note

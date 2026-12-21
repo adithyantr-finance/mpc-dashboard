@@ -1,0 +1,412 @@
+/* Student MPC Dashboard - front end (no external libraries) */
+(function () {
+  "use strict";
+  const D = window.DASHBOARD;
+  const CFG = window.DASH_CONFIG || {};
+  const $ = (s, el) => (el || document).querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  if (!D) { $("#updated").textContent = "No data file found (data/dashboard.js). Run scripts/update.py."; return; }
+
+  const IND = D.indicators;
+  const byId = Object.fromEntries(IND.map((i) => [i.id, i]));
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const FREQ = { D: "Daily", W: "Weekly", F: "Fortnightly", M: "Monthly", Q: "Quarterly", H: "Half-yearly", A: "Annual", E: "Per event", S: "Seasonal" };
+  const STATUS = {
+    good: { icon: "✔", label: "Good" }, watch: { icon: "▲", label: "Watch" }, bad: { icon: "✖", label: "Bad" },
+    info: { icon: "●", label: "Info" }, nodata: { icon: "○", label: "No data yet" },
+  };
+  const SIGNAL = { hike: "Hike", hold: "Hold", cut: "Cut", none: "-" };
+  const state = { group: "all", status: "all", q: "" };
+
+  // ---------------------------------------------------------------- formatting
+  const pd = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+  function fmtDate(iso, freq) {
+    if (!iso) return "-";
+    const dt = pd(iso), y = dt.getUTCFullYear(), m = dt.getUTCMonth(), d = dt.getUTCDate();
+    if (freq === "A") return String(y);
+    if (freq === "M") return `${MONTHS[m]} ${y}`;
+    if (freq === "Q") { const s = m - 2; return s >= 0 ? `${MONTHS[s]}–${MONTHS[m]} ${y}` : `${MONTHS[m]} ${y}`; }
+    if (freq === "H") return `${MONTHS[m]} ${y}`;
+    return `${d} ${MONTHS[m]} ${y}`;
+  }
+  function fmtNum(v, dp) {
+    if (v == null || isNaN(v)) return "-";
+    return Number(v).toLocaleString("en-IN", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  }
+  const unitHtml = (i) => (i.unit ? `<span class="unit">${esc(i.unit.trim())}</span>` : "");
+  const fmtVal = (i, v) => `${fmtNum(v, i.dp)}${i.unit ? (i.unit.startsWith(" ") ? " " : "") + i.unit.trim() : ""}`;
+
+  // is this change good or bad for the economy?
+  function deltaClass(i, diff) {
+    if (!diff || i.up === "depends") return "";
+    return (diff > 0) === (i.up === "good") ? "good" : "bad";
+  }
+  function deltaText(i) {
+    if (i.prev == null || i.last == null) return "";
+    const diff = i.last - i.prev;
+    const arrow = diff > 0 ? "▲" : diff < 0 ? "▼" : "■";
+    const pts = i.unit.trim() === "%" ? " pp" : (i.unit.trim() ? " " + i.unit.trim() : "");
+    const when = i.step ? `since ${fmtDate(i.changed_on, "D")}` : `vs ${fmtDate(i.prev_date, i.freq)}`;
+    const txt = diff === 0 ? `No change ${when}` : `${arrow} ${fmtNum(Math.abs(diff), i.dp)}${pts} ${when}`;
+    return `<span class="delta ${deltaClass(i, diff)}">${txt}</span>`;
+  }
+  const pill = (st) => { const s = STATUS[st] || STATUS.nodata; return `<span class="pill ${st}"><span class="dot" aria-hidden="true">${s.icon}</span>${s.label}</span>`; };
+
+  // ---------------------------------------------------------------- theme / text size
+  const root = document.documentElement;
+  $("#theme").value = root.getAttribute("data-theme") || "light";
+  $("#theme").addEventListener("change", (e) => { root.setAttribute("data-theme", e.target.value); localStorage.setItem("mpc-theme", e.target.value); rerenderOpenChart(); });
+  const setSize = (px) => { px = Math.max(12, Math.min(24, px)); root.style.fontSize = px + "px"; localStorage.setItem("mpc-size", px); rerenderOpenChart(); };
+  const curSize = () => parseFloat(getComputedStyle(root).fontSize);
+  $("#size-up").onclick = () => setSize(curSize() + 1);
+  $("#size-down").onclick = () => setSize(curSize() - 1);
+  $("#size-reset").onclick = () => setSize(16);
+  $("#search").addEventListener("input", (e) => { state.q = e.target.value.toLowerCase(); renderSections(); });
+  $("#updated").textContent = `Data built ${D.generated} · ${IND.length} indicators`;
+
+  // ---------------------------------------------------------------- overview widgets
+  function renderOverview() {
+    const counts = { good: 0, watch: 0, bad: 0, info: 0, nodata: 0 };
+    const sig = { hike: 0, hold: 0, cut: 0 };
+    IND.forEach((i) => { counts[i.status || "nodata"]++; if (sig[i.signal] != null) sig[i.signal]++; });
+    const tot = sig.hike + sig.hold + sig.cut || 1;
+    const key = ["repo", "cpi", "real_rate", "gdp"].map((id) => byId[id]).filter(Boolean);
+    $("#overview").innerHTML = `
+      <div class="widget"><h2>Health check</h2>
+        <div class="tally">${["good", "watch", "bad", "info", "nodata"].map((s) =>
+          `<button data-status="${s}" title="Show only ${STATUS[s].label}">${pill(s)}<span class="num">${counts[s]}</span></button>`).join("")}</div>
+      </div>
+      <div class="widget"><h2>Signal tally (textbook lean)</h2>
+        <div class="tally">
+          <div><span class="num">${sig.hike}</span><span class="muted small">Hike</span></div>
+          <div><span class="num">${sig.hold}</span><span class="muted small">Hold</span></div>
+          <div><span class="num">${sig.cut}</span><span class="muted small">Cut</span></div>
+        </div>
+        <div class="stackbar" role="img" aria-label="Hike ${sig.hike}, Hold ${sig.hold}, Cut ${sig.cut}">
+          <span style="width:${(100 * sig.hike) / tot}%;background:var(--bad)"></span>
+          <span style="width:${(100 * sig.hold) / tot}%;background:var(--info)"></span>
+          <span style="width:${(100 * sig.cut) / tot}%;background:var(--series)"></span>
+        </div>
+        <p class="note">Each indicator's lean on its own. Weigh them; don't just count them.</p>
+      </div>
+      <div class="widget"><h2>Key numbers</h2>
+        <div class="key-tiles">${key.map((i) => `<button data-open="${i.id}"><span class="k">${esc(i.name.replace(/ \(.*\)/, ""))}</span>
+          <span class="v">${i.last != null ? fmtVal(i, i.last) : "-"}</span></button>`).join("")}</div>
+        <p class="note">Next MPC meeting: 3–5 Feb 2027</p>
+      </div>`;
+    $("#overview").querySelectorAll("[data-status]").forEach((b) => (b.onclick = () => { state.status = b.dataset.status; renderChips(); renderSections(); }));
+    $("#overview").querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openDetail(b.dataset.open)));
+  }
+
+  // ---------------------------------------------------------------- filters
+  function renderChips() {
+    const g = ["all", ...D.groups];
+    $("#group-chips").innerHTML = g.map((x) => `<button class="chip" aria-pressed="${state.group === x}" data-g="${esc(x)}">${x === "all" ? "All sections" : esc(x)}</button>`).join("");
+    const s = ["all", "good", "watch", "bad", "info", "nodata"];
+    $("#status-chips").innerHTML = s.map((x) => `<button class="chip" aria-pressed="${state.status === x}" data-s="${x}">${x === "all" ? "Any status" : STATUS[x].icon + " " + STATUS[x].label}</button>`).join("");
+    $("#group-chips").querySelectorAll("button").forEach((b) => (b.onclick = () => { state.group = b.dataset.g; renderChips(); renderSections(); }));
+    $("#status-chips").querySelectorAll("button").forEach((b) => (b.onclick = () => { state.status = b.dataset.s; renderChips(); renderSections(); }));
+  }
+
+  // ---------------------------------------------------------------- cards
+  function sparkline(i) {
+    let s = i.series;
+    if (!s || s.length < 2) return `<svg class="spark" aria-hidden="true"></svg>`;
+    const cutoff = new Date(pd(s[s.length - 1][0]).getTime() - 3 * 365.25 * 864e5);
+    s = s.filter((p) => pd(p[0]) >= cutoff);
+    if (s.length > 160) { const k = Math.ceil(s.length / 160); s = s.filter((_, j) => j % k === 0 || j === s.length - 1); }
+    if (s.length < 2) return `<svg class="spark" aria-hidden="true"></svg>`;
+    const W = 260, H = 42, xs = s.map((p) => pd(p[0]).getTime()), ys = s.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const X = (x) => ((x - x0) / (x1 - x0 || 1)) * (W - 6) + 3, Y = (y) => H - 4 - ((y - y0) / (y1 - y0 || 1)) * (H - 8);
+    let d = "";
+    s.forEach((p, j) => { const x = X(xs[j]), y = Y(p[1]); d += j === 0 ? `M${x},${y}` : i.step ? `H${x}V${y}` : `L${x},${y}`; });
+    const lx = X(xs[xs.length - 1]), ly = Y(ys[ys.length - 1]);
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <path d="${d}" fill="none" stroke="var(--series)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+      <circle cx="${lx}" cy="${ly}" r="3" fill="var(--series)"/></svg>`;
+  }
+
+  function card(i) {
+    const has = i.last != null;
+    const st = i.status || "nodata";
+    const badges = `<span class="badge">${FREQ[i.freq]}</span>${i.manual && !i.auto_sources.length ? '<span class="badge">Manual</span>' : ""}${i.derived ? '<span class="badge">Computed</span>' : ""}`;
+    return `<button class="card ${has ? "" : "nodata"}" data-open="${i.id}" aria-label="${esc(i.name)}: open details">
+      <div class="top"><span class="tag">${i.no === "+" ? "Added" : "#" + esc(i.no)}</span><span class="badges">${badges}</span></div>
+      <h3>${esc(i.name)}</h3>
+      <div class="valrow"><span class="value">${has ? fmtNum(i.last, i.dp) + unitHtml(i) : "Awaiting data"}</span></div>
+      <span class="asof">${has ? (i.forecast_from ? "Projection for " : "") + fmtDate(i.last_date, i.freq) : esc(i.manual ? "Add the latest value to its CSV file" : "Fills in on the next automatic update")}${i.stale ? ' · <span class="stale">may be out of date</span>' : ""}</span>
+      ${deltaText(i)}
+      ${pill(st)}
+      ${sparkline(i)}
+      <div class="foot"><span>${i.next_release ? "Next: " + esc(i.next_release) : esc(i.release.split(",")[0])}</span></div>
+    </button>`;
+  }
+
+  function matches(i) {
+    if (state.group !== "all" && i.group !== state.group) return false;
+    if (state.status !== "all" && (i.status || "nodata") !== state.status) return false;
+    if (state.q && !(i.name + " " + i.about + " " + i.group).toLowerCase().includes(state.q)) return false;
+    return true;
+  }
+
+  function renderSections() {
+    const html = D.groups.map((g) => {
+      const items = IND.filter((i) => i.group === g && matches(i));
+      if (!items.length) return "";
+      return `<section class="section"><h2>${esc(g)} <span class="muted">${items.length}</span></h2><div class="grid">${items.map(card).join("")}</div></section>`;
+    }).join("");
+    $("#sections").innerHTML = html || `<p class="muted">No indicators match these filters.</p>`;
+    $("#sections").querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openDetail(b.dataset.open)));
+  }
+
+  // ---------------------------------------------------------------- resampling
+  const ORDER = ["raw", "D", "W", "M", "Q", "H", "A"];
+  const NATIVE_RANK = { D: 1, W: 2, F: 3, M: 3, Q: 4, H: 5, A: 6, E: 3, S: 6 };
+  const PERIOD_LABEL = { raw: "As published", D: "Daily", W: "Weekly", M: "Monthly", Q: "Quarterly", H: "Half-yearly", A: "Annual" };
+  function bucketKey(dt, p) {
+    const y = dt.getUTCFullYear(), m = dt.getUTCMonth();
+    if (p === "D") return dt.toISOString().slice(0, 10);
+    if (p === "W") { const t = new Date(dt); t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7)); return t.toISOString().slice(0, 10); }
+    if (p === "M") return `${y}-${m}`;
+    if (p === "Q") return `${y}-Q${Math.floor(m / 3)}`;
+    if (p === "H") return `${y}-H${Math.floor(m / 6)}`;
+    return `${y}`;
+  }
+  function resample(series, p, agg) {
+    if (p === "raw") return series;
+    const out = new Map();
+    series.forEach(([d, v]) => {
+      const k = bucketKey(pd(d), p);
+      const b = out.get(k) || { d, sum: 0, n: 0, last: v };
+      b.d = d; b.sum += v; b.n++; b.last = v; out.set(k, b);
+    });
+    return [...out.values()].map((b) => [b.d, agg === "mean" ? b.sum / b.n : b.last]);
+  }
+  const periodFreq = (p, i) => (p === "raw" ? i.freq : p === "W" ? "D" : p);
+
+  // ---------------------------------------------------------------- chart
+  function niceTicks(lo, hi, n) {
+    if (lo === hi) { lo -= 1; hi += 1; }
+    const step0 = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= step0);
+    const t0 = Math.floor(lo / step) * step, ticks = [];
+    for (let t = t0; t <= hi + step * 0.5; t += step) ticks.push(+t.toFixed(10));
+    return ticks;
+  }
+
+  let chartState = null;
+  function renderChart() {
+    if (!chartState) return;
+    const { i, range, period } = chartState;
+    const host = $("#chart-host");
+    if (!host) return;
+    let s = resample(i.series, period, i.agg);
+    if (s.length && range !== "max") {
+      const yrs = { "1y": 1, "3y": 3, "5y": 5, "10y": 10 }[range];
+      const end = pd(s[s.length - 1][0]).getTime();
+      s = s.filter((p) => pd(p[0]).getTime() >= end - yrs * 365.25 * 864e5);
+    }
+    if (chartState.view === "table") { host.innerHTML = tableHtml(i, s, period); return; }
+    if (s.length === 0) { host.innerHTML = `<div class="empty-chart muted">No data in this range yet.</div>`; return; }
+
+    const W = Math.max(320, host.clientWidth), H = 320, m = { l: 52, r: 16, t: 14, b: 30 };
+    const xs = s.map((p) => pd(p[0]).getTime()), ys = s.map((p) => p[1]);
+    let lo = Math.min(...ys), hi = Math.max(...ys);
+    (i.ref_lines || []).forEach(([v]) => { if (v >= lo - (hi - lo) * 0.6 && v <= hi + (hi - lo) * 0.6) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+    if (i.ref_band) { lo = Math.min(lo, i.ref_band[0]); hi = Math.max(hi, i.ref_band[1]); }
+    const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.05 || 1;
+    const ticks = niceTicks(lo - pad, hi + pad, 5);
+    const y0 = ticks[0], y1 = ticks[ticks.length - 1];
+    let x0 = Math.min(...xs), x1 = Math.max(...xs);
+    if (x0 === x1) { x0 -= 180 * 864e5; x1 += 180 * 864e5; }
+    const X = (x) => m.l + ((x - x0) / (x1 - x0)) * (W - m.l - m.r);
+    const Y = (y) => m.t + (1 - (y - y0) / (y1 - y0)) * (H - m.t - m.b);
+
+    // x ticks
+    const spanYears = (x1 - x0) / (365.25 * 864e5);
+    const xt = [];
+    const startY = new Date(x0).getUTCFullYear(), endY = new Date(x1).getUTCFullYear();
+    if (spanYears > 2.5) {
+      const every = spanYears > 8 ? 2 : 1;
+      for (let y = startY; y <= endY + 1; y++) if (y % every === 0) { const t = Date.UTC(y, 0, 1); if (t >= x0 && t <= x1) xt.push([t, String(y)]); }
+    } else {
+      const every = spanYears > 1.2 ? 3 : spanYears > 0.4 ? 2 : 1;
+      const d = new Date(Date.UTC(new Date(x0).getUTCFullYear(), new Date(x0).getUTCMonth(), 1));
+      while (d.getTime() <= x1) {
+        if (d.getTime() >= x0 && d.getUTCMonth() % every === 0) xt.push([d.getTime(), `${MONTHS[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`]);
+        d.setUTCMonth(d.getUTCMonth() + 1);
+      }
+    }
+
+    let path = "", fcPath = "";
+    const fcFrom = i.forecast_from ? Date.UTC(i.forecast_from - 1, 11, 31) : null;
+    s.forEach((p, j) => {
+      const x = X(xs[j]).toFixed(1), y = Y(p[1]).toFixed(1);
+      const cmd = j === 0 ? `M${x},${y}` : i.step && period === "raw" ? `H${x}V${y}` : `L${x},${y}`;
+      if (fcFrom && xs[j] > fcFrom) { fcPath += fcPath ? cmd.replace("M", "L") : `M${X(xs[j - 1] || xs[j]).toFixed(1)},${Y(ys[j - 1] ?? p[1]).toFixed(1)}L${x},${y}`; }
+      else path += cmd;
+    });
+    if (i.step && period === "raw" && s.length) path += `H${X(x1).toFixed(1)}`;
+    const showPts = s.length <= 40;
+    const band = i.ref_band ? `<rect class="refband" x="${m.l}" width="${W - m.l - m.r}" y="${Y(Math.min(i.ref_band[1], y1))}" height="${Math.max(0, Y(Math.max(i.ref_band[0], y0)) - Y(Math.min(i.ref_band[1], y1)))}"/>
+        <text class="reflabel" x="${W - m.r - 4}" y="${Y(Math.min(i.ref_band[1], y1)) + 12}" text-anchor="end">${esc(i.ref_band[2])}</text>` : "";
+    const refs = (i.ref_lines || []).filter(([v]) => v >= y0 && v <= y1).map(([v, lab]) =>
+      `<line class="refline" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="reflabel" x="${m.l + 4}" y="${Y(v) - 4}">${esc(lab)}</text>`).join("");
+
+    host.innerHTML = `<div class="chart-wrap">
+      <svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(i.name)} chart">
+        <g class="grid">${ticks.map((t) => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/>`).join("")}</g>
+        ${band}
+        <line class="baseline" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/>
+        ${ticks.map((t) => `<text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${fmtNum(t, Math.abs(y1 - y0) < 5 ? 1 : 0)}</text>`).join("")}
+        ${xt.map(([t, lab]) => `<text x="${X(t)}" y="${H - 10}" text-anchor="middle">${lab}</text>`).join("")}
+        ${refs}
+        <path class="line" d="${path}"/>
+        ${fcPath ? `<path class="line fc" d="${fcPath}"/>` : ""}
+        ${showPts ? s.map((p, j) => `<circle class="pt" cx="${X(xs[j])}" cy="${Y(p[1])}" r="4"/>`).join("") : ""}
+        <line class="cross" id="cross" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>
+        <circle class="hoverdot" id="hdot" r="5" visibility="hidden"/>
+        <rect id="hit" x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent"/>
+      </svg><div class="tooltip" id="tip" hidden></div></div>
+      ${fcPath ? '<p class="muted small">Dashed line = IMF projections.</p>' : ""}`;
+
+    const hit = $("#hit"), tip = $("#tip"), cross = $("#cross"), dot = $("#hdot"), svg = host.querySelector("svg");
+    const pf = periodFreq(period, i);
+    function move(ev) {
+      const r = svg.getBoundingClientRect();
+      const px = ((ev.clientX - r.left) / r.width) * W;
+      let best = 0, bd = Infinity;
+      xs.forEach((x, j) => { const dd = Math.abs(X(x) - px); if (dd < bd) { bd = dd; best = j; } });
+      const cx = X(xs[best]), cy = Y(ys[best]);
+      cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
+      dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("visibility", "visible");
+      const note = i.notes && i.notes[s[best][0]] ? `<br><span class="muted">${esc(i.notes[s[best][0]])}</span>` : "";
+      tip.innerHTML = `<span class="muted">${fmtDate(s[best][0], pf)}${period !== "raw" && i.agg === "mean" ? " (avg)" : ""}</span><br><b>${fmtVal(i, ys[best])}</b>${note}`;
+      tip.hidden = false;
+      tip.style.left = (cx / W) * r.width + "px";
+      tip.style.top = (cy / H) * r.height + "px";
+    }
+    const leave = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); };
+    hit.addEventListener("pointermove", move);
+    hit.addEventListener("pointerleave", leave);
+  }
+  function rerenderOpenChart() { if (!$("#detail").hidden) renderChart(); }
+  window.addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(rerenderOpenChart, 120); });
+
+  function tableHtml(i, s, period) {
+    if (!s.length) return `<div class="empty-chart muted">No data yet.</div>`;
+    const pf = periodFreq(period, i);
+    const rows = s.slice().reverse().slice(0, 600).map(([d, v]) =>
+      `<tr><td>${fmtDate(d, pf)}</td><td class="n">${fmtNum(v, i.dp)}</td><td class="muted">${esc((i.notes || {})[d] || "")}</td></tr>`).join("");
+    return `<div class="table-scroll"><table class="data-table"><thead><tr><th>Period</th><th style="text-align:right">Value${i.unit ? " (" + esc(i.unit.trim()) + ")" : ""}</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  // ---------------------------------------------------------------- detail drawer
+  let lastFocus = null;
+  function openDetail(id) {
+    const i = byId[id];
+    if (!i) return;
+    lastFocus = document.activeElement;
+    const panel = $("#detail .drawer-panel");
+    const st = i.status || "nodata";
+    const nativeRank = NATIVE_RANK[i.freq];
+    const periods = ORDER.filter((p) => p === "raw" || (ORDER.indexOf(p) > 0 && (NATIVE_RANK[p] ?? 9) >= nativeRank && !(p === "D" && i.freq === "D")));
+    const upTxt = { good: "▲ A rise is GOOD for the economy", bad: "▲ A rise is BAD for the economy", depends: "▲ A rise is good or bad depending on context" }[i.up];
+    const fileUrl = CFG.githubRepo ? `https://github.com/${CFG.githubRepo}/edit/${CFG.branch || "main"}/data/manual/${i.id}.csv` : null;
+    const st10 = i.n ? [
+      ["Latest", fmtVal(i, i.last), fmtDate(i.last_date, i.freq)],
+      ["Previous", i.prev != null ? fmtVal(i, i.prev) : "-", i.prev_date ? fmtDate(i.prev_date, i.freq) : ""],
+      ["1 year ago", i.y1 != null ? fmtVal(i, i.y1) : "-", i.y1_date ? fmtDate(i.y1_date, i.freq) : ""],
+      ["Average", fmtVal(i, i.avg10), "last 10 yrs of available data"],
+      ["Lowest", fmtVal(i, i.min10), "last 10 yrs"],
+      ["Highest", fmtVal(i, i.max10), "last 10 yrs"],
+      ["Percentile", i.pctile + "th", `at or above ${i.pctile}% of past values (${i.n} obs.)`],
+    ] : [];
+    if (i.chg3m != null) st10.push(["3-month change", (i.chg3m > 0 ? "+" : "") + fmtNum(i.chg3m, 1) + "%", "used for status"]);
+
+    panel.innerHTML = `
+      <div class="d-head">
+        <div><h2 id="d-title"><a href="${esc(i.source_url)}" target="_blank" rel="noopener" title="Open the original data provider">${esc(i.name)} ↗</a></h2>
+        <p class="d-sub muted small">${esc(i.group)} · ${FREQ[i.freq]} · ${i.no === "+" ? "Added indicator" : "#" + esc(i.no) + " on your list"}</p></div>
+        <button class="icon-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="d-summary">
+        <div><span class="value">${i.last != null ? fmtNum(i.last, i.dp) + unitHtml(i) : "No data yet"}</span><br>
+          <span class="asof">${i.last_date ? (i.forecast_from ? "IMF projection for " : "") + fmtDate(i.last_date, i.freq) : ""}</span> ${deltaText(i)}</div>
+        <div>${pill(st)}<br><span class="small">${esc(i.status_text || (i.manual ? "Add values to the CSV file to see status." : "Waiting for the first automatic update."))}</span></div>
+        ${i.signal && i.signal !== "none" ? `<div class="lean"><span class="muted">Textbook MPC lean</span><br><b>${SIGNAL[i.signal]}</b></div>` : ""}
+      </div>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Time range">${["1y", "3y", "5y", "10y", "max"].map((r) => `<button data-range="${r}">${r === "max" ? "Max" : r.toUpperCase()}</button>`).join("")}</div>
+        <div class="seg" role="group" aria-label="Period">${periods.map((p) => `<button data-period="${p}">${PERIOD_LABEL[p]}</button>`).join("")}</div>
+        <div class="seg" role="group" aria-label="View"><button data-view="chart">Chart</button><button data-view="table">Table</button></div>
+      </div>
+      <div id="chart-host"></div>
+      ${st10.length ? `<div class="stats">${st10.map(([k, v, d]) => `<div class="stat"><span class="k">${k}</span><span class="v">${v}</span><br><span class="d">${esc(d)}</span></div>`).join("")}</div>` : ""}
+      <div class="learn">
+        <section class="wide"><h3>What it is</h3><p>${esc(i.about)}</p></section>
+        <section><h3>Is a rise good or bad?</h3><span class="updir ${i.up}">${upTxt}</span><p>${esc(i.up_text)}</p></section>
+        <section><h3>How to read it</h3><p>${esc(i.read)}</p></section>
+        <section class="wide"><h3>MPC lens: what it means for your vote</h3><p>${esc(i.mpc)}</p></section>
+        <section class="wide"><h3>Status rules used here</h3>
+          <p class="small">${i.basis === "chg3m" ? "Applied to the 3-month % change. " : ""}${i.bands.map((b, k) => {
+            const lo = k === 0 ? null : i.bands[k - 1][0];
+            const rng = lo == null ? (b[0] == null ? "Any value" : `Below ${b[0]}`) : b[0] == null ? `${lo} and above` : `${lo} to ${b[0]}`;
+            return `${STATUS[b[1]].icon} <b>${rng}</b>: ${esc(b[3])}`;
+          }).join("<br>")}</p></section>
+      </div>
+      <h3 style="margin-top:1.4rem">Data details</h3>
+      <table class="meta">
+        <tr><th>Original provider</th><td><a href="${esc(i.source_url)}" target="_blank" rel="noopener">${esc(i.source_name)} ↗</a></td></tr>
+        <tr><th>Publication schedule</th><td>${esc(i.release)}</td></tr>
+        <tr><th>Next release</th><td>${esc(i.next_release || "See schedule")}</td></tr>
+        <tr><th>Dashboard refresh</th><td>${esc(i.refresh)}</td></tr>
+        <tr><th>Automatic sources</th><td>${i.auto_sources.length ? esc(i.auto_sources.join(", ")) : i.derived ? "Computed from other indicators" : "None (manual)"}</td></tr>
+        <tr><th>Observations</th><td>${i.n} (${i.manual_points} entered manually)</td></tr>
+        ${i.manual ? `<tr><th>Add a new value</th><td>Add a line to <code>data/manual/${i.id}.csv</code>, for example <code>${i.freq === "M" ? "2026-12" : "2026-12-31"},${fmtNum(i.last ?? 0, i.dp).replace(/,/g, "")},source note</code>
+          ${fileUrl ? `<br><a href="${fileUrl}" target="_blank" rel="noopener">Open this file for editing on GitHub ↗</a>` : ""}</td></tr>` : ""}
+      </table>
+      <p style="margin-top:1.2rem"><a class="btn-primary" href="${esc(i.source_url)}" target="_blank" rel="noopener">Go to the original data provider ↗</a></p>`;
+
+    chartState = { i, range: "10y", period: "raw", view: "chart" };
+    const sync = () => {
+      panel.querySelectorAll("[data-range]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.range === chartState.range));
+      panel.querySelectorAll("[data-period]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.period === chartState.period));
+      panel.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === chartState.view));
+      renderChart();
+    };
+    panel.querySelectorAll("[data-range]").forEach((b) => (b.onclick = () => { chartState.range = b.dataset.range; sync(); }));
+    panel.querySelectorAll("[data-period]").forEach((b) => (b.onclick = () => { chartState.period = b.dataset.period; sync(); }));
+    panel.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => { chartState.view = b.dataset.view; sync(); }));
+    showDrawer("#detail");
+    sync();
+    history.replaceState(null, "", "#" + id);
+  }
+
+  function showDrawer(sel) {
+    const el = $(sel);
+    el.hidden = false;
+    document.body.style.overflow = "hidden";
+    el.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => closeDrawer(sel)));
+    $(".drawer-panel", el).focus();
+  }
+  function closeDrawer(sel) {
+    $(sel).hidden = true;
+    document.body.style.overflow = "";
+    if (sel === "#detail") { chartState = null; history.replaceState(null, "", location.pathname + location.search); }
+    if (lastFocus) lastFocus.focus();
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") ["#detail", "#guide"].forEach((s) => { if (!$(s).hidden) closeDrawer(s); });
+  });
+  $("#guide-btn").onclick = () => { lastFocus = document.activeElement; showDrawer("#guide"); };
+
+  // ---------------------------------------------------------------- go
+  renderOverview();
+  renderChips();
+  renderSections();
+  const fromHash = () => { const id = location.hash.slice(1); if (byId[id] && (!chartState || chartState.i.id !== id)) openDetail(id); };
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+})();

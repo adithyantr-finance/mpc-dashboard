@@ -1,0 +1,6 @@
+# Manufacturing PMI (HSBC India)  (unit: index)
+# Source: S&P Global PMI - HSBC India - https://www.pmi.spglobal.com/Public/Release/PressReleases
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note
+2026-10,54.7,HSBC India Manufacturing PMI
+2026-11,55.7,"HSBC India Manufacturing PMI, 9-month high"

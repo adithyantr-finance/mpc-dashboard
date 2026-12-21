@@ -1,0 +1,4 @@
+# IMD Monsoon Forecast (% of LPA)  (unit:%)
+# Source: India Meteorological Department - https://mausam.imd.gov.in/
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note

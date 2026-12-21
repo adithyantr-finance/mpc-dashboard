@@ -1,0 +1,5 @@
+# RBI CPI Inflation Projection (current FY)  (unit:%)
+# Source: RBI - Monetary Policy Statement - https://www.rbi.org.in/Scripts/Annualpolicy.aspx
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note
+2026-12-04,5.3,RBI MPC resolution 04-Dec-2026 (FY2026-27)

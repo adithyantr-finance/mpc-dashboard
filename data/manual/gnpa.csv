@@ -1,0 +1,5 @@
+# Gross NPA Ratio (Scheduled Commercial Banks)  (unit:%)
+# Source: RBI - Financial Stability Report - https://www.rbi.org.in/Scripts/FsReports.aspx
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note
+2026-03-31,1.8,"RBI Financial Stability Report, June 2026"

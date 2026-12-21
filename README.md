@@ -1,0 +1,109 @@
+# Student MPC Dashboard - India
+
+A free, self-updating dashboard of 37 macroeconomic indicators for Monetary Policy Committee practice.
+It runs on GitHub, needs no paid service, and keeps working without Claude.
+
+- **Website**: GitHub Pages (free)
+- **Daily data refresh**: GitHub Actions, twice a day (08:00 and 18:00 IST), plus every time you edit a data file
+- **Data**: Yahoo Finance, RBI website, FRED, World Bank and IMF (automatic), plus CSV files you update by hand for releases that have no free feed
+
+---
+
+## 1. One-time setup (about 10 minutes, all in your web browser)
+
+> **Never share your GitHub password with anyone, including Claude.** You do every step below yourself while logged in to GitHub.
+
+1. **Create the repository**
+   - Go to <https://github.com/new>.
+   - Repository name: `mpc-dashboard`.
+   - Choose **Public**. GitHub Pages is free only for public repositories. The dashboard holds only public economic data.
+   - Click **Create repository**.
+
+2. **Upload the files**
+   - On the new repository page, click **uploading an existing file**.
+   - Unzip `mpc-dashboard.zip` on your computer. Open the `mpc-dashboard` folder, select **everything inside it** (including the `.github` folder), and drag it into the upload box.
+   - Click **Commit changes**.
+   - Check that a `.github/workflows/update.yml` file appears in the repository. If the `.github` folder did not upload, click **Add file → Create new file**, type `.github/workflows/update.yml` as the name, paste in the contents of that file from the zip, and commit.
+
+3. **Turn on the website**
+   - In the repository, go to **Settings → Pages**.
+   - Under **Build and deployment → Source**, choose **GitHub Actions**.
+
+4. **Run the first update**
+   - Go to the **Actions** tab. If GitHub asks, click **I understand my workflows, go ahead and enable them**.
+   - Click **Update data and publish dashboard → Run workflow → Run workflow**.
+   - After 2-3 minutes it shows a green tick. Your dashboard is now live at
+     `https://<your-github-username>.github.io/mpc-dashboard/`
+   - This first run on GitHub's servers also downloads the 10-year history from FRED and the IMF forecasts. Those sites block the computer the project was built on, so they will fill in now.
+
+5. **Optional: enable "edit on GitHub" links.** Open `assets/config.js` on GitHub (pencil icon), set
+   `githubRepo: "<your-username>/mpc-dashboard"`, and commit. Each manual indicator's detail page then gets a one-click link to its data file.
+
+---
+
+## 2. Adding a new value (manual indicators)
+
+Indicators marked **Manual** have no free automatic feed (CPI breakdown, PMI, GDP, credit, LAF, FPI, monsoon, reservoirs and so on).
+In Phase 2 you will get an email when each one is due. Then:
+
+1. Open the indicator's file in `data/manual/` on GitHub, for example `data/manual/cpi.csv`, and click the pencil icon.
+2. Add **one line at the bottom**: `date,value,note`
+
+   ```
+   2026-12,6.21,MoSPI release 12-Jan-2027
+   ```
+
+   - Monthly figures: `YYYY-MM` (for example `2026-12` = December 2026)
+   - Quarterly: the quarter's last day, for example `2026-12-31` for Oct-Dec
+   - Everything else: the exact date, `YYYY-MM-DD`
+   - Value: the number only (no % sign). Trade deficit as a positive number. LAF: positive = surplus.
+3. Click **Commit changes**. The dashboard rebuilds itself within about 3 minutes.
+
+Each indicator's detail page shows its exact file name and an example line.
+
+---
+
+## 3. What is automatic and what is manual
+
+| Automatic (no action needed) | Computed | Manual (you add values) |
+|---|---|---|
+| USD/INR, US 10Y yield, Brent, DXY, India VIX (Yahoo Finance, 10-yr daily history) | Real policy rate | Core, food and fuel inflation; household inflation expectations |
+| Repo, CRR, SLR, 91-day T-bill, 10Y G-Sec, FBIL USD/INR (RBI homepage, daily) | Term spread | GDP*, IIP*, Manufacturing PMI |
+| CPI*, IIP*, GDP*, M3*, WACR*, 10Y G-Sec* history (FRED) | WACR-Repo spread | Bank credit, M3*, LAF, WACR* |
+| US Fed funds rate (FRED) | | FPI flows, forex reserves, trade deficit |
+| IMF GDP forecast (IMF DataMapper) | | Monsoon, reservoirs, kharif sowing |
+| Current account % of GDP (World Bank, annual) | | GNPA, RBI inflation and GDP projections |
+
+\* FRED provides history for these, but some of those series stop updating after a while. Recent months come from your manual entries, and manual values always win over automatic ones for the same date.
+
+---
+
+## 4. Using it on your own computer
+
+Double-click `index.html`. It opens in your browser with the last downloaded data, with no internet or server needed.
+To refresh the data on your computer (needs Python 3):
+
+```
+python scripts/update.py
+```
+
+## 5. Files
+
+```
+index.html                 the dashboard page
+assets/style.css, app.js   look and behaviour (themes, text size, charts)
+assets/config.js           your GitHub repository name (optional)
+data/manual/*.csv          values you enter by hand
+data/auto/*.csv            cached automatic data (don't edit)
+data/dashboard.js / .json  built data the page reads (don't edit)
+data/fetch_log.txt         what each data source returned on the last run
+scripts/catalog.py         indicator definitions: explanations, thresholds, sources
+scripts/update.py          fetches data and builds the dashboard
+.github/workflows/update.yml  the twice-daily automatic update
+```
+
+To change a good/watch/bad threshold or an explanation, edit `scripts/catalog.py`.
+
+---
+
+*Status colours and "textbook MPC lean" are learning aids based on the RBI's 4% (2-6%) target and long-run ranges. They are not official RBI assessments or investment advice.*

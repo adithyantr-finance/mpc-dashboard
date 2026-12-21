@@ -1,0 +1,7 @@
+# Headline CPI Inflation (YoY)  (unit:%)
+# Source: MoSPI - Consumer Price Index - https://www.mospi.gov.in/
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note
+2026-09,5.5,RBI MPC resolution 04-Dec-2026
+2026-10,6.09,"MoSPI, base 2024"
+2026-11,6.17,MoSPI release 14-Dec-2026 (provisional)

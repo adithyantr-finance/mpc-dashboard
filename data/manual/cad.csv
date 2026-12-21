@@ -1,0 +1,4 @@
+# Current Account Balance (% of GDP)  (unit:%)
+# Source: World Bank / RBI Balance of Payments - https://data.worldbank.org/indicator/BN.CAB.XOKA.GD.ZS?locations=IN
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note

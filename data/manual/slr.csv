@@ -1,0 +1,17 @@
+# Statutory Liquidity Ratio (SLR)  (unit:%)
+# Source: Reserve Bank of India - https://www.rbi.org.in/
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note
+2015-02-07,21.5,
+2016-04-02,21.25,
+2016-07-09,21.0,
+2016-10-01,20.75,
+2017-01-07,20.5,
+2017-06-24,20.0,
+2017-10-14,19.5,
+2019-01-05,19.25,
+2019-04-13,19.0,
+2019-07-06,18.75,
+2019-10-12,18.5,
+2020-01-04,18.25,
+2020-04-11,18.0,

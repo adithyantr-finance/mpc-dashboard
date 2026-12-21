@@ -1,0 +1,4 @@
+# Household Inflation Expectations (1 yr ahead)  (unit:%)
+# Source: RBI - Inflation Expectations Survey of Households - https://www.rbi.org.in/Scripts/BimonthlyPublications.aspx
+# One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
+date,value,note
