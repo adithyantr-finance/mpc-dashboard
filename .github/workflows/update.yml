@@ -1,0 +1,50 @@
+name: Update data and publish dashboard
+
+on:
+  schedule:
+    - cron: "30 2 * * *"      # every day at 08:00 IST
+    - cron: "30 12 * * *"     # and at 18:00 IST (after most Indian releases)
+  push:
+    branches: [main]          # rebuild whenever you edit a manual CSV or the page
+  workflow_dispatch:          # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch data and build dashboard
+        run: python scripts/update.py
+
+      - name: Save refreshed data to the repository
+        run: |
+          git config user.name "mpc-dashboard-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Data update $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git pull --rebase --autostash || true
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4
