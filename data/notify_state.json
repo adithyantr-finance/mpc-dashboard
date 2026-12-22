@@ -1,7 +1,7 @@
 {
  "ind": {
   "repo": {
-   "last_date": "2026-12-21",
+   "last_date": "2026-12-22",
    "last": 6.0,
    "status": "info"
   },
@@ -21,17 +21,17 @@
    "status": "bad"
   },
   "crr": {
-   "last_date": "2026-12-21",
+   "last_date": "2026-12-22",
    "last": 3.0,
    "status": "info"
   },
   "slr": {
-   "last_date": "2026-12-21",
+   "last_date": "2026-12-22",
    "last": 18.0,
    "status": "info"
   },
   "tbill91": {
-   "last_date": "2026-12-21",
+   "last_date": "2026-12-22",
    "last": 6.1342,
    "status": "info"
   },
@@ -41,8 +41,8 @@
    "status": "bad"
   },
   "term_spread": {
-   "last_date": "2026-12-21",
-   "last": 122.89000000000003,
+   "last_date": "2026-12-22",
+   "last": 125.65999999999997,
    "status": "good"
   },
   "cpi": {
@@ -96,13 +96,13 @@
    "status": "nodata"
   },
   "gsec10": {
-   "last_date": "2026-12-21",
-   "last": 7.2289,
+   "last_date": "2026-12-22",
+   "last": 7.2566,
    "status": "info"
   },
   "usdinr": {
-   "last_date": "2026-12-21",
-   "last": 92.36000061035156,
+   "last_date": "2026-12-22",
+   "last": 92.73999786376953,
    "status": "watch"
   },
   "fpi": {
@@ -142,7 +142,7 @@
   },
   "us10y": {
    "last_date": "2026-12-21",
-   "last": 5.02400016784668,
+   "last": 5.010000228881836,
    "status": "bad"
   },
   "fedfunds": {
@@ -151,18 +151,18 @@
    "status": "info"
   },
   "dxy": {
-   "last_date": "2026-12-21",
-   "last": 106.13800048828125,
+   "last_date": "2026-12-22",
+   "last": 106.0459976196289,
    "status": "bad"
   },
   "brent": {
-   "last_date": "2026-12-21",
-   "last": 88.54000091552734,
+   "last_date": "2026-12-22",
+   "last": 89.08000183105469,
    "status": "watch"
   },
   "vix": {
-   "last_date": "2026-12-21",
-   "last": 13.614999771118164,
+   "last_date": "2026-12-22",
+   "last": 13.364999771118164,
    "status": "good"
   },
   "imf_gdp": {

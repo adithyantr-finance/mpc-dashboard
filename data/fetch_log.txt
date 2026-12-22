@@ -1,20 +1,20 @@
-Run 2026-12-21 21:18 IST
-repo           rbi_home:repo                ok (1 pts); cache 1 pts
+Run 2026-12-22 14:47 IST
+repo           rbi_home:repo                ok (1 pts); cache 2 pts
 wacr           fred:IRSTCI01INM156N         ok (707 pts); cache 707 pts
-crr            rbi_home:crr                 ok (1 pts); cache 1 pts
-slr            rbi_home:slr                 ok (1 pts); cache 1 pts
-tbill91        rbi_home:tbill91             ok (1 pts); cache 1 pts
+crr            rbi_home:crr                 ok (1 pts); cache 2 pts
+slr            rbi_home:slr                 ok (1 pts); cache 2 pts
+tbill91        rbi_home:tbill91             ok (1 pts); cache 2 pts
 cpi            fred:INDCPIALLMINMEI         ok (807 pts); cache 807 pts
 gdp            fred:NGDPRNSAXDCINQ          ok (86 pts); cache 86 pts
 iip            fred:INDPROINDMISMEI         ok (334 pts); cache 334 pts
 m3             fred:MABMM301INM189S         ok (696 pts); cache 696 pts
 gsec10         fred:INDIRLTLT01STM          ok (180 pts); cache 180 pts
-gsec10         rbi_home:gsec10              ok (1 pts); cache 1 pts
-usdinr         fred:DEXINUS                 ok (13520 pts); cache 13520 pts
-usdinr         rbi_home:usdinr              ok (1 pts); cache 1 pts
+gsec10         rbi_home:gsec10              ok (1 pts); cache 2 pts
+usdinr         fred:DEXINUS                 ok (13525 pts); cache 13525 pts
+usdinr         rbi_home:usdinr              ok (1 pts); cache 2 pts
 usdinr         yahoo:INR=X                  ok (2601 pts); cache 2601 pts
 cad            worldbank:BN.CAB.XOKA.GD.ZS  ok (51 pts); cache 51 pts
-us10y          fred:DGS10                   ok (16225 pts); cache 16225 pts
+us10y          fred:DGS10                   ok (16226 pts); cache 16226 pts
 us10y          yahoo:^TNX                   ok (2513 pts); cache 2513 pts
 fedfunds       fred:FEDFUNDS                ok (869 pts); cache 869 pts
 dxy            yahoo:DX-Y.NYB               ok (2515 pts); cache 2515 pts
