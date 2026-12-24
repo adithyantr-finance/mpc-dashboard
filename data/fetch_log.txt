@@ -1,4 +1,4 @@
-Run 2026-12-24 00:42 IST
+Run 2026-12-24 14:33 IST
 repo           rbi_home:repo                ok (1 pts); cache 4 pts
 wacr           fred:IRSTCI01INM156N         ok (707 pts); cache 707 pts
 crr            rbi_home:crr                 ok (1 pts); cache 4 pts
@@ -14,11 +14,11 @@ usdinr         fred:DEXINUS                 ok (13525 pts); cache 13525 pts
 usdinr         rbi_home:usdinr              ok (1 pts); cache 4 pts
 usdinr         yahoo:INR=X                  ok (2601 pts); cache 2601 pts
 cad            worldbank:BN.CAB.XOKA.GD.ZS  ok (51 pts); cache 51 pts
-us10y          fred:DGS10                   ok (16227 pts); cache 16227 pts
-us10y          yahoo:^TNX                   ok (2512 pts); cache 2512 pts
+us10y          fred:DGS10                   ok (16228 pts); cache 16228 pts
+us10y          yahoo:^TNX                   ok (2513 pts); cache 2513 pts
 fedfunds       fred:FEDFUNDS                ok (869 pts); cache 869 pts
-dxy            yahoo:DX-Y.NYB               ok (2514 pts); cache 2514 pts
+dxy            yahoo:DX-Y.NYB               ok (2515 pts); cache 2515 pts
 brent          fred:DCOILBRENTEU            ok (9157 pts); cache 9157 pts
 brent          yahoo:BZ=F                   ok (2516 pts); cache 2516 pts
-vix            yahoo:^INDIAVIX              ok (2449 pts); cache 2449 pts
+vix            yahoo:^INDIAVIX              ok (2451 pts); cache 2451 pts
 imf_gdp        imf:NGDP_RPCH                failed: HTTP Error 403: Forbidden; cache 0 pts
