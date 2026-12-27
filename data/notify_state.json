@@ -1,7 +1,7 @@
 {
  "ind": {
   "repo": {
-   "last_date": "2026-12-26",
+   "last_date": "2026-12-27",
    "last": 6.0,
    "status": "info"
   },
@@ -21,17 +21,17 @@
    "status": "bad"
   },
   "crr": {
-   "last_date": "2026-12-26",
+   "last_date": "2026-12-27",
    "last": 3.0,
    "status": "info"
   },
   "slr": {
-   "last_date": "2026-12-26",
+   "last_date": "2026-12-27",
    "last": 18.0,
    "status": "info"
   },
   "tbill91": {
-   "last_date": "2026-12-26",
+   "last_date": "2026-12-27",
    "last": 6.1077,
    "status": "info"
   },
@@ -41,7 +41,7 @@
    "status": "bad"
   },
   "term_spread": {
-   "last_date": "2026-12-26",
+   "last_date": "2026-12-27",
    "last": 124.72000000000003,
    "status": "good"
   },
@@ -96,12 +96,12 @@
    "status": "nodata"
   },
   "gsec10": {
-   "last_date": "2026-12-26",
+   "last_date": "2026-12-27",
    "last": 7.2472,
    "status": "info"
   },
   "usdinr": {
-   "last_date": "2026-12-26",
+   "last_date": "2026-12-27",
    "last": 92.93000030517578,
    "status": "watch"
   },
@@ -157,8 +157,8 @@
   },
   "brent": {
    "last_date": "2026-12-24",
-   "last": 90.80000305175781,
-   "status": "bad"
+   "last": 87.94000244140625,
+   "status": "watch"
   },
   "vix": {
    "last_date": "2026-12-24",
