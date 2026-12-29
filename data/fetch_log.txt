@@ -1,4 +1,4 @@
-Run 2026-12-29 04:19 IST
+Run 2026-12-29 15:17 IST
 repo           rbi_home:repo                ok (1 pts); cache 9 pts
 wacr           fred:IRSTCI01INM156N         ok (707 pts); cache 707 pts
 crr            rbi_home:crr                 ok (1 pts); cache 9 pts
@@ -20,5 +20,5 @@ fedfunds       fred:FEDFUNDS                ok (869 pts); cache 869 pts
 dxy            yahoo:DX-Y.NYB               ok (2515 pts); cache 2515 pts
 brent          fred:DCOILBRENTEU            ok (9157 pts); cache 9157 pts
 brent          yahoo:BZ=F                   ok (2516 pts); cache 2516 pts
-vix            yahoo:^INDIAVIX              ok (2449 pts); cache 2449 pts
+vix            yahoo:^INDIAVIX              ok (2450 pts); cache 2450 pts
 imf_gdp        imf:NGDP_RPCH                failed: HTTP Error 403: Forbidden; cache 0 pts
