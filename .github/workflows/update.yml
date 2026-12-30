@@ -30,6 +30,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main                  # always start from the latest data, even on a re-run
 
       - uses: actions/setup-python@v5
         with:
@@ -54,8 +56,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git diff --cached --quiet || git commit -m "Data update $(date -u +'%Y-%m-%d %H:%M') UTC"
-          git pull --rebase --autostash || true
-          git push
+          # if another run saved data meanwhile, keep this run's newer files; try up to 3 times
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          exit 1
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -63,3 +70,10 @@ jobs:
           path: .
       - id: deploy
         uses: actions/deploy-pages@v4
+        continue-on-error: true      # GitHub sometimes has a brief hiccup here...
+      - name: Wait before retrying publish
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - name: Retry publish
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4   # ...so try once more before giving up
