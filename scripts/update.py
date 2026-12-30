@@ -5,8 +5,9 @@ computes status / statistics, and writes data/dashboard.js (read by the web page
 Run:  python scripts/update.py            (fetch + build)
       python scripts/update.py --offline  (build from cached + manual data only)
 
-Only the Python standard library is used, plus 'pypdf' for the CWC reservoir bulletin
-(the workflow installs it; without it only that one indicator stays on manual entry).
+Only the Python standard library is used. Reading the CWC reservoir bulletin also needs
+'pypdf' (pip install pypdf); without it, or when CWC refuses the connection (it refuses
+GitHub's servers), the reservoir indicator simply stays on manual entry.
 """
 import csv
 import html

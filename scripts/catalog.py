@@ -435,7 +435,7 @@ INDICATORS = [
 
     dict(id="reservoir", no="22", name="Reservoir Live Storage (% of capacity)", group=G_AGRI, unit="%", dp=1, freq="W",
          release="Weekly (Thursdays), Central Water Commission bulletin (~180 reservoirs)",
-         refresh="Automatic (CWC weekly bulletin) + manual", source_name="Central Water Commission",
+         refresh="Manual entry each Thursday (CWC's site refuses GitHub's servers; tried automatically every run)", source_name="Central Water Commission",
          source_url="https://rsms.cwc.gov.in/",
          auto=[("cwc", "allindia")], manual=True, agg="last",
          bands=[(30, "bad", "hike", "Low storage - risk to rabi crops & power"),
