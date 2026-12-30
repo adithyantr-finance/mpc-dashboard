@@ -127,11 +127,19 @@
       <circle cx="${lx}" cy="${ly}" r="3" fill="var(--series)"/></svg>`;
   }
 
+  // the latest figure of these has no automatic source: you add it yourself after each release
+  const byHand = (i) => i.by_hand ?? (i.manual && !i.auto_sources.length);
+  function fillTip(i) {
+    return "No automatic source for the latest figure - add it yourself after each release" +
+      (i.next_release ? ` (next: ${i.next_release})` : "") + ". Click to add a value.";
+  }
+
   function card(i) {
     const has = i.last != null;
     const st = i.status || "nodata";
-    const badges = `<span class="badge">${FREQ[i.freq]}</span>${i.manual && !i.auto_sources.length ? '<span class="badge">Manual</span>' : ""}${i.derived ? '<span class="badge">Computed</span>' : ""}`;
-    return `<button class="card ${has ? "" : "nodata"}" data-open="${i.id}" aria-label="${esc(i.name)}: open details">
+    const fill = byHand(i) ? `<span class="fill-btn" data-fill="${i.id}" title="${esc(fillTip(i))}">✎ Fill manually</span>` : "";
+    const badges = `<span class="badge">${FREQ[i.freq]}</span>${i.derived ? '<span class="badge">Computed</span>' : ""}${fill}`;
+    return `<button class="card ${has ? "" : "nodata"}${fill ? " by-hand" : ""}" data-open="${i.id}" aria-label="${esc(i.name)}${fill ? " (fill manually)" : ""}: open details">
       <div class="top"><span class="tag">${i.no === "+" ? "Added" : "#" + esc(i.no)}</span><span class="badges">${badges}</span></div>
       <h3>${esc(i.name)}</h3>
       <div class="valrow"><span class="value">${has ? fmtNum(i.last, i.dp) + unitHtml(i) : "Awaiting data"}</span></div>
@@ -158,6 +166,7 @@
     }).join("");
     $("#sections").innerHTML = html || `<p class="muted">No indicators match these filters.</p>`;
     $("#sections").querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openDetail(b.dataset.open)));
+    $("#sections").querySelectorAll("[data-fill]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); openDetail(b.dataset.fill, true); }));
   }
 
   // ---------------------------------------------------------------- resampling
@@ -395,6 +404,7 @@
         <div class="d-actions"><a class="ghost note-btn" href="notes/${esc(i.id)}.html" title="Open the study note for this indicator">📘 Study note</a>${canAdd ? `<button class="ghost add-btn" id="add-btn" aria-expanded="false" aria-controls="add-form">＋ Add value</button>` : ""}
         <button class="icon-btn" data-close aria-label="Close">✕</button></div>
       </div>
+      ${byHand(i) ? `<p class="fill-note"><span class="fill-btn">✎ Fill manually</span> No automatic source gives the latest figure for this indicator, so add it yourself after each release${i.next_release ? ` (next: <b>${esc(i.next_release)}</b>)` : ""}. ${canAdd ? "Use <b>＋ Add value</b> above." : "See <b>Add a new value</b> under Data details."}</p>` : ""}
       ${canAdd ? addFormHtml(i) : ""}
       <div class="d-summary">
         <div><span class="value">${i.last != null ? fmtNum(i.last, i.dp) + unitHtml(i) : "No data yet"}</span><br>

@@ -587,8 +587,14 @@ INDICATORS = [
          mpc="A healthy banking system transmits policy well. High NPAs blunt rate cuts because banks don't pass them on."),
 ]
 
+# Indicators whose latest figure has no working automatic source: their cards show a red
+# "Fill manually" button. Take an id out of this list once its data updates by itself.
+BY_HAND = {"cpi", "core", "food", "fuel", "gdp", "iip", "pmi", "m3", "trade",
+           "monsoon", "reservoir", "kharif", "rbi_cpi_proj", "rbi_gdp_proj", "gnpa"}
+
 # fields that are optional
 for _i in INDICATORS:
+    _i["by_hand"] = _i["id"] in BY_HAND
     _i.setdefault("auto", [])
     _i.setdefault("manual", False)
     _i.setdefault("derived", None)

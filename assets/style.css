@@ -7,6 +7,7 @@
   --band: rgba(10,172,35,0.10); --refline: #8a8a8a; --accent: #1b64be;
   --good: #0aac23; --watch: #fbb315; --bad: #dc3c3d; --info: #8f8f8f;
   --t-good: #006c10; --t-bad: #b42324; --shadow: 0 1px 2px rgba(0,0,0,.06);
+  --fill-bg: #b42324; --fill-ink: #ffffff;
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -16,6 +17,7 @@
   --band: rgba(10,172,35,0.14); --refline: #8c8c8c; --accent: #6aabf1;
   --good: #0aac23; --watch: #fbb315; --bad: #dc3c3d; --info: #8a8a8a;
   --t-good: #53c556; --t-bad: #f07172; --shadow: none;
+  --fill-bg: #c93334; --fill-ink: #ffffff;
 }
 [data-theme="sepia"] {
   color-scheme: light;
@@ -25,6 +27,7 @@
   --band: rgba(10,140,35,0.12); --refline: #8b7a5c; --accent: #1757ac;
   --good: #0a9a20; --watch: #e9a20a; --bad: #c93334; --info: #9a8b70;
   --t-good: #146b17; --t-bad: #a82526; --shadow: 0 1px 2px rgba(59,47,32,.08);
+  --fill-bg: #a82526; --fill-ink: #ffffff;
 }
 [data-theme="contrast"] {
   color-scheme: dark;
@@ -34,6 +37,7 @@
   --band: rgba(83,197,86,0.22); --refline: #ffffff; --accent: #8fc8ff;
   --good: #3ddc55; --watch: #ffd000; --bad: #ff5c5c; --info: #cccccc;
   --t-good: #6fe07f; --t-bad: #ff8080; --shadow: none;
+  --fill-bg: #ff5c5c; --fill-ink: #000000;
 }
 
 /* ---------- base ---------- */
@@ -116,7 +120,7 @@ main { max-width: 1480px; margin: 0 auto; padding: 1.25rem 1.5rem 3rem; }
 .card:hover { border-color: var(--accent); transform: translateY(-1px); }
 .card .top { display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
 .tag { font-size: .72rem; color: var(--ink-2); }
-.badges { display: flex; gap: .3rem; }
+.badges { display: flex; gap: .3rem; align-items: center; }
 .badge { font-size: .68rem; padding: .08rem .45rem; border-radius: 999px; border: 1px solid var(--border); color: var(--ink-2); white-space: nowrap; }
 .card h3 { font-size: .95rem; margin: 0; font-weight: 600; line-height: 1.3; min-height: 2.5em; }
 .valrow { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
@@ -133,6 +137,14 @@ main { max-width: 1480px; margin: 0 auto; padding: 1.25rem 1.5rem 3rem; }
 .card .foot { display: flex; justify-content: space-between; gap: .5rem; font-size: .74rem; color: var(--ink-2); border-top: 1px solid var(--border); padding-top: .45rem; margin-top: .1rem; }
 .card.nodata .value { color: var(--ink-2); font-size: 1.1rem; font-weight: 500; }
 .stale { color: var(--t-bad); }
+/* red nudge on cards whose latest figure you add yourself */
+.fill-btn { font-size: .68rem; font-weight: 700; padding: .12rem .5rem; border-radius: 999px; white-space: nowrap;
+  background: var(--fill-bg); color: var(--fill-ink); cursor: pointer; }
+.fill-btn:hover { filter: brightness(1.12); }
+.fill-note { margin: .8rem 0 0; padding: .6rem .8rem; border-left: 4px solid var(--fill-bg); background: var(--surface-2);
+  border-radius: 6px; font-size: .88rem; line-height: 1.55; }
+.fill-note .fill-btn { cursor: default; margin-right: .35rem; }
+.fill-note .fill-btn:hover { filter: none; }
 
 /* ---------- drawer ---------- */
 .drawer { position: fixed; inset: 0; z-index: 50; }
