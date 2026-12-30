@@ -6,5 +6,5 @@
 window.DASH_CONFIG = {
   githubRepo: "adithyantr-finance/mpc-dashboard",
   branch: "main",
-  sheetWebApp: ""
+  sheetWebApp: "https://script.google.com/macros/s/AKfycbyQLLu83NZQ7-xjPVmd-evb8D4Kw5oqginGACObbYQBKABH5rh7UbsVxhnamyLFi4kpLg/exec"
 };
