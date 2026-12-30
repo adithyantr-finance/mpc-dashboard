@@ -218,6 +218,9 @@
     const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.05 || 1;
     const ticks = niceTicks(lo - pad, hi + pad, 5);
     const y0 = ticks[0], y1 = ticks[ticks.length - 1];
+    // fewest decimals that show every tick exactly (0.25 steps -> 2dp, 0.1 -> 1dp, 5 -> 0dp)
+    let tickDp = 0;
+    while (tickDp < 4 && ticks.some((t) => Math.abs(+t.toFixed(tickDp) - t) > 1e-9)) tickDp++;
     let x0 = Math.min(...xs), x1 = Math.max(...xs);
     if (x0 === x1) { x0 -= 180 * 864e5; x1 += 180 * 864e5; }
     const X = (x) => m.l + ((x - x0) / (x1 - x0)) * (W - m.l - m.r);
@@ -259,7 +262,7 @@
         <g class="grid">${ticks.map((t) => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/>`).join("")}</g>
         ${band}
         <line class="baseline" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/>
-        ${ticks.map((t) => `<text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${fmtNum(t, Math.abs(y1 - y0) < 5 ? 1 : 0)}</text>`).join("")}
+        ${ticks.map((t) => `<text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${fmtNum(t, tickDp)}</text>`).join("")}
         ${xt.map(([t, lab]) => `<text x="${X(t)}" y="${H - 10}" text-anchor="middle">${lab}</text>`).join("")}
         ${refs}
         <path class="line" d="${path}"/>
