@@ -1,0 +1,44 @@
+# Older Policy Repo Rate history (RBI policy announcements), used for the Google Sheet archive.
+# Lower priority than data/manual/repo.csv and your Google Sheet: a value there on the same date wins.
+# Typed in from RBI announcements - please verify against https://www.rbi.org.in/Scripts/BS_ViewMonetaryPolicy.aspx
+date,value,note
+2004-03-31,6.00,RBI policy (repo rate at 6.00%) - verify
+2005-10-26,6.25,RBI policy - verify
+2006-01-24,6.50,RBI policy - verify
+2006-06-08,6.75,RBI policy - verify
+2006-07-25,7.00,RBI policy - verify
+2006-10-31,7.25,RBI policy - verify
+2007-01-31,7.50,RBI policy - verify
+2007-03-30,7.75,RBI policy - verify
+2008-06-11,8.00,RBI policy - verify
+2008-06-24,8.50,RBI policy - verify
+2008-07-29,9.00,RBI policy - verify
+2008-10-20,8.00,Global financial crisis cut - verify
+2008-11-03,7.50,RBI policy - verify
+2008-12-08,6.50,RBI policy - verify
+2009-01-05,5.50,RBI policy - verify
+2009-03-04,5.00,RBI policy - verify
+2009-04-21,4.75,RBI policy - verify
+2010-03-19,5.00,RBI policy - verify
+2010-04-20,5.25,RBI policy - verify
+2010-07-02,5.50,RBI policy - verify
+2010-07-27,5.75,RBI policy - verify
+2010-09-16,6.00,RBI policy - verify
+2010-11-02,6.25,RBI policy - verify
+2011-01-25,6.50,RBI policy - verify
+2011-03-17,6.75,RBI policy - verify
+2011-05-03,7.25,RBI policy - verify
+2011-06-16,7.50,RBI policy - verify
+2011-07-26,8.00,RBI policy - verify
+2011-09-16,8.25,RBI policy - verify
+2011-10-25,8.50,RBI policy - verify
+2012-04-17,8.00,RBI policy - verify
+2013-01-29,7.75,RBI policy - verify
+2013-03-19,7.50,RBI policy - verify
+2013-05-03,7.25,RBI policy - verify
+2013-09-20,7.50,RBI policy - verify
+2013-10-29,7.75,RBI policy - verify
+2014-01-28,8.00,RBI policy - verify
+2015-01-15,7.75,RBI policy - verify
+2015-03-04,7.50,RBI policy - verify
+2015-06-02,7.25,RBI policy - verify
