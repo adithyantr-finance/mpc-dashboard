@@ -1,4 +1,4 @@
-Run 2026-12-30 01:45 IST
+Run 2026-12-30 06:57 IST
 repo           rbi_home:repo                ok (1 pts); cache 10 pts
 wacr           fred:IRSTCI01INM156N         ok (707 pts); cache 707 pts
 crr            rbi_home:crr                 ok (1 pts); cache 10 pts
@@ -12,9 +12,9 @@ gsec10         fred:INDIRLTLT01STM          ok (180 pts); cache 180 pts
 gsec10         rbi_home:gsec10              ok (1 pts); cache 10 pts
 usdinr         fred:DEXINUS                 ok (13529 pts); cache 13529 pts
 usdinr         rbi_home:usdinr              ok (1 pts); cache 10 pts
-usdinr         yahoo:INR=X                  ok (2600 pts); cache 2600 pts
+usdinr         yahoo:INR=X                  ok (2599 pts); cache 2599 pts
 cad            worldbank:BN.CAB.XOKA.GD.ZS  ok (51 pts); cache 51 pts
-us10y          fred:DGS10                   ok (16230 pts); cache 16230 pts
+us10y          fred:DGS10                   ok (16231 pts); cache 16231 pts
 us10y          yahoo:^TNX                   ok (2513 pts); cache 2513 pts
 fedfunds       fred:FEDFUNDS                ok (869 pts); cache 869 pts
 dxy            yahoo:DX-Y.NYB               ok (2515 pts); cache 2515 pts
