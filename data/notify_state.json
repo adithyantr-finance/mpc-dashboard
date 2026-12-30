@@ -6,19 +6,19 @@
    "status": "info"
   },
   "laf": {
-   "last_date": null,
-   "last": null,
-   "status": "nodata"
+   "last_date": "2026-12-29",
+   "last": -2.9016,
+   "status": "bad"
   },
   "wacr": {
-   "last_date": "2026-11-01",
-   "last": 5.75,
+   "last_date": "2026-12-29",
+   "last": 5.99,
    "status": "info"
   },
   "wacr_spread": {
-   "last_date": "2026-11-01",
-   "last": 25.0,
-   "status": "bad"
+   "last_date": "2026-12-29",
+   "last": -0.9999999999999787,
+   "status": "good"
   },
   "crr": {
    "last_date": "2026-12-30",
@@ -111,9 +111,9 @@
    "status": "good"
   },
   "fxres": {
-   "last_date": "2026-12-11",
-   "last": 702.04,
-   "status": "info"
+   "last_date": "2026-12-18",
+   "last": 700.87,
+   "status": "bad"
   },
   "trade": {
    "last_date": "2026-10-01",
@@ -142,7 +142,7 @@
   },
   "us10y": {
    "last_date": "2026-12-30",
-   "last": 5.072000026702881,
+   "last": 5.064000129699707,
    "status": "bad"
   },
   "fedfunds": {
@@ -152,12 +152,12 @@
   },
   "dxy": {
    "last_date": "2026-12-30",
-   "last": 106.79499816894531,
+   "last": 106.85600280761719,
    "status": "bad"
   },
   "brent": {
    "last_date": "2026-12-30",
-   "last": 84.94000244140625,
+   "last": 84.9800033569336,
    "status": "watch"
   },
   "vix": {
