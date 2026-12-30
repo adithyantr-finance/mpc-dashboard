@@ -1,7 +1,10 @@
 // Settings for the dashboard page.
-// githubRepo: "your-username/your-repo" - when set, each manual indicator gets an
-// "Add a new value on GitHub" link that opens its CSV file for editing.
+// githubRepo:  "owner/repo" - used for links to the data files and the "update now" button.
+// sheetWebApp: the Web app URL of your Google Sheet (Extensions > Apps Script > Deploy).
+//              When set, each indicator gets an "Add value" form that saves to your Sheet.
+//              It is safe to be public: every save needs your passcode.
 window.DASH_CONFIG = {
-  githubRepo: "",
-  branch: "main"
+  githubRepo: "adithyantr-finance/mpc-dashboard",
+  branch: "main",
+  sheetWebApp: ""
 };

@@ -27,7 +27,10 @@ AUTO = os.path.join(DATA, "auto")
 MANUAL = os.path.join(DATA, "manual")
 IST = timezone(timedelta(hours=5, minutes=30))
 TODAY = datetime.now(IST).date()
-START = date(TODAY.year - 11, 1, 1)          # keep ~10 years (+ one for YoY)
+START = date(TODAY.year - 11, 1, 1)          # dashboard charts: ~10 years (+ one for YoY)
+HIST_START = date(2000, 1, 1)                # Google Sheet archive: everything from 2000
+SEED = os.path.join(DATA, "seed")            # older history typed in from official announcements
+SHEET_CACHE = os.path.join(AUTO, "sheet_entries.csv")
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"
 OFFLINE = "--offline" in sys.argv
 
@@ -84,7 +87,10 @@ def read_cache(path):
 
 # ----------------------------------------------------------------- fetchers
 def fetch_yahoo(symbol):
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.request.quote(symbol)}?range=10y&interval=1d"
+    start = int(datetime(HIST_START.year - 1, 1, 1, tzinfo=timezone.utc).timestamp())
+    end = int(datetime.now(timezone.utc).timestamp()) + 86400
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.request.quote(symbol)}"
+           f"?period1={start}&period2={end}&interval=1d")
     j = json.loads(http_get(url))
     res = j["chart"]["result"][0]
     ts = res["timestamp"]
@@ -250,13 +256,94 @@ def collect(ind, log):
         for dt, v in cached.items():
             merged[dt] = v
             origin[dt] = src[0]
+    # typed-in values: older seeded history < manual CSV files < your Google Sheet (highest priority)
+    typed = [("seed", read_csv(os.path.join(SEED, f"{ind['id']}.csv")))]
     if ind["manual"]:
-        for dt, v, note in read_csv(os.path.join(MANUAL, f"{ind['id']}.csv")):
+        typed.append(("manual", read_csv(os.path.join(MANUAL, f"{ind['id']}.csv"))))
+    typed.append(("sheet", SHEET.get(ind["id"], [])))
+    for tag, rows in typed:
+        for dt, v, note in rows:
             merged[dt] = v
-            origin[dt] = "manual"
+            origin[dt] = tag
             if note:
                 notes[dt.isoformat()] = note
+            elif dt.isoformat() in notes and tag != "seed":
+                notes.pop(dt.isoformat())
     return merged, notes, origin
+
+
+# ----------------------------------------------------------------- Google Sheet entries
+SHEET = {}   # indicator id -> [(date, value, note)], filled by load_sheet_entries()
+
+
+def parse_entry_date(s):
+    """Accepts 2026-12-31, 2026-12, 2026, 31/12/2026, 31-12-2026, Dec 2026, Dec-2026, December 2026."""
+    s = str(s).strip()
+    m = re.fullmatch(r"(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})", s)
+    if m:
+        return date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    m = re.fullmatch(r"([A-Za-z]{3,9})[\s-]+(\d{4})", s)
+    if m:
+        return date(int(m.group(2)), datetime.strptime(m.group(1)[:3].title(), "%b").month, 1)
+    m = re.fullmatch(r"(\d{4}-\d{2}-\d{2})[T ].*", s)
+    if m:
+        s = m.group(1)
+    return d(s)
+
+
+def load_sheet_entries(log):
+    """Reads the Entry tab of your Google Sheet through its web app (needs SHEET_PASSCODE).
+    On any problem the last good copy (data/auto/sheet_entries.csv) is used, so values never vanish."""
+    url = ""
+    try:
+        with open(os.path.join(ROOT, "assets", "config.js"), encoding="utf-8") as f:
+            m = re.search(r"sheetWebApp\s*:\s*\"([^\"]*)\"", f.read())
+            url = m.group(1).strip() if m else ""
+    except OSError:
+        pass
+    pw = os.environ.get("SHEET_PASSCODE", "").strip()
+    rows, status = None, "not set up (no web app URL / SHEET_PASSCODE secret)"
+    if url and pw and not OFFLINE:
+        try:
+            req = urllib.request.Request(url, data=json.dumps({"action": "entries", "passcode": pw}).encode(),
+                                         headers={"Content-Type": "text/plain;charset=utf-8", "User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                j = json.loads(r.read().decode("utf-8"))
+            if not j.get("ok"):
+                raise ValueError(j.get("error", "web app said no"))
+            rows = j.get("rows", [])
+            os.makedirs(AUTO, exist_ok=True)
+            with open(SHEET_CACHE, "w", encoding="utf-8", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["date", "indicator", "value", "note"])
+                w.writerows(rows)
+            status = f"ok ({len(rows)} rows)"
+        except Exception as e:   # noqa: BLE001
+            status = f"failed: {str(e)[:90]}"
+    if rows is None and os.path.exists(SHEET_CACHE):
+        with open(SHEET_CACHE, encoding="utf-8") as f:
+            rows = list(csv.reader(f))[1:]
+        status += f"; using last saved copy ({len(rows)} rows)"
+    ids = {i["id"] for i in INDICATORS if not i["derived"]}
+    by_name = {i["name"].lower(): i["id"] for i in INDICATORS}
+    used = 0
+    for row in rows or []:
+        if len(row) < 3 or not str(row[0]).strip():
+            continue
+        key = str(row[1]).split("·")[0].strip()
+        iid = key if key in ids else by_name.get(str(row[1]).strip().lower())
+        try:
+            dt = parse_entry_date(row[0])
+            val = float(str(row[2]).replace(",", "").replace("%", "").strip())
+        except (ValueError, TypeError):
+            log.append(f"sheet          skipped bad row: {row[:3]}")
+            continue
+        if iid not in ids:
+            log.append(f"sheet          skipped unknown indicator: {row[1]}")
+            continue
+        SHEET.setdefault(iid, []).append((dt, val, str(row[3]).strip() if len(row) > 3 else ""))
+        used += 1
+    log.append(f"{'sheet':<14} {'google-sheet:Entry':<28} {status}; {used} values used")
 
 
 def asof(points_sorted, dt):
@@ -379,7 +466,7 @@ def analyse(ind, pts):
         if (TODAY - last_dt).days > 400:   # far too old to judge the economy today
             info["status"], info["signal"] = "nodata", "none"
             info["status_text"] = (f"Latest available figure is from {last_dt.strftime('%b %Y')} - too old to judge today's economy. "
-                                   + (f"Add recent values in data/manual/{ind['id']}.csv." if ind["manual"] else ""))
+                                   + ("Add recent values with 'Add value' or in your Google Sheet." if ind["manual"] else ""))
     return pts, info
 
 
@@ -403,6 +490,7 @@ def ensure_manual_templates():
 def main():
     ensure_manual_templates()
     log, raw, extra = [], {}, {}
+    load_sheet_entries(log)
     for ind in INDICATORS:
         if ind["derived"]:
             continue
@@ -422,7 +510,7 @@ def main():
         meta["next_release"] = next_release(ind)
         meta["series"] = [[dt.isoformat(), round(v, 4)] for dt, v in pts]
         meta["notes"] = notes
-        meta["manual_points"] = sum(1 for dt, _ in pts if origin.get(dt) == "manual")
+        meta["manual_points"] = sum(1 for dt, _ in pts if origin.get(dt) in ("manual", "sheet", "seed"))
         meta["last_origin"] = origin.get(pts[-1][0]) if pts else None
         if ind["forecast_years"]:
             meta["forecast_from"] = TODAY.year
@@ -444,6 +532,21 @@ def main():
         f.write("window.DASHBOARD = ")
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
+    # full history from 2000 for the Google Sheet archive (the web page does not load this file)
+    keep = ("id", "no", "name", "group", "unit", "dp", "freq", "up", "source_name", "source_url", "manual", "derived",
+            "release", "last", "last_date", "prev", "prev_date", "status", "status_text", "signal", "next_release")
+    hist = []
+    for meta in out:
+        notes, origin = extra[meta["id"]]
+        full = sorted((dt, v) for dt, v in raw[meta["id"]].items() if dt >= HIST_START)
+        h = {k: meta.get(k) for k in keep}
+        h["first_date"] = full[0][0].isoformat() if full else None
+        h["series"] = [[dt.isoformat(), round(v, 4), "computed" if meta["derived"] else origin.get(dt, "")] for dt, v in full]
+        h["notes"] = notes
+        hist.append(h)
+    with open(os.path.join(DATA, "history.json"), "w", encoding="utf-8") as f:
+        json.dump({"generated": payload["generated"], "start": HIST_START.isoformat(), "indicators": hist},
+                  f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(DATA, "fetch_log.txt"), "w", encoding="utf-8") as f:
         f.write(f"Run {payload['generated']}{' (offline)' if OFFLINE else ''}\n" + "\n".join(log) + "\n")
     print("\n".join(log))

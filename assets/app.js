@@ -304,7 +304,66 @@
 
   // ---------------------------------------------------------------- detail drawer
   let lastFocus = null;
-  function openDetail(id) {
+
+  // ---------------------------------------------------------------- "Add value" form (saves to your Google Sheet)
+  const PERIOD_HINT = {
+    M: "Pick the month the figure is for.", Q: "Use the last day of the quarter (e.g. 31 Dec for Oct–Dec).",
+    H: "Use the last day of the half-year.", A: "Use 31 Dec of the year (or 31 Mar for a fiscal year).",
+    W: "Use the date the figure is for (usually a Friday).", F: "Use the date the figure is for.",
+    D: "Use the date the figure is for.", E: "Use the date of the release.", S: "Use the date of the release.",
+  };
+  function addFormHtml(i) {
+    const saved = localStorage.getItem("mpc-pass") || "";
+    const monthly = i.freq === "M";
+    return `<form id="add-form" class="addform" hidden>
+      <h3>Add a value to your Google Sheet</h3>
+      <div class="addgrid">
+        <label>${monthly ? "Month" : "Date"}<input name="date" type="${monthly ? "month" : "date"}" required></label>
+        <label>Value${i.unit ? ` (${esc(i.unit.trim())})` : ""}<input name="value" type="number" step="any" inputmode="decimal" required placeholder="${i.last != null ? fmtNum(i.last, i.dp).replace(/,/g, "") : ""}"></label>
+        <label class="wide">Note (optional)<input name="note" type="text" maxlength="200" placeholder="e.g. ${esc(i.source_name)} release, 12 Jan 2027"></label>
+        <label>Passcode<input name="pass" type="password" autocomplete="current-password" required value="${esc(saved)}"></label>
+        <label class="chk"><input name="remember" type="checkbox" ${saved ? "checked" : ""}> Remember on this device</label>
+      </div>
+      <p class="muted small">${PERIOD_HINT[i.freq] || ""} A value you add replaces any other figure for the same date.</p>
+      <div class="addbtns"><button type="submit" class="btn-primary">Save to Sheet</button><button type="button" class="ghost" data-cancel>Cancel</button></div>
+      <p class="addmsg small" role="status" aria-live="polite"></p>
+    </form>`;
+  }
+  function wireAddForm(i, panel) {
+    const form = $("#add-form", panel), btn = $("#add-btn", panel);
+    if (!form || !btn) return;
+    const msg = $(".addmsg", form);
+    const toggle = (show) => { form.hidden = !show; btn.setAttribute("aria-expanded", String(show)); if (show) form.elements.date.focus(); };
+    btn.onclick = () => toggle(form.hidden);
+    $("[data-cancel]", form).onclick = () => toggle(false);
+    form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const f = form.elements, sub = $("button[type=submit]", form);
+      const pass = f.pass.value.trim();
+      if (f.remember.checked) localStorage.setItem("mpc-pass", pass); else localStorage.removeItem("mpc-pass");
+      sub.disabled = true; msg.className = "addmsg small"; msg.textContent = "Saving…";
+      try {
+        const res = await fetch(CFG.sheetWebApp, {
+          method: "POST",
+          body: JSON.stringify({ action: "add", id: i.id, date: f.date.value, value: f.value.value, note: f.note.value, passcode: pass }),
+        });
+        const j = await res.json();
+        if (!j.ok) {
+          if (/passcode/i.test(j.error || "")) localStorage.removeItem("mpc-pass");
+          throw new Error(j.error || "Not saved.");
+        }
+        msg.className = "addmsg small ok";
+        const run = CFG.githubRepo ? ` <a href="https://github.com/${CFG.githubRepo}/actions/workflows/update.yml" target="_blank" rel="noopener">Update now ↗</a> (Run workflow)` : "";
+        msg.innerHTML = `✔ ${esc(j.message || "Saved.")} It will show here after the next update (about 8 AM / 6 PM IST).${run}`;
+        f.value.value = ""; f.note.value = "";
+      } catch (e) {
+        msg.className = "addmsg small err";
+        msg.textContent = "✖ " + (e && e.message && !/Failed to fetch|NetworkError|Load failed/.test(e.message) ? e.message : "Couldn't reach your Google Sheet. Check your internet connection and try again.");
+      } finally { sub.disabled = false; }
+    };
+  }
+
+  function openDetail(id, wantAdd) {
     const i = byId[id];
     if (!i) return;
     lastFocus = document.activeElement;
@@ -313,7 +372,8 @@
     const nativeRank = NATIVE_RANK[i.freq];
     const periods = ORDER.filter((p) => p === "raw" || (ORDER.indexOf(p) > 0 && (NATIVE_RANK[p] ?? 9) >= nativeRank && !(p === "D" && i.freq === "D")));
     const upTxt = { good: "▲ A rise is GOOD for the economy", bad: "▲ A rise is BAD for the economy", depends: "▲ A rise is good or bad depending on context" }[i.up];
-    const fileUrl = CFG.githubRepo ? `https://github.com/${CFG.githubRepo}/edit/${CFG.branch || "main"}/data/manual/${i.id}.csv` : null;
+    const canAdd = !!CFG.sheetWebApp && !i.derived;
+    const fileUrl = CFG.githubRepo ?`https://github.com/${CFG.githubRepo}/edit/${CFG.branch || "main"}/data/manual/${i.id}.csv` : null;
     const st10 = i.n ? [
       ["Latest", fmtVal(i, i.last), fmtDate(i.last_date, i.freq)],
       ["Previous", i.prev != null ? fmtVal(i, i.prev) : "-", i.prev_date ? fmtDate(i.prev_date, i.freq) : ""],
@@ -329,8 +389,10 @@
       <div class="d-head">
         <div><h2 id="d-title"><a href="${esc(i.source_url)}" target="_blank" rel="noopener" title="Open the original data provider">${esc(i.name)} ↗</a></h2>
         <p class="d-sub muted small">${esc(i.group)} · ${FREQ[i.freq]} · ${i.no === "+" ? "Added indicator" : "#" + esc(i.no) + " on your list"}</p></div>
-        <button class="icon-btn" data-close aria-label="Close">✕</button>
+        <div class="d-actions">${canAdd ? `<button class="ghost add-btn" id="add-btn" aria-expanded="false" aria-controls="add-form">＋ Add value</button>` : ""}
+        <button class="icon-btn" data-close aria-label="Close">✕</button></div>
       </div>
+      ${canAdd ? addFormHtml(i) : ""}
       <div class="d-summary">
         <div><span class="value">${i.last != null ? fmtNum(i.last, i.dp) + unitHtml(i) : "No data yet"}</span><br>
           <span class="asof">${i.last_date ? (i.forecast_from ? "IMF projection for " : "") + fmtDate(i.last_date, i.freq) : ""}</span> ${deltaText(i)}</div>
@@ -364,7 +426,8 @@
         <tr><th>Dashboard refresh</th><td>${esc(i.refresh)}</td></tr>
         <tr><th>Automatic sources</th><td>${i.auto_sources.length ? esc(i.auto_sources.join(", ")) : i.derived ? "Computed from other indicators" : "None (manual)"}</td></tr>
         <tr><th>Observations</th><td>${i.n} (${i.manual_points} entered manually)</td></tr>
-        ${i.manual ? `<tr><th>Add a new value</th><td>Add a line to <code>data/manual/${i.id}.csv</code>, for example <code>${i.freq === "M" ? "2026-12" : "2026-12-31"},${fmtNum(i.last ?? 0, i.dp).replace(/,/g, "")},source note</code>
+        ${canAdd ? `<tr><th>Add a new value</th><td>Use <b>＋ Add value</b> at the top, or type it in the <b>Entry</b> tab of your Google Sheet.</td></tr>` : ""}
+        ${i.manual && !canAdd ? `<tr><th>Add a new value</th><td>Add a line to <code>data/manual/${i.id}.csv</code>, for example <code>${i.freq === "M" ? "2026-12" : "2026-12-31"},${fmtNum(i.last ?? 0, i.dp).replace(/,/g, "")},source note</code>
           ${fileUrl ? `<br><a href="${fileUrl}" target="_blank" rel="noopener">Open this file for editing on GitHub ↗</a>` : ""}</td></tr>` : ""}
       </table>
       <p style="margin-top:1.2rem"><a class="btn-primary" href="${esc(i.source_url)}" target="_blank" rel="noopener">Go to the original data provider ↗</a></p>`;
@@ -379,9 +442,11 @@
     panel.querySelectorAll("[data-range]").forEach((b) => (b.onclick = () => { chartState.range = b.dataset.range; sync(); }));
     panel.querySelectorAll("[data-period]").forEach((b) => (b.onclick = () => { chartState.period = b.dataset.period; sync(); }));
     panel.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => { chartState.view = b.dataset.view; sync(); }));
+    wireAddForm(i, panel);
     showDrawer("#detail");
     sync();
     history.replaceState(null, "", "#" + id);
+    if (wantAdd && canAdd) $("#add-btn", panel).click();
   }
 
   function showDrawer(sel) {
@@ -409,7 +474,10 @@
   renderOverview();
   renderChips();
   renderSections();
-  const fromHash = () => { const id = location.hash.slice(1); if (byId[id] && (!chartState || chartState.i.id !== id)) openDetail(id); };
+  const fromHash = () => {
+    const [id, extra] = location.hash.slice(1).split("/");      // "#cpi" or "#cpi/add" (from the email reminders)
+    if (byId[id] && (!chartState || chartState.i.id !== id || extra === "add")) openDetail(id, extra === "add");
+  };
   window.addEventListener("hashchange", fromHash);
   fromHash();
 })();

@@ -95,6 +95,16 @@ To test: **Actions → Update data and publish dashboard → Run workflow**, tic
 
 **Release dates** are in `scripts/calendar_rules.py`. When the RBI announces the MPC schedule for a new year, add the decision days to `MPC_DATES` in that file.
 
+## 3b-2. Google Sheet data hub
+
+Your own Google Sheet holds **every indicator's history since 2000** (the dashboard charts show 10 years) and refreshes itself every 6 hours.
+It is also where you add values that have no automatic source: use **＋ Add value** on any indicator (protected by your passcode) or type in the Sheet's **Entry** tab.
+Values in the Sheet take priority over every other source for the same date.
+
+Setup steps: [google-sheet/SETUP.md](google-sheet/SETUP.md). The script to paste is [google-sheet/Code.gs](google-sheet/Code.gs).
+
+Older repo-rate history (2004-2015) comes from RBI announcements in `data/seed/repo.csv`. Please verify it against the RBI's records.
+
 ## 3c. MPC decision panel
 
 Open the **🗳️ MPC decision panel** tab (or add `#mpc` to the address). It shows:

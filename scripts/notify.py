@@ -42,7 +42,30 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "")          # "owner/name", set by G
 OWNER, _, NAME = REPO.partition("/")
 DASH = f"https://{OWNER}.github.io/{NAME}/" if REPO else ""
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
-ICON = {"good": "✅ Good", "watch": "⚠️ Watch", "bad": "❌ Bad", "info": "ℹ️ Info", "nodata": "○ No data"}
+TYPED = (None, "manual", "sheet", "seed")                 # values you typed in yourself: no "new data" email
+
+
+def _sheet_on():
+    try:
+        with open(os.path.join(ROOT, "assets", "config.js"), encoding="utf-8") as f:
+            return bool(re.search(r'sheetWebApp\s*:\s*"https?://', f.read()))
+    except OSError:
+        return False
+
+
+SHEET_ON = _sheet_on()
+
+
+def add_url(ind):
+    """Where to add a new value: the dashboard's Add value form (Google Sheet) or else the CSV file on GitHub."""
+    if not ind.get("manual") or ind.get("derived"):
+        return None
+    if SHEET_ON and DASH:
+        return f"{DASH}#{ind['id']}/add"
+    return f"https://github.com/{REPO}/edit/main/data/manual/{ind['id']}.csv" if REPO else None
+
+
+ICON ={"good": "✅ Good", "watch": "⚠️ Watch", "bad": "❌ Bad", "info": "ℹ️ Info", "nodata": "○ No data"}
 LEAN = {"hike": "Hike", "hold": "Hold", "cut": "Cut"}
 
 
@@ -95,8 +118,8 @@ def buttons(ind):
     if DASH:
         out.append(button(f"{DASH}#{ind['id']}", "Open on dashboard", True))
     out.append(button(ind["source_url"], "Original source ↗"))
-    if REPO and ind.get("manual"):
-        out.append(button(f"https://github.com/{REPO}/edit/main/data/manual/{ind['id']}.csv", "Add a value ✎"))
+    if add_url(ind):
+        out.append(button(add_url(ind), "Add a value ✎"))
     return "".join(out)
 
 
@@ -185,8 +208,8 @@ def compact(ind):
     val = (f"<b style='font-size:15px'>{fmt_val(ind, ind['last'])}</b><br><span style='font-size:12px;color:#777'>"
            f"{fmt_date(ind.get('last_date'), ind['freq'])}</span>") if ind.get("last") is not None else \
           "<span style='font-size:13px;color:#777'>no value yet</span>"
-    add = (f"<a href='https://github.com/{REPO}/edit/main/data/manual/{ind['id']}.csv' style='color:#1b64be;font-weight:600;"
-           f"text-decoration:none;font-size:13px'>Add value ✎</a>") if REPO and ind.get("manual") else ""
+    add = (f"<a href='{add_url(ind)}' style='color:#1b64be;font-weight:600;"
+           f"text-decoration:none;font-size:13px'>Add value ✎</a>") if add_url(ind) else ""
     return (f"<tr><td style='padding:12px 10px;border-top:1px solid #eceef1'><div style='font-weight:600;font-size:14px'>{escape(ind['name'])}</div>"
             f"<div style='margin-top:4px'>{badge(ind.get('status'))}</div></td>"
             f"<td style='padding:12px 10px;border-top:1px solid #eceef1;text-align:right' align='right'>{val}</td>"
@@ -348,12 +371,12 @@ def main():
             if ind["step"]:
                 if old.get("last") is not None and abs(ind["last"] - old["last"]) > 1e-9:
                     emails.append(policy_change(ind, old["last"]))
-            elif ind["freq"] in ("D", "W") and ind.get("last_origin") not in (None, "manual"):
+            elif ind["freq"] in ("D", "W") and ind.get("last_origin") not in TYPED:
                 s_old, s_new = old.get("status"), ind.get("status")
                 if s_old in ("good", "watch", "bad") and s_new in ("good", "watch", "bad") and s_old != s_new:
                     emails.append(status_change(ind, s_old))
             elif (not ind.get("derived") and ind.get("last_date") != old.get("last_date")
-                  and ind.get("last_origin") not in (None, "manual")):
+                  and ind.get("last_origin") not in TYPED):
                 emails.append(new_data(ind))
 
     sent_ok = True
