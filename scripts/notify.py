@@ -8,6 +8,8 @@ Sends one email per event:
   * New automatic data     - a new monthly/quarterly/annual figure arrived from FRED / World Bank etc.
   * Status change          - a daily market indicator (Brent, rupee, US yields ...) moved
                              between Good / Watch / Bad.
+  * Weekly check (Mondays) - indicators whose latest figure is older than it should be:
+                             ones you add by hand, and automatic ones whose source has stopped.
 
 Settings come from GitHub Secrets (environment variables):
   GMAIL_ADDRESS       the Gmail account that sends the alerts
@@ -99,7 +101,8 @@ BADGE = {"good": ("#e6f6ea", "#0a6b1c", "✔ Good"), "watch": ("#fff4d6", "#8a5a
 KIND = {"reminder": ("#1b64be", "RELEASE DAY"), "policy": ("#5b3fd1", "POLICY CHANGE"),
         "newdata": ("#00796b", "NEW DATA"), "status": ("#c2410c", "STATUS CHANGE"),
         "welcome": ("#0a6b1c", "ALERTS ACTIVE"), "test": ("#1b64be", "TEST EMAIL"),
-        "countdown": ("#5b3fd1", "MPC COUNTDOWN"), "fedcountdown": ("#1e3a8a", "FED COUNTDOWN")}
+        "countdown": ("#5b3fd1", "MPC COUNTDOWN"), "fedcountdown": ("#1e3a8a", "FED COUNTDOWN"),
+        "overdue": ("#8a5a00", "WEEKLY CHECK")}
 
 
 def badge(st):
@@ -382,6 +385,27 @@ def status_change(ind, old):
     return subject, wrap(f"{ind['name']}: {BADGE[old][2][2:]} → {BADGE[new][2][2:]}", intro, ind_block(ind), "status")
 
 
+def overdue(late):
+    """Weekly check: figures older than they should be, split into 'add by hand' and 'automatic, stuck'."""
+    by_hand = [i for i in late if not i.get("auto_sources")]
+    stuck = [i for i in late if i.get("auto_sources")]
+    subject = f"🧾 Weekly check: {len(late)} indicator{'s' if len(late) != 1 else ''} need{'s' if len(late) == 1 else ''} a newer value"
+    intro = ("These indicators have not had a new figure for longer than their usual release gap. "
+             "The 'Next release' line on each card tells you when the next one is due.")
+
+    def block(title, note, items):
+        if not items:
+            return ""
+        return ("<table role='presentation' cellpadding='0' cellspacing='0' style='width:100%;margin-top:16px'>"
+                f"<tr><td colspan='3' style='font-size:12px;color:#777;text-transform:uppercase;letter-spacing:.5px;padding:0 10px 2px'>{title}</td></tr>"
+                f"<tr><td colspan='3' style='font-size:13px;color:#555;padding:0 10px 6px'>{note}</td></tr>"
+                + "".join(compact(i) for i in items) + "</table>")
+    body = (block("Add these by hand", "No automatic source exists for these - add the latest figure from the release.", by_hand)
+            + block("Automatic source seems stuck", "These normally update by themselves. Add the latest figure by hand for now; "
+                    "the automatic update carries on once the source works again.", stuck))
+    return subject, wrap("Weekly check", intro, body, "overdue")
+
+
 def welcome(inds):
     upcoming = []
     for eid, ev in calendar_rules.EVENTS.items():
@@ -400,7 +424,8 @@ def welcome(inds):
         ("🇺🇸 <b>Fed countdown</b>", "the same, before each US Federal Reserve (FOMC) meeting"),
         ("🏦 <b>Policy change</b>", "the RBI changes the repo rate, CRR or SLR"),
         ("📊 <b>New data</b>", "a new figure arrives automatically"),
-        ("⚠️ <b>Status change</b>", "a market indicator moves between Good, Watch and Bad")))
+        ("⚠️ <b>Status change</b>", "a market indicator moves between Good, Watch and Bad"),
+        ("🧾 <b>Weekly check</b>", "on Mondays, anything whose latest figure is overdue")))
     subject = "✅ Your MPC dashboard email alerts are on"
     intro = ("From now on you will get one email per event:"
              f"<table role='presentation' cellpadding='0' cellspacing='0' style='margin-top:8px'>{kinds}</table>")
@@ -461,11 +486,20 @@ def main():
         state = {"ind": {}, "sent": {}}
     else:
         # 1. release-day reminders (once per event per day)
-        for eid in calendar_rules.EVENTS:
+        for eid, ev in calendar_rules.EVENTS.items():
             key = f"{eid}:{TODAY.isoformat()}"
+            if ev.get("auto"):
+                continue                               # arrives by itself - the weekly check covers a stuck source
             if TODAY in calendar_rules.dates_for(eid, TODAY, TODAY) and key not in state["sent"]:
                 emails.append(reminder(eid, inds))
                 state["sent"][key] = TODAY.isoformat()
+        # 1a. weekly check on Mondays: anything whose latest figure is overdue (typed-in or automatic)
+        key = f"overdue:{TODAY.isoformat()}"
+        if TODAY.weekday() == 0 and key not in state["sent"]:
+            late = [i for i in inds.values() if i.get("stale") and i.get("n") and not i.get("derived")]
+            if late:
+                emails.append(overdue(late))
+            state["sent"][key] = TODAY.isoformat()
         # 1b. RBI MPC and US Fed countdowns: 30, 14 and 7 days before each meeting (once per stage)
         for body_id, stage, start, end, left in calendar_rules.countdowns(TODAY):
             key = f"{body_id}_countdown:{end.isoformat()}:{stage}"

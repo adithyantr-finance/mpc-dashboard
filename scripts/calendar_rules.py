@@ -11,6 +11,10 @@ announced. The repo rate, RBI projections and household inflation expectations a
 released on the decision day; the minutes follow 14 days later. You get reminder
 emails 30, 14 and 7 days before each meeting starts.
 
+auto=True on an event below: its data now arrives by itself, so there is no release-day
+email (the dashboard still shows the date). If an automatic source stops working, the
+weekly Monday check email lists the indicator so you can add the value by hand.
+
 FOMC_MEETINGS: US Federal Reserve (FOMC) meetings as (first day, decision day), from
 https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm . The decision comes
 at 2:00 PM US Eastern on the second day (around midnight IST); minutes follow 3 weeks
@@ -48,7 +52,7 @@ MEETINGS = {"mpc": MPC_MEETINGS, "fomc": FOMC_MEETINGS}
 EVENTS = {
     "mpc": dict(name="RBI Monetary Policy decision", rule=("mpc",), time="10:00 AM IST",
                 indicators=["repo", "rbi_cpi_proj", "rbi_gdp_proj", "infl_exp"],
-                todo="The repo rate updates automatically. Add the RBI's new CPI and GDP projections (current FY) and the household inflation expectations (1-year ahead median) from the policy documents.",
+                todo="The repo rate and household inflation expectations update automatically. Add the RBI's new CPI inflation and GDP growth projections for the current year from the Monetary Policy Statement.",
                 url="https://www.rbi.org.in/Scripts/Annualpolicy.aspx"),
     "mpc_minutes": dict(name="RBI MPC minutes published", rule=("mpc_offset", 14), time="evening",
                         indicators=[],
@@ -73,9 +77,9 @@ EVENTS = {
     "pmi": dict(name="HSBC India Manufacturing PMI", rule=("first_working_day",), time="10:30 AM IST",
                 indicators=["pmi"], todo="Add last month's headline Manufacturing PMI.",
                 url="https://www.pmi.spglobal.com/Public/Release/PressReleases"),
-    "fpi": dict(name="FPI flows - monthly total (NSDL)", rule=("first_working_day",), time="evening",
-                indicators=["fpi"], todo="Add last month's net FPI flow (equity + debt) in US$ billion (negative for outflows).",
-                url="https://www.fpi.nsdl.co.in/"),
+    "fpi": dict(name="FPI flows - monthly total (NSDL)", rule=("first_working_day",), time="evening", auto=True,
+                indicators=["fpi"], todo="Updates automatically from NSDL once the month is over (net FPI flow, US$ billion).",
+                url="https://www.fpi.nsdl.co.in/web/Reports/Yearwise.aspx?RptType=6"),
     "trade": dict(name="Merchandise trade data (Commerce Ministry)", rule=("monthly", 15), time="afternoon",
                   indicators=["trade"], todo="Add last month's merchandise trade deficit in US$ billion (as a positive number).",
                   url="https://commerce.gov.in/"),
@@ -84,14 +88,14 @@ EVENTS = {
                 url="https://www.mospi.gov.in/"),
     "wss": dict(name="RBI Weekly Statistical Supplement", rule=("weekday", 4, None), time="5:00 PM IST",
                 indicators=["fxres", "credit", "m3"],
-                todo="Add the forex reserves (US$ bn, weekly). Bank credit growth and M3 growth are fortnightly - add them when this week's WSS includes them.",
+                todo="Forex reserves and bank credit growth update automatically. Add broad money (M3) growth from RBI's fortnightly 'Money Supply' release when it is out.",
                 url="https://www.rbi.org.in/Scripts/WSSView.aspx"),
-    "laf": dict(name="Weekly liquidity check (LAF / WACR)", rule=("weekday", 0, None), time="",
-                indicators=["laf"], todo="Add the latest LAF net position (positive = surplus, in ₹ lakh crore) from RBI's daily Money Market Operations press release.",
+    "laf": dict(name="Weekly liquidity check (LAF / WACR)", rule=("weekday", 0, None), time="", auto=True,
+                indicators=["laf"], todo="LAF and the call rate (WACR) update automatically from RBI's daily Money Market Operations press release.",
                 url="https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx"),
-    "reservoir": dict(name="CWC reservoir storage bulletin", rule=("weekday", 3, None), time="",
-                      indicators=["reservoir"], todo="Add live storage as % of total live capacity.",
-                      url="https://cwc.gov.in/en/reservoir-level-storage-bulletin"),
+    "reservoir": dict(name="CWC reservoir storage bulletin", rule=("weekday", 3, None), time="", auto=True,
+                      indicators=["reservoir"], todo="Updates automatically from the CWC bulletin (live storage as % of live capacity).",
+                      url="https://rsms.cwc.gov.in/"),
     "kharif": dict(name="Kharif sowing progress (Agriculture Ministry)", rule=("weekday", 4, [6, 7, 8, 9]), time="",
                    indicators=["kharif"], todo="Add total kharif area sown, % change vs the same date last year.",
                    url="https://agriwelfare.gov.in/"),

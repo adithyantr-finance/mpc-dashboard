@@ -5,16 +5,23 @@ computes status / statistics, and writes data/dashboard.js (read by the web page
 Run:  python scripts/update.py            (fetch + build)
       python scripts/update.py --offline  (build from cached + manual data only)
 
-Only the Python standard library is used - nothing to install.
+Only the Python standard library is used, plus 'pypdf' for the CWC reservoir bulletin
+(the workflow installs it; without it only that one indicator stays on manual entry).
 """
 import csv
+import html
+import io
 import json
 import math
 import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -36,10 +43,52 @@ OFFLINE = "--offline" in sys.argv
 
 
 # ----------------------------------------------------------------- helpers
-def http_get(url, timeout=40):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*", "Accept-Language": "en-US,en"})
+def http_bytes(url, timeout=40, data=None, headers=None):
+    h = {"User-Agent": UA, "Accept": "*/*", "Accept-Language": "en-US,en"}
+    h.update(headers or {})
+    req = urllib.request.Request(url, data=data, headers=h)
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", errors="replace")
+        return r.read()
+
+
+def http_get(url, timeout=40, data=None, headers=None):
+    return http_bytes(url, timeout, data, headers).decode("utf-8", errors="replace")
+
+
+def page_text(raw):
+    """Visible text of a web page on one line."""
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", raw))).replace("\u00a0", " ")
+
+
+MONTHS = {m: i for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                       "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
+
+
+def long_date(s):
+    """'December 29, 2026', 'Dec. 15, 2026' or 'Sept. 5, 2025' -> date."""
+    m = re.match(r"([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{1,2}),?\s+(\d{4})", s.strip())
+    return date(int(m.group(3)), MONTHS[m.group(1).title()], int(m.group(2)))
+
+
+def num(s):
+    return float(s.replace(",", ""))
+
+
+SCAN_STATE = os.path.join(AUTO, "scan_state.json")   # where the release scanners stopped last time
+
+
+def load_state():
+    try:
+        with open(SCAN_STATE, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(st):
+    os.makedirs(AUTO, exist_ok=True)
+    with open(SCAN_STATE, "w", encoding="utf-8") as f:
+        json.dump(st, f, indent=1, sort_keys=True)
 
 
 def d(s):
@@ -203,6 +252,239 @@ def fetch_imf(code):
         return {date(int(y), 12, 31): float(v) for y, v in vals.items() if v is not None}
 
 
+# ----------------------------------------------------------------- RBI releases (numbered pages)
+STATE = {}   # scan positions, loaded in main() and saved at the end of an online run
+RBI_PR_URL = "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid={}"
+RBI_PUB_URL = "https://www.rbi.org.in/Scripts/PublicationsView.aspx?id={}"
+RBI_REF = {"Referer": "https://www.rbi.org.in/"}
+ISSUED = re.compile(r"Date\s*:\s*[A-Z][a-z]{2} \d{1,2}, \d{4}")   # every issued release carries one
+
+
+def rbi_page(url):
+    """(raw html, text) of an RBI release page, or None if that number is not issued yet."""
+    raw = http_get(url, timeout=60, headers=RBI_REF)
+    t = page_text(raw)
+    return (raw, t) if ISSUED.search(t) else None
+
+
+def scan_numbered(url_fmt, start, handle, limit=250, batch=6):
+    """RBI numbers its press releases and publications in order. Reads start, start+1, ... and calls
+    handle(number, raw, text) for every issued page; stops where the numbers run out (peeking a
+    little further ahead to step over a skipped number). Returns (next number to read, error)."""
+    nxt, n, reach = start, start, start
+    try:
+        while n < start + limit:
+            nums = list(range(n, min(n + batch, start + limit)))
+            with ThreadPoolExecutor(len(nums)) as ex:
+                pages = list(ex.map(lambda k: rbi_page(url_fmt.format(k)), nums))
+            for k, pg in zip(nums, pages):
+                if pg:
+                    handle(k, *pg)
+                    nxt = k + 1
+            n = nums[-1] + 1
+            if n - nxt >= 5 and n > reach:
+                ahead = [n + 3, n + 10, n + 25]
+                with ThreadPoolExecutor(3) as ex:
+                    hits = [k for k, pg in zip(ahead, ex.map(lambda k: rbi_page(url_fmt.format(k)), ahead)) if pg]
+                if not hits:
+                    break
+                reach = max(hits)
+        return nxt, None
+    except Exception as e:   # noqa: BLE001 - keep what was read before the problem
+        return nxt, e
+
+
+def parse_rbi_press(t, found):
+    """Picks the numbers the dashboard needs out of one press release."""
+    m = re.search(r"Money Market Operations as on (\w+\.? \d{1,2}, \d{4})", t)
+    if m:   # daily: LAF position and the call money rate (WACR)
+        dt = long_date(m.group(1))
+        c = re.search(r"I\. Call Money\s+[\d,]+(?:\.\d+)?\s+(\d+(?:\.\d+)?)\s", t)
+        if c:
+            found["wacr"][dt] = float(c.group(1))
+        f = re.search(r"F\. Net liquidity injected \(outstanding including today.s operations\)\s*"
+                      r"(?:\[[^\]]*\])?\*?\s*(-?[\d,]+(?:\.\d+)?)", t)
+        if f:   # RBI reports net injection (+); the dashboard shows surplus liquidity as positive, in lakh crore
+            found["laf"][dt] = -num(f.group(1)) / 1e5
+        return
+    if re.search(r"Weekly Statistical Supplement\s*[–-]\s*Extract", t):
+        m = re.search(r"Foreign Exchange Reserves\*?\s+Item\s+As on (\w+\.? \d{1,2}, \d{4}).{0,400}?"
+                      r"1 Total Reserves\s+(-?[\d,]+)\s+(-?[\d,]+)", t)
+        if m:   # US$ million -> US$ billion
+            found["fxres"][long_date(m.group(1))] = num(m.group(3)) / 1000
+        m = re.search(r"Business in India.{0,40}?Outstanding as on (\w+\.? \d{1,2}, \d{4}).{0,1500}?"
+                      r"7\.1a Growth \(Per cent\)\s+((?:-?[\d.]+\s+){4}-?[\d.]+)", t)
+        if m:   # last column = year-on-year growth of bank credit
+            found["credit"][long_date(m.group(1))] = float(m.group(2).split()[-1])
+
+
+_press = {}
+
+
+def fetch_rbi_press(field):
+    """Reads the RBI press releases issued since the last run (once per run, shared by LAF, WACR,
+    forex reserves and bank credit): the daily 'Money Market Operations' and the weekly
+    'Weekly Statistical Supplement - Extract'."""
+    if "v" not in _press:
+        found = {"laf": {}, "wacr": {}, "fxres": {}, "credit": {}}
+        start = STATE.get("rbi_press_next", 64250)
+        nxt, err = scan_numbered(RBI_PR_URL, start, lambda k, raw, t: parse_rbi_press(t, found))
+        STATE["rbi_press_next"] = nxt
+        _press["v"] = err if (err and nxt == start) else found
+    if isinstance(_press["v"], Exception):
+        raise _press["v"]
+    return _press["v"][field]
+
+
+def xlsx_sheet(blob, want):
+    """{row: {column letter: value}} for the first sheet whose name contains `want`."""
+    z = zipfile.ZipFile(io.BytesIO(blob))
+    m_ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    r_ns = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+    shared = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        shared = ["".join(t.text or "" for t in si.iter(m_ns + "t"))
+                  for si in ET.fromstring(z.read("xl/sharedStrings.xml")).iter(m_ns + "si")]
+    sheets = ET.fromstring(z.read("xl/workbook.xml")).iter(m_ns + "sheet")
+    rid = next(s.get(r_ns + "id") for s in sheets if want.lower() in s.get("name", "").lower())
+    target = next(r.get("Target") for r in ET.fromstring(z.read("xl/_rels/workbook.xml.rels")) if r.get("Id") == rid)
+    path = target.lstrip("/") if target.startswith("/") else "xl/" + target
+    rows = {}
+    for c in ET.fromstring(z.read(path)).iter(m_ns + "c"):
+        col = re.match(r"[A-Z]+", c.get("r")).group(0)
+        v = c.find(m_ns + "v")
+        if v is not None:
+            val = shared[int(v.text)] if c.get("t") == "s" else v.text
+        else:
+            val = "".join(t.text or "" for t in c.iter(m_ns + "t")) or None
+        rows.setdefault(int(c.get("r")[len(col):]), {})[col] = val
+    return rows
+
+
+def iesh_series(blob):
+    """Sheet 'T2 Household IE': column C = survey round (Excel date), K = 1-year-ahead median."""
+    out = {}
+    for row in xlsx_sheet(blob, "Household IE").values():
+        try:
+            serial, val = float(row.get("C")), float(row.get("K"))
+        except (TypeError, ValueError):
+            continue
+        if 30000 < serial < 80000:
+            dt = date(1899, 12, 30) + timedelta(days=int(serial))
+            out[date(dt.year, dt.month, 1)] = round(val, 1)   # as RBI publishes it
+    if len(out) < 20:
+        raise ValueError("IESH sheet layout changed")
+    return out
+
+
+def fetch_rbi_iesh(cache_file):
+    """Household inflation expectations: watches the RBI publications for each new IESH round
+    and reads the whole time series from its Excel file. Returns None when nothing is new."""
+    latest = STATE.get("iesh_xlsx", "https://rbidocs.rbi.org.in/rdocs/content/docs/IESH04122026_F.xlsx")
+
+    def handle(k, raw, t):
+        nonlocal latest
+        head = t[ISSUED.search(t).start():][:300]
+        m = re.search(r'href="([^"]*IESH[^"]*\.xlsx)"', raw, re.I) or re.search(r'href="([^"]+\.xlsx)"', raw, re.I)
+        if "Inflation Expectations Survey" in head and m:
+            latest = urllib.parse.urljoin("https://www.rbi.org.in/", m.group(1))
+
+    start = STATE.get("rbi_pub_next", 24300)
+    nxt, err = scan_numbered(RBI_PUB_URL, start, handle)
+    STATE["rbi_pub_next"] = nxt
+    STATE["iesh_xlsx"] = latest
+    if latest == STATE.get("iesh_read") and os.path.exists(cache_file):
+        if err and nxt == start:
+            raise err
+        return None
+    pts = iesh_series(http_bytes(latest, timeout=90, headers=RBI_REF))
+    STATE["iesh_read"] = latest
+    return pts
+
+
+# ----------------------------------------------------------------- NSDL (FPI flows)
+NSDL_URL = "https://www.fpi.nsdl.co.in/web/Reports/Yearwise.aspx?RptType=6"
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July",
+               "August", "September", "October", "November", "December"]
+
+
+def fetch_nsdl_fpi():
+    """Net FPI investment per month, all segments, from NSDL's calendar-year report in US$ million
+    (shown here in US$ billion). The month still running (marked ** by NSDL) is left out."""
+    page = http_get(NSDL_URL, timeout=60, headers={"Referer": NSDL_URL})
+    form = dict(re.findall(r'<input type="hidden" name="([^"]+)" id="[^"]*" value="([^"]*)"', page))
+    out = {}
+    for y in ([TODAY.year - 1] if TODAY.month <= 2 else []) + [TODAY.year]:
+        form.update({"__EVENTTARGET": "", "__EVENTARGUMENT": "", "ddl": str(y), "hdnCurr": "USD"})
+        t = page_text(http_get(NSDL_URL, timeout=60, data=urllib.parse.urlencode(form).encode(),
+                               headers={"Content-Type": "application/x-www-form-urlencoded", "Referer": NSDL_URL}))
+        if f"Calendar Year - {y}" not in t or "USD Million" not in t:
+            raise ValueError(f"NSDL page for {y} not in the expected form")
+        for name, star, nums in re.findall(r"\b(" + "|".join(MONTH_NAMES) + r")\s*(\*\*)?\s+((?:-?[\d,]+(?:\.\d+)?\s+){4,})", t):
+            mo = MONTH_NAMES.index(name) + 1
+            if star or (y, mo) >= (TODAY.year, TODAY.month):
+                continue
+            out[date(y, mo, 1)] = num(nums.split()[-1]) / 1000
+    if not out and TODAY.month > 1:
+        raise ValueError("no months found")
+    return out
+
+
+# ----------------------------------------------------------------- CWC reservoir bulletin
+CWC_PDF = "https://rsms.cwc.gov.in/admin/storage/bulletins/bulletin-{:%d-%m-%Y}-{}.pdf"
+CWC_AVL = (r"live\s+storage\s+available\s+in\s+these\s+reservoirs\s+(?:is|was)\s+([\d.]+)\s*BCM,?\s*"
+           r"which\s+is\s+(?:about\s+)?([\d.]+)\s*%")
+CWC_CAP = r"total live storage capacity of (?:these |the )?(?:\d+ )?(?:important )?reservoirs\s+is\s+([\d.]+)\s*BCM"
+
+
+def cwc_storage(pdf):
+    """All-India live storage as % of live capacity, from the bulletin's summary paragraph."""
+    try:
+        from pypdf import PdfReader
+    except ImportError as e:
+        raise RuntimeError("the pypdf package is needed to read the bulletin (pip install pypdf)") from e
+    r, text = PdfReader(io.BytesIO(pdf)), ""
+    for i in range(min(5, len(r.pages))):
+        text = re.sub(r"\s+", " ", text + " " + (r.pages[i].extract_text() or ""))
+        a = re.search(CWC_AVL, text, re.I)
+        if a:
+            c = re.search(CWC_CAP, text, re.I)
+            return round(float(a.group(1)) / float(c.group(1)) * 100, 1) if c else float(a.group(2))
+    raise ValueError("storage figure not found")
+
+
+def fetch_cwc():
+    """CWC publishes one bulletin a week (Thursdays) named by date plus a serial number that rises
+    by 0-3 a week, so the script tries the likely names after the last bulletin it found."""
+    last = STATE.get("cwc_last", {"date": "2026-12-24", "nn": 136})
+    ld, nn = date.fromisoformat(last["date"]), last["nn"]
+    out, tries, day = {}, 0, ld + timedelta(days=6)
+    try:
+        while day <= TODAY and tries < 100:
+            for k in [nn + 1, nn + 2, nn, nn + 3] + list(range(nn + 4, nn + 11)):
+                tries += 1
+                try:
+                    pdf = http_bytes(CWC_PDF.format(day, k), timeout=120)
+                except urllib.error.HTTPError as e:
+                    if e.code == 404:
+                        continue
+                    raise
+                if pdf[:5] != b"%PDF-":
+                    continue
+                try:
+                    out[day] = cwc_storage(pdf)
+                except ValueError as e:   # a bulletin we cannot read: note it and move on to the next week
+                    print(f"   ! CWC bulletin {day} unreadable: {e}")
+                ld, nn = day, k
+                STATE["cwc_last"] = {"date": day.isoformat(), "nn": k}
+                break
+            day = ld + timedelta(days=6) if ld == day else day + timedelta(days=1)
+    except Exception:   # noqa: BLE001 - keep bulletins already read this run
+        if not out:
+            raise
+    return out
+
+
 def yoy(points):
     out = {}
     for dt, v in points.items():
@@ -249,7 +531,23 @@ def _run_source(ind, src):
         return fetch_worldbank(src[1])
     if kind == "imf":
         return fetch_imf(src[1])
+    if kind == "rbi_press":
+        return fetch_rbi_press(src[1])
+    if kind == "rbi_iesh":
+        return fetch_rbi_iesh(cache_file(ind, src))
+    if kind == "nsdl_fpi":
+        return fetch_nsdl_fpi()
+    if kind == "cwc":
+        return fetch_cwc()
     raise ValueError(f"unknown source {kind}")
+
+
+# sources that return only the newest figures: their cache keeps building up the history
+ACCUMULATE = {"rbi_home", "rbi_press", "nsdl_fpi", "cwc"}
+
+
+def cache_file(ind, src):
+    return os.path.join(AUTO, f"{ind['id']}__{src[0]}_{re.sub(r'[^A-Za-z0-9]', '', src[1])}.csv")
 
 
 # ----------------------------------------------------------------- build series
@@ -258,18 +556,21 @@ def collect(ind, log):
     merged, notes, origin = {}, {}, {}
     for src in reversed(ind["auto"]):           # lowest priority first, later ones overwrite
         tag = f"{src[0]}:{src[1]}"
-        cache_path = os.path.join(AUTO, f"{ind['id']}__{src[0]}_{re.sub(r'[^A-Za-z0-9]', '', src[1])}.csv")
+        cache_path = cache_file(ind, src)
         cached = read_cache(cache_path)
         status = "cached"
         if not OFFLINE:
             try:
                 fresh = run_source(ind, src)
-                if src[0] == "rbi_home":
-                    cached.update(fresh)             # daily snapshots: build history up over time
+                if fresh is None:
+                    status = "no new release"
                 else:
-                    cached = fresh                   # full-history sources: replace (also drops revised points)
-                write_cache(cache_path, cached)
-                status = f"ok ({len(fresh)} pts)"
+                    if src[0] in ACCUMULATE:
+                        cached.update(fresh)         # newest figures only: build history up over time
+                    else:
+                        cached = fresh               # full-history sources: replace (also drops revised points)
+                    write_cache(cache_path, cached)
+                    status = f"ok ({len(fresh)} pts)"
             except Exception as e:                   # noqa: BLE001 - any failure just falls back to cache
                 status = f"failed: {str(e)[:90]}"
         log.append(f"{ind['id']:<14} {tag:<28} {status}; cache {len(cached)} pts")
@@ -510,12 +811,15 @@ def ensure_manual_templates():
 def main():
     ensure_manual_templates()
     log, raw, extra = [], {}, {}
+    STATE.update(load_state())
     load_sheet_entries(log)
     for ind in INDICATORS:
         if ind["derived"]:
             continue
         raw[ind["id"]], notes, origin = collect(ind, log)
         extra[ind["id"]] = (notes, origin)
+    if not OFFLINE:
+        save_state(STATE)   # saved after every cache is written, so no release is skipped
     for ind in INDICATORS:
         if ind["derived"]:
             raw[ind["id"]] = derive(ind["derived"], raw)
