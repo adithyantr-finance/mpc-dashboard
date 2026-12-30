@@ -20,9 +20,11 @@ const HISTORY_URL = "https://adithyantr-finance.github.io/mpc-dashboard/data/his
 const DASHBOARD_LINK = "https://adithyantr-finance.github.io/mpc-dashboard/";
 const ENTRY_HEADERS = ["Date", "Indicator", "Value", "Note", "Added via", "Added at"];
 const ORIGIN_NAMES = {
-  yahoo: "Yahoo Finance", fred: "FRED", rbi_home: "RBI website", worldbank: "World Bank", imf: "IMF",
+  yahoo: "Yahoo Finance", fred: "FRED", fred_diff: "FRED (computed)", rbi_home: "RBI website", worldbank: "World Bank", imf: "IMF",
+  rbi_press: "RBI press release", rbi_iesh: "RBI household survey file", nsdl_fpi: "NSDL", cwc: "CWC bulletin",
   manual: "Typed in (GitHub file)", sheet: "Typed in (this Sheet)", seed: "Typed in (RBI announcements)", computed: "Computed",
 };
+const FILL_TEXT = "✎ Fill manually";   // same red label as on the dashboard cards
 const STATUS_NAMES = { good: "✔ Good", watch: "▲ Watch", bad: "✖ Bad", info: "● Info", nodata: "○ No data" };
 const LEAN_NAMES = { hike: "Hike", hold: "Hold", cut: "Cut" };
 const FREQ_NAMES = { D: "Daily", W: "Weekly", F: "Fortnightly", M: "Monthly", Q: "Quarterly", H: "Half-yearly", A: "Annual", E: "Per event", S: "Seasonal" };
@@ -35,10 +37,16 @@ function toDate_(iso) {               // "2026-12-31" -> Date at local midnight
   return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
 }
 
+// how the latest figure arrives: you type it in, it is fetched, or it is computed from others
+function updatesBy_(i) {
+  if (i.derived) return "Computed";
+  return (i.by_hand != null ? i.by_hand : i.manual) ? FILL_TEXT : "Automatic";
+}
+
 function buildIndicatorRows_(h) {
   return h.indicators.map((i) => [
     i.id, pickLabel_(i), i.name, i.group, (i.unit || "").trim(), FREQ_NAMES[i.freq] || i.freq,
-    i.derived ? "Computed" : (i.manual ? "Yes" : "Automatic"),
+    updatesBy_(i),
     i.first_date ? toDate_(i.first_date) : "", i.series.length, i.release || "", i.source_name, i.source_url,
   ]);
 }
@@ -50,7 +58,7 @@ function buildLatestRows_(h) {
       i.name, i.id, i.group, i.last == null ? "" : i.last, (i.unit || "").trim(),
       i.last_date ? toDate_(i.last_date) : "", i.prev == null ? "" : i.prev, change,
       STATUS_NAMES[i.status] || "", LEAN_NAMES[i.signal] || "", i.status_text || "",
-      i.next_release || "", DASHBOARD_LINK + "#" + i.id, i.source_url,
+      i.next_release || "", DASHBOARD_LINK + "#" + i.id, i.source_url, updatesBy_(i),
     ];
   });
 }
@@ -117,6 +125,15 @@ function writeTable_(sh, header, rows, formats) {
   (formats || []).forEach(([col, fmt]) => { if (rows.length) sh.getRange(2, col, rows.length, 1).setNumberFormat(fmt); });
 }
 
+// colours the "How it updates" column: red and bold where you must fill the figure in yourself
+function markFill_(sh, col, rows) {
+  if (!rows.length) return;
+  const fill = rows.map((r) => r[col - 1] === FILL_TEXT);
+  sh.getRange(2, col, rows.length, 1)
+    .setFontColors(fill.map((f) => [f ? "#b42324" : "#000000"]))
+    .setFontWeights(fill.map((f) => [f ? "bold" : "normal"]));
+}
+
 function fetchHistory_() {
   const res = UrlFetchApp.fetch(HISTORY_URL + "?t=" + Date.now(), { muteHttpExceptions: true });
   if (res.getResponseCode() !== 200) throw new Error("Could not download the dashboard data (HTTP " + res.getResponseCode() + ")");
@@ -177,15 +194,19 @@ function setup() {
 
 function refreshData() {
   const h = fetchHistory_();
-  writeTable_(sheet_("Indicators"),
-    ["ID", "Pick from list", "Indicator", "Group", "Unit", "Frequency", "Manual entry?", "History starts", "Observations", "Release schedule", "Source", "Source link"],
-    buildIndicatorRows_(h), [[8, "yyyy-mm-dd"]]);
+  const ind = sheet_("Indicators"), indRows = buildIndicatorRows_(h);
+  writeTable_(ind,
+    ["ID", "Pick from list", "Indicator", "Group", "Unit", "Frequency", "How it updates", "History starts", "Observations", "Release schedule", "Source", "Source link"],
+    indRows, [[8, "yyyy-mm-dd"]]);
+  markFill_(ind, 7, indRows);
 
-  const lt = sheet_("Latest");
+  const lt = sheet_("Latest"), ltRows = buildLatestRows_(h);
   writeTable_(lt,
-    ["Indicator", "ID", "Group", "Latest", "Unit", "Period", "Previous", "Change", "Status", "MPC lean", "What it means", "Next release", "Dashboard", "Source"],
-    buildLatestRows_(h), [[6, "yyyy-mm-dd"]]);
+    ["Indicator", "ID", "Group", "Latest", "Unit", "Period", "Previous", "Change", "Status", "MPC lean", "What it means", "Next release", "Dashboard", "Source", "How it updates"],
+    ltRows, [[6, "yyyy-mm-dd"]]);
+  markFill_(lt, 15, ltRows);
   lt.getRange(1, 16).setValue("Dashboard data built: " + h.generated).setFontStyle("italic");
+  writeHelp_();
 
   writeTable_(sheet_("History"), ["Date", "ID", "Indicator", "Value", "Unit", "Source", "Note"],
     buildHistoryRows_(h), [[1, "yyyy-mm-dd"]]);
@@ -236,6 +257,9 @@ function writeHelp_() {
     [""],
     ["Some series start later than 2000 because the source starts later (for example CPI 2011, India VIX 2008)."],
     ["Status and MPC lean are learning aids based on RBI targets and long-run ranges, not official assessments."],
+    [""],
+    ["'How it updates' (Latest and Indicators tabs): " + FILL_TEXT + " (in red) = no automatic source gives the latest figure, so type it in Entry after each release."],
+    ["  Automatic = fetched by the dashboard twice a day. Computed = worked out from other indicators."],
   ];
   sh.getRange(1, 1, lines.length, 1).setValues(lines);
   sh.getRange("A1").setFontWeight("bold").setFontSize(14);

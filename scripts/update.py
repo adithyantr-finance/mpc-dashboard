@@ -858,7 +858,7 @@ def main():
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
     # full history from 2000 for the Google Sheet archive (the web page does not load this file)
-    keep = ("id", "no", "name", "group", "unit", "dp", "freq", "up", "source_name", "source_url", "manual", "derived",
+    keep = ("id", "no", "name", "group", "unit", "dp", "freq", "up", "source_name", "source_url", "manual", "by_hand", "derived",
             "release", "last", "last_date", "prev", "prev_date", "status", "status_text", "signal", "next_release")
     hist = []
     for meta in out:
