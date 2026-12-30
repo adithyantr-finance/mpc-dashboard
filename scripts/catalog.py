@@ -11,7 +11,7 @@ Every indicator is one dict. Fields:
   refresh         : how often this dashboard looks for new data
   source_name/url : original data provider (cards link here)
   auto            : automatic sources tried in order: ("yahoo", symbol) ("rbi_home", field)
-                    ("fred", series, transform) ("worldbank", code) ("imf", code)
+                    ("fred", series, transform) ("fred_diff", series_a, series_b) ("worldbank", code) ("imf", code)
   manual          : True -> values can be typed into data/manual/<id>.csv
   derived         : computed from other indicators (see update.py)
   agg             : how to resample to a coarser period: "last" or "mean"
@@ -386,9 +386,10 @@ INDICATORS = [
 
     dict(id="trade", no="20", name="Merchandise Trade Deficit", group=G_EXT, unit=" $ bn", dp=1, freq="M",
          release="Monthly, around the 15th, Ministry of Commerce & Industry", release_day=15,
-         refresh="Manual entry", source_name="Ministry of Commerce & Industry",
+         refresh="Automatic (FRED, OECD data: imports minus exports, ~1 month later) + manual entry for the latest month",
+         source_name="Ministry of Commerce & Industry",
          source_url="https://commerce.gov.in/",
-         auto=[], manual=True, agg="mean",
+         auto=[("fred_diff", "XTIMVA01INM667N", "XTEXVA01INM667N")], manual=True, agg="mean",
          bands=[(20.0, "good", "hold", "Moderate deficit"),
                 (30.0, "watch", "hold", "Wide deficit"),
                 (None, "bad", "hike", "Very wide deficit - pressure on rupee")],

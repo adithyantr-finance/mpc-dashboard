@@ -181,9 +181,26 @@ def fetch_worldbank(code):
 
 
 def fetch_imf(code):
-    j = json.loads(http_get(f"https://www.imf.org/external/datamapper/api/v1/{code}/IND"))
-    vals = j["values"][code]["IND"]
-    return {date(int(y), 12, 31): float(v) for y, v in vals.items() if v is not None}
+    """IMF World Economic Outlook. The SDMX service works from servers; the older DataMapper
+    API (blocked for scripts since 2026) is only a fallback."""
+    try:
+        j = json.loads(http_get("https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/"
+                                f"IND.{code}.A?dimensionAtObservation=TIME_PERIOD&attributes=dsd&measures=all", timeout=60))
+        st = j["data"]["structures"][0]
+        periods = [x for x in st["dimensions"]["observation"] if x["id"] == "TIME_PERIOD"][0]["values"]
+        series = list(j["data"]["dataSets"][0]["series"].values())[0]["observations"]
+        out = {date(int(periods[int(k)]["value"]), 12, 31): float(v[0])
+               for k, v in series.items() if v and v[0] not in (None, "")}
+        if out:
+            return out
+        raise ValueError("no observations")
+    except Exception as first:   # noqa: BLE001
+        try:
+            j = json.loads(http_get(f"https://www.imf.org/external/datamapper/api/v1/{code}/IND"))
+        except Exception:   # noqa: BLE001
+            raise first
+        vals = j["values"][code]["IND"]
+        return {date(int(y), 12, 31): float(v) for y, v in vals.items() if v is not None}
 
 
 def yoy(points):
@@ -225,6 +242,9 @@ def _run_source(ind, src):
             pts = {(date(dt.year + (dt.month + 2) // 12, (dt.month + 2) % 12 + 1, 1) - timedelta(days=1)): v
                    for dt, v in pts.items()}
         return yoy(pts) if src[2] == "yoy" else pts
+    if kind == "fred_diff":   # first series minus second, in billions (e.g. imports - exports = trade deficit)
+        a, b = fetch_fred(src[1]), fetch_fred(src[2])
+        return {dt: (a[dt] - b[dt]) / 1e9 for dt in a if dt in b}
     if kind == "worldbank":
         return fetch_worldbank(src[1])
     if kind == "imf":

@@ -2,3 +2,8 @@
 # Source: RBI - Inflation Expectations Survey of Households - https://www.rbi.org.in/Scripts/BimonthlyPublications.aspx
 # One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
 date,value,note
+2025-05,9.5,"RBI IESH May 2025 round (median, 1 yr ahead)"
+2025-07,9.0,RBI IESH July 2025 round
+2025-09,8.7,RBI IESH Sep 2025 round (via CEIC 8.714)
+2025-11,8.0,RBI IESH Nov 2025 round
+2026-01,8.6,RBI IESH Jan 2026 round (via CEIC 8.559)

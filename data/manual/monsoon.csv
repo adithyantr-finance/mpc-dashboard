@@ -2,3 +2,15 @@
 # Source: India Meteorological Department - https://mausam.imd.gov.in/
 # One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
 date,value,note
+2015-04,93,IMD first (April) forecast for the 2015 monsoon
+2016-04,106,IMD first (April) forecast for the 2016 monsoon
+2017-04,96,IMD first (April) forecast for the 2017 monsoon
+2018-04,97,IMD first (April) forecast for the 2018 monsoon
+2019-04,96,IMD first (April) forecast for the 2019 monsoon
+2020-04,100,IMD first (April) forecast for the 2020 monsoon
+2021-04,98,IMD first (April) forecast for the 2021 monsoon
+2022-04,99,IMD first (April) forecast for the 2022 monsoon
+2023-04,96,IMD first (April) forecast for the 2023 monsoon
+2024-04,106,IMD first (April) forecast for the 2024 monsoon
+2025-04,105,IMD first (April) forecast for the 2025 monsoon
+2026-04,92,IMD first (April) forecast for the 2026 monsoon
