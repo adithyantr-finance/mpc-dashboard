@@ -1,4 +1,4 @@
-Run 2026-12-30 15:09 IST
+Run 2026-12-30 20:16 IST
 sheet          google-sheet:Entry           ok (0 rows); 0 values used
 repo           rbi_home:repo                ok (1 pts); cache 10 pts
 wacr           fred:IRSTCI01INM156N         ok (707 pts); cache 707 pts
@@ -17,7 +17,7 @@ usdinr         yahoo:INR=X                  ok (5985 pts); cache 5985 pts
 trade          fred_diff:XTIMVA01INM667N    ok (442 pts); cache 442 pts
 cad            worldbank:BN.CAB.XOKA.GD.ZS  ok (51 pts); cache 51 pts
 us10y          fred:DGS10                   ok (16231 pts); cache 16231 pts
-us10y          yahoo:^TNX                   ok (7032 pts); cache 7032 pts
+us10y          yahoo:^TNX                   ok (7033 pts); cache 7033 pts
 fedfunds       fred:FEDFUNDS                ok (869 pts); cache 869 pts
 dxy            yahoo:DX-Y.NYB               ok (7077 pts); cache 7077 pts
 brent          fred:DCOILBRENTEU            ok (9157 pts); cache 9157 pts

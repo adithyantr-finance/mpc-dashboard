@@ -66,9 +66,9 @@
    "status": "good"
   },
   "infl_exp": {
-   "last_date": "2026-01-01",
-   "last": 8.6,
-   "status": "watch"
+   "last_date": "2026-11-01",
+   "last": 10.2,
+   "status": "bad"
   },
   "gdp": {
    "last_date": "2026-09-30",
@@ -86,9 +86,9 @@
    "status": "good"
   },
   "credit": {
-   "last_date": null,
-   "last": null,
-   "status": "nodata"
+   "last_date": "2026-12-15",
+   "last": 19.5,
+   "status": "watch"
   },
   "m3": {
    "last_date": "2018-12-01",
@@ -102,7 +102,7 @@
   },
   "usdinr": {
    "last_date": "2026-12-30",
-   "last": 93.67250061035156,
+   "last": 93.67500305175781,
    "status": "watch"
   },
   "fpi": {
@@ -131,18 +131,18 @@
    "status": "watch"
   },
   "reservoir": {
-   "last_date": null,
-   "last": null,
-   "status": "nodata"
+   "last_date": "2026-12-24",
+   "last": 53.8,
+   "status": "good"
   },
   "kharif": {
-   "last_date": null,
-   "last": null,
-   "status": "nodata"
+   "last_date": "2026-09-11",
+   "last": -1.4,
+   "status": "watch"
   },
   "us10y": {
-   "last_date": "2026-12-29",
-   "last": 5.064000129699707,
+   "last_date": "2026-12-30",
+   "last": 5.072000026702881,
    "status": "bad"
   },
   "fedfunds": {
@@ -152,17 +152,17 @@
   },
   "dxy": {
    "last_date": "2026-12-30",
-   "last": 106.89600372314453,
+   "last": 106.79499816894531,
    "status": "bad"
   },
   "brent": {
    "last_date": "2026-12-30",
-   "last": 85.9800033569336,
+   "last": 84.94000244140625,
    "status": "watch"
   },
   "vix": {
    "last_date": "2026-12-30",
-   "last": 13.462499618530273,
+   "last": 13.387499809265137,
    "status": "good"
   },
   "imf_gdp": {
