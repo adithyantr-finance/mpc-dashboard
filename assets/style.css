@@ -206,7 +206,10 @@ main { max-width: 1480px; margin: 0 auto; padding: 1.25rem 1.5rem 3rem; }
 .foot { margin-top: 2.5rem; }
 
 /* ---------- add value form ---------- */
-.d-actions { display: flex; gap: .5rem; align-items: center; flex: none; }
+.d-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; align-items: center; flex: none; }
+a.note-btn { text-decoration: none; color: var(--ink); white-space: nowrap; display: inline-block; }
+a.note-btn:hover { border-color: var(--accent); color: var(--accent); }
+.learn .study { border-left: 3px solid var(--accent); }
 .add-btn { font-weight: 600; color: var(--accent); }
 .addform { border: 1px solid var(--accent); border-radius: 10px; padding: .9rem 1rem; margin: 0 0 1rem; background: var(--surface-2); }
 .addform h3 { margin: 0 0 .6rem; font-size: 1rem; }
@@ -321,6 +324,9 @@ main { max-width: 1480px; margin: 0 auto; padding: 1.25rem 1.5rem 3rem; }
 @media (max-width: 720px) {
   .topbar { padding: .6rem 1rem; } main { padding: 1rem; }
   .learn { grid-template-columns: 1fr; }
+  .d-head { flex-wrap: wrap-reverse; gap: .6rem; }
+  .d-head > div:first-child { flex: 1 1 100%; }
+  .d-actions { width: 100%; justify-content: flex-end; }
   .controls input[type=search] { min-width: 0; width: 100%; }
   .drawer-panel { padding: 1rem; }
 }

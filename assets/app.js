@@ -389,7 +389,7 @@
       <div class="d-head">
         <div><h2 id="d-title"><a href="${esc(i.source_url)}" target="_blank" rel="noopener" title="Open the original data provider">${esc(i.name)} ↗</a></h2>
         <p class="d-sub muted small">${esc(i.group)} · ${FREQ[i.freq]} · ${i.no === "+" ? "Added indicator" : "#" + esc(i.no) + " on your list"}</p></div>
-        <div class="d-actions">${canAdd ? `<button class="ghost add-btn" id="add-btn" aria-expanded="false" aria-controls="add-form">＋ Add value</button>` : ""}
+        <div class="d-actions"><a class="ghost note-btn" href="notes/${esc(i.id)}.html" title="Open the study note for this indicator">📘 Study note</a>${canAdd ? `<button class="ghost add-btn" id="add-btn" aria-expanded="false" aria-controls="add-form">＋ Add value</button>` : ""}
         <button class="icon-btn" data-close aria-label="Close">✕</button></div>
       </div>
       ${canAdd ? addFormHtml(i) : ""}
@@ -411,6 +411,8 @@
         <section><h3>Is a rise good or bad?</h3><span class="updir ${i.up}">${upTxt}</span><p>${esc(i.up_text)}</p></section>
         <section><h3>How to read it</h3><p>${esc(i.read)}</p></section>
         <section class="wide"><h3>MPC lens: what it means for your vote</h3><p>${esc(i.mpc)}</p></section>
+        <section class="wide study"><h3>📘 Study note for deeper study</h3><p>What this indicator affects, how it moves the repo rate and the stock market, how to use it before an MPC meeting, and its strengths and weaknesses.</p>
+          <p><a href="notes/${esc(i.id)}.html">Read the study note</a> · <a href="notes/word/${esc(i.id)}.docx" download="Study note - ${esc(i.name)}.docx">Download as Word</a> · <a href="notes/index.html">All study notes</a></p></section>
         <section class="wide"><h3>Status rules used here</h3>
           <p class="small">${i.basis === "chg3m" ? "Applied to the 3-month % change. " : ""}${i.bands.map((b, k) => {
             const lo = k === 0 ? null : i.bands[k - 1][0];

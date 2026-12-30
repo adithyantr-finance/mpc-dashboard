@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study notes · Student MPC Dashboard</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print"><a href="../">← Back to the dashboard</a></header>
+<main class="paper">
+  <h1>Study notes</h1>
+  <p class="byline">by Adithyan T.R</p>
+  <p>One note for each of the 37 indicators on the dashboard: what it is, what it affects, how it moves the repo rate and the stock market, how to use it before an MPC meeting, and its strengths and weaknesses. The notes stay useful over time; the dashboard shows the current values. Each note can be printed or downloaded as a Word file.</p>
+  <h2>Policy rates &amp; liquidity</h2><ul class="nlist"><li data-id="repo"><a href="repo.html">Policy repo rate</a> <span class="muted small">Indicator #1</span>
+      <span class="stat-dot" data-dot="repo"></span>
+      <a class="small word" href="word/repo.docx" download="Study note - Policy repo rate.docx">Word</a></li><li data-id="laf"><a href="laf.html">LAF net position (banking liquidity)</a> <span class="muted small">Indicator #11</span>
+      <span class="stat-dot" data-dot="laf"></span>
+      <a class="small word" href="word/laf.docx" download="Study note - LAF net position (banking liquidity).docx">Word</a></li><li data-id="wacr"><a href="wacr.html">Weighted average call money rate (WACR)</a> <span class="muted small">Indicator #12</span>
+      <span class="stat-dot" data-dot="wacr"></span>
+      <a class="small word" href="word/wacr.docx" download="Study note - Weighted average call money rate (WACR).docx">Word</a></li><li data-id="wacr_spread"><a href="wacr_spread.html">WACR-repo rate spread</a> <span class="muted small">Indicator #30</span>
+      <span class="stat-dot" data-dot="wacr_spread"></span>
+      <a class="small word" href="word/wacr_spread.docx" download="Study note - WACR-repo rate spread.docx">Word</a></li><li data-id="crr"><a href="crr.html">Cash reserve ratio (CRR)</a> <span class="muted small">Indicator #13</span>
+      <span class="stat-dot" data-dot="crr"></span>
+      <a class="small word" href="word/crr.docx" download="Study note - Cash reserve ratio (CRR).docx">Word</a></li><li data-id="slr"><a href="slr.html">Statutory liquidity ratio (SLR)</a> <span class="muted small">Indicator #14</span>
+      <span class="stat-dot" data-dot="slr"></span>
+      <a class="small word" href="word/slr.docx" download="Study note - Statutory liquidity ratio (SLR).docx">Word</a></li><li data-id="tbill91"><a href="tbill91.html">91-day Treasury bill yield</a> <span class="muted small">Added indicator</span>
+      <span class="stat-dot" data-dot="tbill91"></span>
+      <a class="small word" href="word/tbill91.docx" download="Study note - 91-day Treasury bill yield.docx">Word</a></li><li data-id="real_rate"><a href="real_rate.html">Real policy rate</a> <span class="muted small">Added indicator</span>
+      <span class="stat-dot" data-dot="real_rate"></span>
+      <a class="small word" href="word/real_rate.docx" download="Study note - Real policy rate.docx">Word</a></li><li data-id="term_spread"><a href="term_spread.html">Term spread (10-year G-Sec minus repo)</a> <span class="muted small">Added indicator</span>
+      <span class="stat-dot" data-dot="term_spread"></span>
+      <a class="small word" href="word/term_spread.docx" download="Study note - Term spread (10-year G-Sec minus repo).docx">Word</a></li></ul>
+<h2>Inflation</h2><ul class="nlist"><li data-id="cpi"><a href="cpi.html">Headline CPI inflation</a> <span class="muted small">Indicator #2</span>
+      <span class="stat-dot" data-dot="cpi"></span>
+      <a class="small word" href="word/cpi.docx" download="Study note - Headline CPI inflation.docx">Word</a></li><li data-id="core"><a href="core.html">Core CPI inflation</a> <span class="muted small">Indicator #3</span>
+      <span class="stat-dot" data-dot="core"></span>
+      <a class="small word" href="word/core.docx" download="Study note - Core CPI inflation.docx">Word</a></li><li data-id="food"><a href="food.html">Food inflation</a> <span class="muted small">Indicator #4</span>
+      <span class="stat-dot" data-dot="food"></span>
+      <a class="small word" href="word/food.docx" download="Study note - Food inflation.docx">Word</a></li><li data-id="fuel"><a href="fuel.html">Fuel inflation</a> <span class="muted small">Indicator #5</span>
+      <span class="stat-dot" data-dot="fuel"></span>
+      <a class="small word" href="word/fuel.docx" download="Study note - Fuel inflation.docx">Word</a></li><li data-id="infl_exp"><a href="infl_exp.html">Inflation expectations</a> <span class="muted small">Indicator #6</span>
+      <span class="stat-dot" data-dot="infl_exp"></span>
+      <a class="small word" href="word/infl_exp.docx" download="Study note - Inflation expectations.docx">Word</a></li></ul>
+<h2>Growth &amp; activity</h2><ul class="nlist"><li data-id="gdp"><a href="gdp.html">Real GDP growth</a> <span class="muted small">Indicator #7</span>
+      <span class="stat-dot" data-dot="gdp"></span>
+      <a class="small word" href="word/gdp.docx" download="Study note - Real GDP growth.docx">Word</a></li><li data-id="iip"><a href="iip.html">Industrial production (IIP)</a> <span class="muted small">Indicator #8</span>
+      <span class="stat-dot" data-dot="iip"></span>
+      <a class="small word" href="word/iip.docx" download="Study note - Industrial production (IIP).docx">Word</a></li><li data-id="pmi"><a href="pmi.html">Manufacturing PMI</a> <span class="muted small">Indicator #9</span>
+      <span class="stat-dot" data-dot="pmi"></span>
+      <a class="small word" href="word/pmi.docx" download="Study note - Manufacturing PMI.docx">Word</a></li></ul>
+<h2>Money &amp; credit</h2><ul class="nlist"><li data-id="credit"><a href="credit.html">Bank credit growth</a> <span class="muted small">Indicator #10</span>
+      <span class="stat-dot" data-dot="credit"></span>
+      <a class="small word" href="word/credit.docx" download="Study note - Bank credit growth.docx">Word</a></li><li data-id="m3"><a href="m3.html">Broad money (M3) growth</a> <span class="muted small">Indicator #15</span>
+      <span class="stat-dot" data-dot="m3"></span>
+      <a class="small word" href="word/m3.docx" download="Study note - Broad money (M3) growth.docx">Word</a></li></ul>
+<h2>Markets &amp; external sector</h2><ul class="nlist"><li data-id="gsec10"><a href="gsec10.html">10-year G-Sec yield</a> <span class="muted small">Indicator #16</span>
+      <span class="stat-dot" data-dot="gsec10"></span>
+      <a class="small word" href="word/gsec10.docx" download="Study note - 10-year G-Sec yield.docx">Word</a></li><li data-id="usdinr"><a href="usdinr.html">USD/INR exchange rate</a> <span class="muted small">Indicator #17</span>
+      <span class="stat-dot" data-dot="usdinr"></span>
+      <a class="small word" href="word/usdinr.docx" download="Study note - USD/INR exchange rate.docx">Word</a></li><li data-id="fpi"><a href="fpi.html">Net FPI flows (equity + debt)</a> <span class="muted small">Indicator #18</span>
+      <span class="stat-dot" data-dot="fpi"></span>
+      <a class="small word" href="word/fpi.docx" download="Study note - Net FPI flows (equity + debt).docx">Word</a></li><li data-id="fxres"><a href="fxres.html">Foreign exchange reserves</a> <span class="muted small">Indicator #19</span>
+      <span class="stat-dot" data-dot="fxres"></span>
+      <a class="small word" href="word/fxres.docx" download="Study note - Foreign exchange reserves.docx">Word</a></li><li data-id="trade"><a href="trade.html">Merchandise trade deficit</a> <span class="muted small">Indicator #20</span>
+      <span class="stat-dot" data-dot="trade"></span>
+      <a class="small word" href="word/trade.docx" download="Study note - Merchandise trade deficit.docx">Word</a></li><li data-id="cad"><a href="cad.html">Current account balance</a> <span class="muted small">Added indicator</span>
+      <span class="stat-dot" data-dot="cad"></span>
+      <a class="small word" href="word/cad.docx" download="Study note - Current account balance.docx">Word</a></li></ul>
+<h2>Monsoon &amp; agriculture</h2><ul class="nlist"><li data-id="monsoon"><a href="monsoon.html">IMD monsoon forecast</a> <span class="muted small">Indicator #21</span>
+      <span class="stat-dot" data-dot="monsoon"></span>
+      <a class="small word" href="word/monsoon.docx" download="Study note - IMD monsoon forecast.docx">Word</a></li><li data-id="reservoir"><a href="reservoir.html">Reservoir live storage</a> <span class="muted small">Indicator #22</span>
+      <span class="stat-dot" data-dot="reservoir"></span>
+      <a class="small word" href="word/reservoir.docx" download="Study note - Reservoir live storage.docx">Word</a></li><li data-id="kharif"><a href="kharif.html">Kharif sowing area</a> <span class="muted small">Indicator #23</span>
+      <span class="stat-dot" data-dot="kharif"></span>
+      <a class="small word" href="word/kharif.docx" download="Study note - Kharif sowing area.docx">Word</a></li></ul>
+<h2>Global</h2><ul class="nlist"><li data-id="us10y"><a href="us10y.html">US 10-year Treasury yield</a> <span class="muted small">Indicator #24</span>
+      <span class="stat-dot" data-dot="us10y"></span>
+      <a class="small word" href="word/us10y.docx" download="Study note - US 10-year Treasury yield.docx">Word</a></li><li data-id="fedfunds"><a href="fedfunds.html">US Fed funds rate</a> <span class="muted small">Added indicator</span>
+      <span class="stat-dot" data-dot="fedfunds"></span>
+      <a class="small word" href="word/fedfunds.docx" download="Study note - US Fed funds rate.docx">Word</a></li><li data-id="dxy"><a href="dxy.html">US Dollar Index (DXY)</a> <span class="muted small">Added indicator</span>
+      <span class="stat-dot" data-dot="dxy"></span>
+      <a class="small word" href="word/dxy.docx" download="Study note - US Dollar Index (DXY).docx">Word</a></li><li data-id="brent"><a href="brent.html">Brent crude oil price</a> <span class="muted small">Indicator #27</span>
+      <span class="stat-dot" data-dot="brent"></span>
+      <a class="small word" href="word/brent.docx" download="Study note - Brent crude oil price.docx">Word</a></li><li data-id="vix"><a href="vix.html">India VIX</a> <span class="muted small">Added indicator</span>
+      <span class="stat-dot" data-dot="vix"></span>
+      <a class="small word" href="word/vix.docx" download="Study note - India VIX.docx">Word</a></li></ul>
+<h2>Projections</h2><ul class="nlist"><li data-id="imf_gdp"><a href="imf_gdp.html">IMF India GDP growth forecast</a> <span class="muted small">Indicator #25</span>
+      <span class="stat-dot" data-dot="imf_gdp"></span>
+      <a class="small word" href="word/imf_gdp.docx" download="Study note - IMF India GDP growth forecast.docx">Word</a></li><li data-id="rbi_cpi_proj"><a href="rbi_cpi_proj.html">RBI inflation projection</a> <span class="muted small">Indicator #28</span>
+      <span class="stat-dot" data-dot="rbi_cpi_proj"></span>
+      <a class="small word" href="word/rbi_cpi_proj.docx" download="Study note - RBI inflation projection.docx">Word</a></li><li data-id="rbi_gdp_proj"><a href="rbi_gdp_proj.html">RBI GDP growth projection</a> <span class="muted small">Indicator #29</span>
+      <span class="stat-dot" data-dot="rbi_gdp_proj"></span>
+      <a class="small word" href="word/rbi_gdp_proj.docx" download="Study note - RBI GDP growth projection.docx">Word</a></li></ul>
+<h2>Financial stability</h2><ul class="nlist"><li data-id="gnpa"><a href="gnpa.html">Gross non-performing assets (GNPA)</a> <span class="muted small">Indicator #26</span>
+      <span class="stat-dot" data-dot="gnpa"></span>
+      <a class="small word" href="word/gnpa.docx" download="Study note - Gross non-performing assets (GNPA).docx">Word</a></li></ul>
+  
+</main>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

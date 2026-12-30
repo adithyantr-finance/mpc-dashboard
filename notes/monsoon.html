@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMD monsoon forecast · Study note</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print">
+  <a href="../#monsoon">← Back to the dashboard</a>
+  <span class="nbar-r"><a href="index.html">All study notes</a>
+  <a href="word/monsoon.docx" download="Study note - IMD monsoon forecast.docx">⬇ Download as Word</a>
+  <button type="button" onclick="window.print()">🖨 Print</button></span>
+</header>
+<main class="paper">
+  <p class="kicker">Monsoon &amp; agriculture · Indicator #21</p>
+  <h1>IMD monsoon forecast</h1>
+  <p class="byline">Study note by Adithyan T.R</p>
+  <aside class="live" data-id="monsoon" aria-live="polite"><span class="muted small">Loading the latest value…</span></aside>
+  <nav class="toc no-print" aria-label="On this page"><b>On this page</b><a href="#what-the-indicator-is">What the indicator is</a><a href="#effect-on-other-variables">Effect on other variables</a><a href="#effect-on-the-repo-rate">Effect on the repo rate</a><a href="#effect-on-the-stock-market">Effect on the stock market</a><a href="#how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</a><a href="#advantages-and-disadvantages">Advantages and disadvantages</a><a href="#where-to-find-it">Where to find it</a></nav>
+  <p>The IMD monsoon forecast is the earliest official warning on India's food prices: it comes about two months before the rain and five before the harvest. A weak forecast raises the risk of higher food inflation later in the year. It is a probability, not a promise, and a higher repo rate cannot bring rain, so the RBI builds it into its inflation outlook and waits for evidence that prices are spreading.</p>
+<h2 id="what-the-indicator-is">What the indicator is</h2>
+<p>The IMD monsoon forecast is an estimate of how much rain India will get from June to September. The India Meteorological Department gives it as a percentage of the Long Period Average (LPA), the average for 1971 to 2020, about 87 cm.</p>
+<p><strong>When it comes out</strong></p>
+<ul><li><strong>Mid-April:</strong> first forecast for the whole season.</li><li><strong>End of May:</strong> updated forecast, with more regional detail.</li><li><strong>End of June and July:</strong> forecasts for the next month and for the second half of the season.</li></ul>
+<p><strong>How to read it.</strong> IMD uses these bands for the whole country:</p>
+<div class="tbl"><table><thead><tr><th>Rain as % of LPA</th><th>IMD label</th></tr></thead><tbody><tr><td>Below 90%</td><td>Deficient</td></tr><tr><td>90% to 95%</td><td>Below normal</td></tr><tr><td>96% to 104%</td><td>Normal</td></tr><tr><td>105% to 110%</td><td>Above normal</td></tr><tr><td>Above 110%</td><td>Excess</td></tr></tbody></table></div>
+<p><strong>Always quote the error margin.</strong> A forecast of 92% with an error of 5 points means anything from 87% to 97%.</p>
+<p><strong>What drives the forecast</strong></p>
+<ul><li><strong>El Niño:</strong> unusually warm water in the Pacific Ocean. It often weakens the Indian monsoon.</li><li><strong>La Niña:</strong> the opposite, and often good for Indian rain.</li><li><strong>Indian Ocean Dipole (IOD):</strong> a temperature difference across the Indian Ocean. A positive phase can partly protect India from El Niño.</li></ul>
+<h3>How accurate it has been</h3>
+<figure><img src="img/monsoon-accuracy.png" alt="April forecast against actual rainfall, 2015 to 2026" loading="lazy"></figure>
+<p>The April forecast missed by about 5 points on average over 2015 to 2026, and it has improved: the Ministry of Earth Sciences put the average error at about 3 points for 2021 to 2025, against about 8 points for 2016 to 2020. In El Niño years, actual rain has often come in below the April forecast, a reason for caution.</p>
+<h2 id="effect-on-other-variables">Effect on other variables</h2>
+<p>A forecast changes behaviour before any rain falls. Farmers, traders, companies and the government all plan around it.</p>
+<figure><img src="img/monsoon-effects.png" alt="What the monsoon forecast affects" loading="lazy"></figure>
+<p><strong>What to look for</strong></p>
+<ul><li><strong>Crops:</strong> first estimates of kharif foodgrain output, after the season.</li><li><strong>Food prices:</strong> cereals and pulses respond to a poor season over months.</li><li><strong>Winter crop:</strong> a weak monsoon leaves reservoirs low, hurting rabi irrigation.</li><li><strong>Growth:</strong> farming is now a smaller share of GDP, so a weak monsoon hurts prices more than total growth.</li></ul>
+<p><strong>How strong is the link?</strong> RBI research (June 2023 Bulletin, 1993 to 2020) found that 1 percentage point higher rainfall growth went with about 0.42 points higher kharif foodgrain output growth, and rain explained about half of the ups and downs. <strong>The link with prices is looser:</strong> world prices, stocks and government policy also matter, so a good monsoon does not guarantee low food inflation.</p>
+<h2 id="effect-on-the-repo-rate">Effect on the repo rate</h2>
+<p>The forecast affects the repo rate through expected food prices. Food and beverages make up about 37% of the CPI basket, so the RBI builds a view on the monsoon into its inflation forecast.</p>
+<ol><li>IMD forecasts a weak monsoon in April.</li><li>The RBI adds a risk of higher food prices to its forecast, but usually waits.</li><li>If the rain fails and food prices rise briefly, the RBI can look through it.</li><li>If the rise lasts and spreads to other prices, the RBI raises the repo rate.</li></ol>
+<p><strong>The RBI does not raise the rate because of the forecast.</strong> Other shocks (oil, for example) often arrive in the same year, so do not blame the monsoon for the whole rise in inflation.</p>
+<p><strong>What a good forecast does.</strong> It lowers the expected path of food inflation from about September, when the new crop arrives. That can support a rate cut later in the year. It cannot lower prices before then.</p>
+<h2 id="effect-on-the-stock-market">Effect on the stock market</h2>
+<p>Monsoon forecasts move rural and farm-linked shares first. The effect on the whole index is usually small and short.</p>
+<p>This table shows the usual direction after a weak forecast. It is economic reasoning, not a forecast. A good forecast works the other way.</p>
+<div class="tbl"><table><thead><tr><th>Sector</th><th>Usual effect</th><th>Why</th></tr></thead><tbody><tr><td>Tractors</td><td>Negative</td><td>Farmers delay large purchases</td></tr><tr><td>Two-wheelers</td><td>Negative</td><td>Much of the demand is rural</td></tr><tr><td>FMCG (daily goods)</td><td>Negative</td><td>Rural buyers cut back, and food inputs cost more</td></tr><tr><td>Fertiliser, seeds, pesticides</td><td>Negative</td><td>Less area is sown</td></tr><tr><td>Rural lenders, microfinance</td><td>Negative</td><td>Farmers find it harder to repay</td></tr><tr><td>Sugar</td><td>Mixed</td><td>Less cane, but higher sugar prices</td></tr><tr><td>Power producers</td><td>Mixed</td><td>Less hydropower, more demand for coal power and cooling</td></tr><tr><td>Irrigation and pumps</td><td>Positive</td><td>Farmers look for other water</td></tr><tr><td>IT, pharma</td><td>Little effect</td><td>Most sales are abroad</td></tr></tbody></table></div>
+<p><strong>Bonds and rupee.</strong> A weak forecast tends to push government bond yields up through expected inflation. The rupee can weaken a little if India must import more pulses and edible oil.</p>
+<h2 id="how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</h2>
+<p><strong>Check what is available.</strong> For an MPC meeting before April, there is no formal forecast for the coming season, only early signals about El Niño and La Niña. Use them as a risk, not a certainty.</p>
+<div class="tbl"><table><thead><tr><th>What you see</th><th>What it suggests</th></tr></thead><tbody><tr><td>Forecast normal or better, El Niño fading</td><td>Food inflation should ease later; room to hold, and cut later</td></tr><tr><td>Forecast below normal</td><td>Hold for longer; watch food prices</td></tr><tr><td>Forecast deficient, second weak year in a row</td><td>A rise becomes possible if core inflation follows</td></tr></tbody></table></div>
+<p><strong>A second weak year hurts more than the first</strong>, because reservoirs start low.</p>
+<p><strong>Before each meeting, check:</strong> the latest IMD forecast or El Niño update, temperature outlooks (heatwaves hurt wheat and vegetables), reservoir levels, sowing area, and the latest food and core inflation.</p>
+<h2 id="advantages-and-disadvantages">Advantages and disadvantages</h2>
+<p>It gives the earliest official warning on food prices, but it is a probability, not a promise.</p>
+<div class="tbl"><table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>Very early: about two months before the rain and five before the harvest</td><td>Can miss badly: in 2019 the forecast was 96% and the actual was 110%</td></tr><tr><td>Official and free: everyone uses the same number</td><td>National average: it hides large regional gaps</td></tr><tr><td>Improving: average error has roughly halved</td><td>Silent on timing: one month can be very dry and the next normal</td></tr><tr><td>Useful for planning: it guides food stocks, imports and sowing advice</td><td>Does not measure prices: stocks, imports and irrigation change the result</td></tr><tr><td>Shows its uncertainty: it is published with an error margin</td><td>Once a year: little new to say between October and April</td></tr></tbody></table></div>
+<p>Use it with actual rainfall, <a href="kharif.html">kharif</a> sowing area, <a href="reservoir.html">reservoir</a> levels, food stocks and <a href="food.html">food inflation</a>. The forecast tells you the risk, and the others tell you whether it is coming true.</p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<ul><li>IMD: Long Range Forecast press releases (April, May, June, July) and the end-of-season report</li><li>IMD: ENSO and IOD bulletins; NOAA for El Niño outlooks</li></ul>
+  <section class="related"><h2 id="related-study-notes">Related study notes</h2><ul><li><a href="kharif.html">Kharif sowing area</a></li><li><a href="food.html">Food inflation</a></li><li><a href="repo.html">Policy repo rate</a></li><li><a href="core.html">Core CPI inflation</a></li><li><a href="usdinr.html">USD/INR exchange rate</a></li><li><a href="reservoir.html">Reservoir live storage</a></li></ul></section>
+  <p class="foot small muted">This note explains how the indicator works and is written to stay useful over time. For current values, use the live box above or the dashboard.</p>
+</main>
+<nav class="pager no-print" aria-label="More notes">
+  <a href="cad.html" rel="prev">← Current account balance</a>
+  <a href="index.html">All notes</a>
+  <a href="reservoir.html" rel="next">Reservoir live storage →</a>
+</nav>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

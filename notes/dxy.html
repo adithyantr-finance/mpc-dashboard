@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US Dollar Index (DXY) · Study note</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print">
+  <a href="../#dxy">← Back to the dashboard</a>
+  <span class="nbar-r"><a href="index.html">All study notes</a>
+  <a href="word/dxy.docx" download="Study note - US Dollar Index (DXY).docx">⬇ Download as Word</a>
+  <button type="button" onclick="window.print()">🖨 Print</button></span>
+</header>
+<main class="paper">
+  <p class="kicker">Global · Added indicator</p>
+  <h1>US Dollar Index (DXY)</h1>
+  <p class="byline">Study note by Adithyan T.R</p>
+  <aside class="live" data-id="dxy" aria-live="polite"><span class="muted small">Loading the latest value…</span></aside>
+  <nav class="toc no-print" aria-label="On this page"><b>On this page</b><a href="#what-the-indicator-is">What the indicator is</a><a href="#effect-on-other-variables">Effect on other variables</a><a href="#effect-on-the-repo-rate">Effect on the repo rate</a><a href="#effect-on-the-stock-market">Effect on the stock market</a><a href="#how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</a><a href="#advantages-and-disadvantages">Advantages and disadvantages</a><a href="#where-to-find-it">Where to find it</a></nav>
+  <p>The US Dollar Index measures the dollar against six major currencies. It explains much of the rupee's movement that has nothing to do with India: when the dollar strengthens globally, the rupee usually weakens too. Comparing USD/INR with the DXY separates global dollar strength from India-specific weakness, which matters for how the MPC should respond.</p>
+<h2 id="what-the-indicator-is">What the indicator is</h2>
+<p>The DXY is an index of the US dollar's value against a basket of six currencies, weighted roughly as: <strong>euro (about 58%)</strong>, Japanese yen (14%), British pound (12%), Canadian dollar (9%), Swedish krona (4%) and Swiss franc (4%). It started at 100 in 1973. A reading of 105 means the dollar is about 5% stronger against the basket than at the start.</p>
+<p><strong>What it does not include.</strong> The rupee, the Chinese yuan and other emerging market currencies are not in the basket. So the DXY is a measure of global dollar strength, not of India.</p>
+<p><strong>How the dashboard reads it.</strong> The status uses the <strong>3-month percentage change</strong>: a stable or weaker dollar is comfortable; a rise of more than about 4% in three months is a dollar surge.</p>
+<p><strong>What moves the dollar</strong></p>
+<ul><li><strong>US interest rates:</strong> higher Fed rates and US yields attract money to the dollar.</li><li><strong>Risk aversion:</strong> in crises, investors buy dollars as a safe haven.</li><li><strong>Relative growth:</strong> a stronger US economy than Europe or Japan supports the dollar.</li></ul>
+<h2 id="effect-on-other-variables">Effect on other variables</h2>
+<div class="tbl"><table><thead><tr><th>What pushes it</th><th>What it affects in India</th></tr></thead><tbody><tr><td>Fed policy and US yields</td><td>USD/INR (the rupee usually follows the dollar)</td></tr><tr><td>Global risk appetite (crises, wars)</td><td>Imported inflation (oil and commodities priced in dollars)</td></tr><tr><td>US growth relative to Europe and Japan</td><td>FPI flows to emerging markets</td></tr><tr><td>ECB and Bank of Japan policy</td><td>The cost of dollar debt for Indian companies</td></tr><tr><td></td><td>Commodity prices (a strong dollar usually lowers them)</td></tr></tbody></table></div>
+<p><strong>What to look for</strong></p>
+<ul><li><strong>Rupee versus DXY:</strong> if the DXY rose 5% and the rupee fell 2%, the rupee actually held up well. If the DXY was flat and the rupee fell 3%, the problem is Indian (trade deficit, outflows).</li><li><strong>Commodities:</strong> a strong dollar usually lowers dollar prices of oil and metals, partly offsetting the weaker rupee.</li><li><strong>Other emerging markets:</strong> compare the rupee with other Asian currencies.</li></ul>
+<h2 id="effect-on-the-repo-rate">Effect on the repo rate</h2>
+<p>The RBI does not target the exchange rate, but a weak rupee raises import prices and inflation.</p>
+<ul><li><strong>Global dollar strength (DXY up, rupee down by less):</strong> the RBI usually lets the rupee adjust gradually and uses reserves to smooth sharp moves. A rate hike is rarely needed.</li><li><strong>India-specific weakness (DXY flat, rupee down):</strong> a sign of domestic problems; the RBI may need to tighten if imported inflation rises.</li><li><strong>Dollar weakening:</strong> eases pressure on the rupee and imported inflation; more room to cut.</li></ul>
+<p><strong>Pass-through.</strong> RBI estimates suggest a 5% fall in the rupee can add up to about 35 bps to CPI inflation over time, through fuel, edible oil, electronics and other imports.</p>
+<h2 id="effect-on-the-stock-market">Effect on the stock market</h2>
+<ul><li><strong>A strong dollar</strong> usually means foreign money leaves emerging markets, including India.</li><li><strong>Exporters</strong> (IT, pharma) gain from a weaker rupee.</li><li><strong>Metals</strong> fall when the dollar is strong, because commodity prices fall.</li><li><strong>Importers</strong> and companies with dollar debt suffer.</li></ul>
+<div class="tbl"><table><thead><tr><th>Sector</th><th>Usual effect of a stronger dollar</th><th>Why</th></tr></thead><tbody><tr><td>IT services, pharma</td><td>Positive</td><td>Dollar earnings are worth more rupees</td></tr><tr><td>Metals</td><td>Negative</td><td>Commodity prices fall</td></tr><tr><td>Oil marketing, airlines</td><td>Negative</td><td>Import costs rise in rupees</td></tr><tr><td>Companies with dollar debt</td><td>Negative</td><td>Repayment costs more</td></tr><tr><td>Large banks</td><td>Negative</td><td>Foreign selling</td></tr></tbody></table></div>
+<h2 id="how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</h2>
+<div class="tbl"><table><thead><tr><th>What you see</th><th>What it suggests</th></tr></thead><tbody><tr><td>DXY stable or falling</td><td>No external pressure; decide on Indian data</td></tr><tr><td>DXY rising, rupee falling by less</td><td>Global dollar strength; smooth with reserves, no hike needed</td></tr><tr><td>DXY flat, rupee falling</td><td>India-specific problem; check the trade deficit and FPI</td></tr><tr><td>DXY surging, rupee falling fast, inflation rising</td><td>Supports staying firm</td></tr></tbody></table></div>
+<p><strong>Build a defensible position.</strong> Split the rupee's move into a global part (DXY) and an Indian part. Argue that the RBI should respond only to the Indian part and to its effect on inflation.</p>
+<p><strong>Before each meeting, check:</strong> the DXY's 3-month change, USD/INR over the same period, the Fed's latest decision, US 10-year yields, FPI flows and foreign exchange reserves.</p>
+<h2 id="advantages-and-disadvantages">Advantages and disadvantages</h2>
+<p>It is the best measure of global dollar strength, but it is dominated by the euro.</p>
+<div class="tbl"><table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>Daily and widely quoted</td><td>Dominated by the euro (about 58%)</td></tr><tr><td>Separates global dollar moves from Indian ones</td><td>Excludes emerging market currencies and the yuan</td></tr><tr><td>Long history since 1973</td><td>Fixed weights that no longer match US trade</td></tr><tr><td>Links Fed policy, risk appetite and the rupee</td><td>Says nothing about Indian inflation by itself</td></tr></tbody></table></div>
+<p>Use it with <a href="usdinr.html">USD/INR</a>, the <a href="fedfunds.html">Fed funds</a> rate, the <a href="us10y.html">US 10-year</a> yield, <a href="fpi.html">FPI</a> flows and <a href="fxres.html">foreign exchange reserves</a>. Together they show whether rupee moves are global or Indian.</p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<ul><li>ICE: US Dollar Index (quoted on Yahoo Finance as DX-Y.NYB)</li><li>FRED: broad trade-weighted dollar index (DTWEXBGS), a wider alternative</li></ul>
+  <section class="related"><h2 id="related-study-notes">Related study notes</h2><ul><li><a href="usdinr.html">USD/INR exchange rate</a></li><li><a href="fpi.html">Net FPI flows (equity + debt)</a></li><li><a href="us10y.html">US 10-year Treasury yield</a></li><li><a href="fedfunds.html">US Fed funds rate</a></li><li><a href="fxres.html">Foreign exchange reserves</a></li><li><a href="trade.html">Merchandise trade deficit</a></li><li><a href="repo.html">Policy repo rate</a></li><li><a href="cpi.html">Headline CPI inflation</a></li></ul></section>
+  <p class="foot small muted">This note explains how the indicator works and is written to stay useful over time. For current values, use the live box above or the dashboard.</p>
+</main>
+<nav class="pager no-print" aria-label="More notes">
+  <a href="fedfunds.html" rel="prev">← US Fed funds rate</a>
+  <a href="index.html">All notes</a>
+  <a href="brent.html" rel="next">Brent crude oil price →</a>
+</nav>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

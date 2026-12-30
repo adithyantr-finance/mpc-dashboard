@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy repo rate · Study note</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print">
+  <a href="../#repo">← Back to the dashboard</a>
+  <span class="nbar-r"><a href="index.html">All study notes</a>
+  <a href="word/repo.docx" download="Study note - Policy repo rate.docx">⬇ Download as Word</a>
+  <button type="button" onclick="window.print()">🖨 Print</button></span>
+</header>
+<main class="paper">
+  <p class="kicker">Policy rates &amp; liquidity · Indicator #1</p>
+  <h1>Policy repo rate</h1>
+  <p class="byline">Study note by Adithyan T.R</p>
+  <aside class="live" data-id="repo" aria-live="polite"><span class="muted small">Loading the latest value…</span></aside>
+  <nav class="toc no-print" aria-label="On this page"><b>On this page</b><a href="#what-the-indicator-is">What the indicator is</a><a href="#effect-on-other-variables">Effect on other variables</a><a href="#what-moves-the-repo-rate">What moves the repo rate</a><a href="#effect-on-the-stock-market">Effect on the stock market</a><a href="#how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</a><a href="#advantages-and-disadvantages">Advantages and disadvantages</a><a href="#where-to-find-it">Where to find it</a></nav>
+  <p>The repo rate is the RBI's main policy rate: the price at which it lends overnight money to banks. Every MPC decision is, at its core, a decision about this one number. When it rises, borrowing gets costlier across the economy and inflation slows over the following quarters; when it falls, the opposite happens.</p>
+<h2 id="what-the-indicator-is">What the indicator is</h2>
+<p>The repo rate is the interest rate at which the RBI lends money to banks for a short time against government bonds. It is the main tool the Monetary Policy Committee (MPC) uses to control inflation. &quot;Repo&quot; is short for repurchase: the bank sells bonds to the RBI and agrees to buy them back.</p>
+<p><strong>A simple example.</strong> A bank borrows ₹100 crore overnight at 6.00%. It pays 100 crore × 6% ÷ 365, which is about ₹1.64 lakh for one night. At 5.25% it would pay about ₹1.44 lakh.</p>
+<p><strong>It sits in the middle of a corridor.</strong></p>
+<ul><li><strong>Standing Deposit Facility (SDF), repo minus 25 bps:</strong> what the RBI pays banks that park spare cash with it. No bank should lend to another for much less.</li><li><strong>Repo rate:</strong> the rate the RBI wants the overnight market to follow.</li><li><strong>Marginal Standing Facility (MSF) and Bank Rate, repo plus 25 bps:</strong> what banks pay for emergency overnight cash. No bank should pay another much more.</li></ul>
+<p><strong>The stance is separate from the rate.</strong> The rate says where policy is today. The stance says which way it may move next: &quot;accommodative&quot; leans towards cuts, &quot;neutral&quot; can go either way, and &quot;tightening&quot; or &quot;withdrawal of accommodation&quot; means the next move is a rise or a hold.</p>
+<p><strong>Units.</strong> 100 basis points (bps) equal 1 percentage point. Moves are usually 25 or 50 bps.</p>
+<h2 id="effect-on-other-variables">Effect on other variables</h2>
+<p>A higher repo rate makes borrowing costlier, so people and companies spend less and prices rise more slowly. This chain works with a delay of several months.</p>
+<figure><img src="img/repo-effects.png" alt="A higher repo rate works through loans, deposits, the rupee and demand" loading="lazy"></figure>
+<p><strong>How it reaches the economy</strong></p>
+<ul><li><strong>Loan rates:</strong> repo-linked loans (most home loans) reprice within about three months. Loans linked to a bank's MCLR change more slowly, so the average rate on all loans moves only part of the way in the first months.</li><li><strong>Home loans:</strong> on ₹50 lakh for 20 years, a rise from 8.00% to 8.50% lifts the monthly instalment from about ₹41,800 to about ₹43,400.</li><li><strong>Deposits:</strong> rates on new term deposits often rise faster than loan rates. Savers gain first, and bank margins can narrow.</li><li><strong>Credit and growth:</strong> if credit and GDP keep growing strongly after a rise, the economy can carry the higher rate; if they slow sharply, policy may be too tight.</li></ul>
+<p><strong>What it cannot do.</strong> A higher repo rate does not grow more onions or bring down oil prices. It can stop those price rises from spreading to wages, rents and services.</p>
+<h2 id="what-moves-the-repo-rate">What moves the repo rate</h2>
+<p>The MPC's legal target is CPI inflation of 4%, within a band of 2% to 6%. Everything else matters because of what it does to inflation and growth.</p>
+<div class="tbl"><table><thead><tr><th>If this happens</th><th>Effect on the repo rate</th></tr></thead><tbody><tr><td>Core inflation (without food and fuel) rises</td><td>Strongest case for a rise</td></tr><tr><td>Only food or oil prices rise</td><td>Hold first, then raise if it spreads</td></tr><tr><td>Growth weakens</td><td>Supports a hold or a cut</td></tr><tr><td>The rupee falls sharply</td><td>Can support a rise, through import prices</td></tr><tr><td>Banks run short of cash</td><td>Not a reason to change the rate; the RBI lends more instead</td></tr><tr><td>Inflation falls towards 4% and stays there</td><td>Room to cut</td></tr></tbody></table></div>
+<p><strong>Real repo rate.</strong> The repo rate minus inflation tells you how tight policy really is. Use today's inflation and you get one answer; use the RBI's projection for inflation a year ahead and you may get the opposite one. Always say which inflation number you are using.</p>
+<h2 id="effect-on-the-stock-market">Effect on the stock market</h2>
+<p>A higher repo rate usually hurts share prices. Loans cost companies more, customers borrow less, and future profits are worth less today. This table shows the usual direction when the repo rate rises. It is economic reasoning, not a forecast.</p>
+<div class="tbl"><table><thead><tr><th>Sector</th><th>Usual effect</th><th>Why</th></tr></thead><tbody><tr><td>Banks</td><td>Mixed, often positive at first</td><td>Repo-linked loans reprice within three months, but deposits get costlier and bond holdings lose value</td></tr><tr><td>NBFCs and housing finance</td><td>Negative</td><td>They borrow from banks and the market</td></tr><tr><td>Real estate</td><td>Negative</td><td>Buyers and builders both depend on loans</td></tr><tr><td>Autos and consumer durables</td><td>Negative</td><td>Many purchases are on instalments</td></tr><tr><td>Power, telecom, infrastructure</td><td>Negative</td><td>They carry large debt</td></tr><tr><td>FMCG and pharma</td><td>Smaller effect</td><td>Low debt and steady demand</td></tr><tr><td>IT exporters</td><td>Small direct effect</td><td>US demand and the rupee matter more</td></tr></tbody></table></div>
+<p><strong>Surprise matters more than direction.</strong> Markets price an expected move days in advance. A rise that was fully expected, especially if it comes with a better growth forecast, can leave shares flat or even higher. A move bigger or smaller than expected is what moves prices.</p>
+<h2 id="how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</h2>
+<p>Ask these questions in order:</p>
+<ol><li><strong>Where is inflation against the 4% target and the 6% limit?</strong> Look at headline, core and the RBI's projection for the next four quarters.</li><li><strong>How much of the last move has reached borrowers?</strong> Rate changes take several quarters to work. Recent large moves argue for patience.</li><li><strong>How tight is money really?</strong> If banks are short of cash, the overnight call rate (WACR) sits above the repo rate and policy is tighter than the rate alone suggests.</li><li><strong>What do growth and the rupee say?</strong> Strong growth gives room to tighten; a falling rupee adds to imported inflation.</li></ol>
+<div class="tbl"><table><thead><tr><th>What you see</th><th>Usual policy response</th></tr></thead><tbody><tr><td>Inflation cooling, core steady, growth fine</td><td>Hold; discuss cuts in later meetings</td></tr><tr><td>Inflation near the limit, food-led, core steady</td><td>Hold, keep a tight stance</td></tr><tr><td>Inflation spreading: core rising, rupee weak</td><td>Rise of 25 bps</td></tr><tr><td>Inflation near 4%, growth weak</td><td>Cut</td></tr></tbody></table></div>
+<p><strong>Build a defensible position.</strong> State your vote, your three strongest reasons, and the data that would make you change your mind. The strongest argument against your view deserves a direct answer.</p>
+<p><strong>Before each meeting, check:</strong> the latest CPI (headline, core, food), the Union Budget's borrowing plan when it falls near a meeting, the call money rate against the repo rate, the rupee and Brent crude.</p>
+<h2 id="advantages-and-disadvantages">Advantages and disadvantages</h2>
+<p>It is the clearest signal of monetary policy, but it is slow and it treats every borrower the same way.</p>
+<div class="tbl"><table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>Clear: one number that everyone understands</td><td>Slow: the full effect on prices takes many months</td></tr><tr><td>Fast at the start: overnight rates adjust within about three days</td><td>Uneven: repo-linked loans change quickly, other loans and deposits slowly</td></tr><tr><td>Guides expectations: a firm move tells people that inflation will be controlled</td><td>Weak against supply shocks: it cannot fix food or oil prices</td></tr><tr><td>Flexible: it can go up or down at any meeting</td><td>Blunt: a small business and a large borrower both pay more</td></tr><tr><td>Transparent: votes and minutes are published</td><td>Costs growth: too much tightening slows jobs and investment</td></tr></tbody></table></div>
+<p>Use it with <a href="core.html">core inflation</a>, the call money rate (<a href="wacr.html">WACR</a>), the cash position of banks (<a href="laf.html">LAF</a>) and the 10-year <a href="gsec10.html">G-Sec</a> yield. Together they show whether the repo rate is reaching the economy.</p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<ul><li>RBI: Monetary Policy Statement and resolution on each decision day; MPC minutes two weeks later</li><li>RBI: current rates on the homepage (repo, SDF, MSF, CRR, SLR)</li></ul>
+  <section class="related"><h2 id="related-study-notes">Related study notes</h2><ul><li><a href="usdinr.html">USD/INR exchange rate</a></li><li><a href="core.html">Core CPI inflation</a></li><li><a href="wacr.html">Weighted average call money rate (WACR)</a></li><li><a href="brent.html">Brent crude oil price</a></li><li><a href="cpi.html">Headline CPI inflation</a></li><li><a href="laf.html">LAF net position (banking liquidity)</a></li><li><a href="crr.html">Cash reserve ratio (CRR)</a></li><li><a href="slr.html">Statutory liquidity ratio (SLR)</a></li></ul></section>
+  <p class="foot small muted">This note explains how the indicator works and is written to stay useful over time. For current values, use the live box above or the dashboard.</p>
+</main>
+<nav class="pager no-print" aria-label="More notes">
+  <span></span>
+  <a href="index.html">All notes</a>
+  <a href="laf.html" rel="next">LAF net position (banking liquidity) →</a>
+</nav>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

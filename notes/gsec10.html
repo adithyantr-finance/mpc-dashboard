@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10-year G-Sec yield · Study note</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print">
+  <a href="../#gsec10">← Back to the dashboard</a>
+  <span class="nbar-r"><a href="index.html">All study notes</a>
+  <a href="word/gsec10.docx" download="Study note - 10-year G-Sec yield.docx">⬇ Download as Word</a>
+  <button type="button" onclick="window.print()">🖨 Print</button></span>
+</header>
+<main class="paper">
+  <p class="kicker">Markets &amp; external sector · Indicator #16</p>
+  <h1>10-year G-Sec yield</h1>
+  <p class="byline">Study note by Adithyan T.R</p>
+  <aside class="live" data-id="gsec10" aria-live="polite"><span class="muted small">Loading the latest value…</span></aside>
+  <nav class="toc no-print" aria-label="On this page"><b>On this page</b><a href="#what-the-indicator-is">What the indicator is</a><a href="#effect-on-other-variables">Effect on other variables</a><a href="#effect-on-the-repo-rate">Effect on the repo rate</a><a href="#effect-on-the-stock-market">Effect on the stock market</a><a href="#how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</a><a href="#advantages-and-disadvantages">Advantages and disadvantages</a><a href="#where-to-find-it">Where to find it</a></nav>
+  <p>The 10-year government bond yield is the base price for long-term borrowing in India and the best single summary of what the bond market expects about rates, inflation and government borrowing. It is set by the market every day, not by the RBI. It never tells you why it moved by itself, so always ask what drove the change.</p>
+<h2 id="what-the-indicator-is">What the indicator is</h2>
+<p>The 10-year G-Sec yield is the yearly return an investor earns by buying a 10-year Government of India bond today and holding it to the end. A G-Sec (government security) is a loan to the government. Because the government is the safest rupee borrower, this yield is the base price for other long-term loans in India.</p>
+<p><strong>Price and yield move in opposite directions.</strong> The bond pays a fixed interest amount (the coupon). If its price falls, a new buyer gets the same interest for less money, so the yield is higher. For a 10-year bond paying 7.21% on ₹100 of face value:</p>
+<div class="tbl"><table><thead><tr><th>If the yield is</th><th>Price is about</th><th>Change in price</th></tr></thead><tbody><tr><td>6.75%</td><td>₹103.3</td><td>Up about 3.6%</td></tr><tr><td>7.25%</td><td>₹99.7</td><td></td></tr><tr><td>7.75%</td><td>₹96.3</td><td>Down about 3.4%</td></tr></tbody></table></div>
+<p>So a 0.5-point move in the yield changes a 10-year bond's price by roughly 3.5%.</p>
+<p><strong>What the yield is made of</strong></p>
+<ul><li><strong>Expected repo rate:</strong> what investors think the RBI's rate will average over ten years.</li><li><strong>Expected inflation:</strong> investors want to be paid for the loss in what money can buy.</li><li><strong>Term premium:</strong> extra return for the risk of lending for so long.</li><li><strong>Demand and supply of bonds:</strong> more government borrowing pushes yields up. Buying by banks, insurers, foreigners or the RBI pushes them down.</li></ul>
+<p><strong>How to read it.</strong> The level alone tells you little. Ask why it moved. A rise caused by strong growth is healthier than one caused by inflation or heavy borrowing. Note that the &quot;benchmark&quot; 10-year bond changes when a new one is issued, so sources can quote slightly different numbers.</p>
+<h2 id="effect-on-other-variables">Effect on other variables</h2>
+<p>The 10-year yield passes conditions in the bond market on to the rest of the economy. When it rises, borrowing gets costlier even if the RBI does nothing.</p>
+<figure><img src="img/gsec10-effects.png" alt="What moves the 10-year yield and what it affects" loading="lazy"></figure>
+<p><strong>What to look for</strong></p>
+<ul><li><strong>Oil:</strong> India imports most of its oil, so costly oil means more inflation and a weaker rupee, and higher yields.</li><li><strong>Government borrowing:</strong> the Union Budget's borrowing plan, and any extra spending, move yields.</li><li><strong>Company borrowing:</strong> corporate bonds are priced as a spread over G-Secs.</li><li><strong>US yields and the rupee:</strong> the gap between Indian and US 10-year yields decides how attractive Indian bonds are to foreigners. RBI research (December 2023 Bulletin) found that a 100 bps rise in the US 10-year yield went with about 57 bps on India's in the long run, against about 20 bps for a 100 bps rise in the overnight rate.</li></ul>
+<h2 id="effect-on-the-repo-rate">Effect on the repo rate</h2>
+<p>The link runs both ways. The repo rate influences the yield, and the yield tells the RBI what markets expect and how tight money already is. The RBI sets the repo rate, an overnight rate. The market sets the 10-year yield.</p>
+<div class="tbl"><table><thead><tr><th>What the yield does</th><th>What it may mean</th><th>What it suggests for the repo rate</th></tr></thead><tbody><tr><td>Rises because of inflation fears</td><td>Markets doubt inflation will come down</td><td>Supports a rise</td></tr><tr><td>Rises because of borrowing or US yields</td><td>Money is getting tighter without the RBI</td><td>Less need for a rise; bond buying is the better tool</td></tr><tr><td>Falls after a rate rise</td><td>Markets believe inflation will be controlled</td><td>Supports a hold</td></tr><tr><td>Falls because growth is weak</td><td>Markets expect rate cuts</td><td>Supports a cut</td></tr></tbody></table></div>
+<p><strong>The term spread.</strong> The yield minus the repo rate shows what markets expect: a wide gap suggests they expect rates to rise or inflation to stay high; a narrow or negative gap suggests they expect cuts.</p>
+<p><strong>Surprises matter more than the change itself.</strong> A rate move that was fully expected barely moves the yield. A bigger or smaller move than expected moves 3-, 5- and 10-year yields much more.</p>
+<p><strong>The RBI can also buy bonds</strong> (open market operations). That adds cash and lowers the yield, but can work against a tightening stance.</p>
+<h2 id="effect-on-the-stock-market">Effect on the stock market</h2>
+<p>A higher 10-year yield usually hurts share prices, for three reasons:</p>
+<ul><li><strong>Competition:</strong> a safe bond paying 7% makes risky shares less attractive.</li><li><strong>Lower value today:</strong> a share is worth its future profits, discounted at an interest rate. A higher rate makes distant profits worth less now.</li><li><strong>Lower profits:</strong> companies pay more interest on their loans.</li></ul>
+<p><strong>Compare the two returns.</strong> Turn the Nifty's price-earnings ratio around (1 ÷ P/E) to get its earnings yield. If the bond pays well above that, buyers of shares are counting on profit growth. The gap alone does not mean shares will fall.</p>
+<p>This table shows the usual direction when the yield rises. It is economic reasoning, not a forecast.</p>
+<div class="tbl"><table><thead><tr><th>Sector</th><th>Usual effect</th><th>Why</th></tr></thead><tbody><tr><td>Real estate</td><td>Negative</td><td>Buyers and builders both depend on loans</td></tr><tr><td>NBFCs and housing finance</td><td>Negative</td><td>They borrow from the market, so their costs rise first</td></tr><tr><td>Autos</td><td>Negative</td><td>Many vehicles are bought on loans</td></tr><tr><td>Power, telecom, infrastructure</td><td>Negative</td><td>They carry large long-term debt</td></tr><tr><td>Highly priced growth shares</td><td>Negative</td><td>Most of their profits are far in the future</td></tr><tr><td>Banks</td><td>Mixed</td><td>Bond holdings lose value, but loan income can rise</td></tr><tr><td>Life insurers</td><td>Mixed to positive</td><td>They earn more on new bonds, but old ones lose value</td></tr><tr><td>FMCG, pharma</td><td>Smaller effect</td><td>Low debt and steady demand</td></tr><tr><td>IT exporters</td><td>Depends on the US</td><td>US yields and US demand matter more</td></tr></tbody></table></div>
+<h2 id="how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</h2>
+<div class="tbl"><table><thead><tr><th>What you see</th><th>What it suggests</th></tr></thead><tbody><tr><td>Yield easing as oil and inflation fall</td><td>Hold; cuts can be discussed later</td></tr><tr><td>Yield steady after a rate rise</td><td>Markets trust the RBI; hold</td></tr><tr><td>Yield jumping because core inflation rises</td><td>Supports a rise</td></tr><tr><td>Yield jumping because of borrowing or US yields</td><td>Do not raise for that alone; consider bond purchases</td></tr></tbody></table></div>
+<p><strong>Build a defensible position.</strong> Identify the cause of the latest move (inflation, borrowing, US yields, oil, liquidity). A higher repo rate cannot fix US rates or government borrowing.</p>
+<p><strong>Before each meeting, check:</strong> the 10-year yield and its recent range, the gap with the US 10-year yield, the latest CPI, the Budget's borrowing figures (when the Budget falls near a meeting), and banks' cash position and any RBI bond buying.</p>
+<h2 id="advantages-and-disadvantages">Advantages and disadvantages</h2>
+<p>It is the best single summary of what the bond market expects, but it never tells you the reason by itself.</p>
+<div class="tbl"><table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>Live: it changes every trading day, while CPI is monthly</td><td>Many causes at once: inflation, borrowing, oil and US yields are mixed together</td></tr><tr><td>Forward-looking: it often moves before the RBI does</td><td>Can be wrong: expectations change, and short-term noise is common</td></tr><tr><td>Real money: it comes from actual trades, not a survey</td><td>Can be influenced: RBI bond buying and SLR rules lower it</td></tr><tr><td>Base price: company bonds and other long-term loans are priced from it</td><td>Weak link to the repo rate: a repo change passes through only partly</td></tr><tr><td>Comparable: you can set it beside US yields or share earnings</td><td>Benchmark changes: a new 10-year bond means sources may quote different bonds</td></tr></tbody></table></div>
+<p>Use it with the <a href="repo.html">repo rate</a>, <a href="core.html">core inflation</a>, the <a href="us10y.html">US 10-year</a> yield, government borrowing and banks' cash position. Together they tell you why the yield moved.</p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<ul><li>CCIL and RBI: daily G-Sec prices and yields; FBIL benchmark rates</li><li>RBI: issuance calendar for government borrowing; Union Budget for the borrowing plan</li></ul>
+  <section class="related"><h2 id="related-study-notes">Related study notes</h2><ul><li><a href="us10y.html">US 10-year Treasury yield</a></li><li><a href="repo.html">Policy repo rate</a></li><li><a href="usdinr.html">USD/INR exchange rate</a></li><li><a href="core.html">Core CPI inflation</a></li><li><a href="slr.html">Statutory liquidity ratio (SLR)</a></li><li><a href="term_spread.html">Term spread (10-year G-Sec minus repo)</a></li></ul></section>
+  <p class="foot small muted">This note explains how the indicator works and is written to stay useful over time. For current values, use the live box above or the dashboard.</p>
+</main>
+<nav class="pager no-print" aria-label="More notes">
+  <a href="m3.html" rel="prev">← Broad money (M3) growth</a>
+  <a href="index.html">All notes</a>
+  <a href="usdinr.html" rel="next">USD/INR exchange rate →</a>
+</nav>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

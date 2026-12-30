@@ -5,17 +5,42 @@ Most Indian releases follow fixed rules (CPI on the 12th, IIP on the 28th ...).
 If a date falls on a weekend it moves to the next working day. Public holidays
 are not known to the script, so a release can occasionally come a day later.
 
-MPC_DATES: the RBI publishes the MPC meeting schedule for each financial year
-(usually in March/April). Add the DECISION day (last day of each meeting) below
-when it is announced. The repo rate, RBI projections and household inflation
-expectations are all released on that day.
+MPC_MEETINGS: the RBI publishes the MPC meeting schedule for each financial year
+(usually in late March). Add each meeting as (first day, decision day) when it is
+announced. The repo rate, RBI projections and household inflation expectations are
+released on the decision day; the minutes follow 14 days later. You get reminder
+emails 30, 14 and 7 days before each meeting starts.
+
+FOMC_MEETINGS: US Federal Reserve (FOMC) meetings as (first day, decision day), from
+https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm . The decision comes
+at 2:00 PM US Eastern on the second day (around midnight IST); minutes follow 3 weeks
+later. Same 30/14/7-day reminder emails. The Fed usually publishes the next year's
+dates in the summer - add them here.
 """
 from datetime import date, timedelta
 
-MPC_DATES = [
-    "2027-02-05",   # MPC 3-5 Feb 2027 (announced in the 4-Dec-2026 resolution)
-    # add the FY2027-28 schedule here when RBI announces it, e.g. "2027-04-09",
+MPC_MEETINGS = [
+    ("2027-02-03", "2027-02-05"),   # FY2026-27 schedule (RBI, 23 Mar 2026, as reported) - verify on rbi.org.in
+    # add the FY2027-28 schedule when the RBI announces it (late March 2027), e.g. ("2027-04-07", "2027-04-09"),
 ]
+MPC_DATES = [end for _, end in MPC_MEETINGS]          # decision days
+
+FOMC_MEETINGS = [    # Fed press release of 12 Nov 2026 "revised tentative schedule ... in 2027"
+    ("2027-01-26", "2027-01-27"),
+    ("2027-03-16", "2027-03-17"),   # with economic projections (dot plot)
+    ("2027-04-27", "2027-04-28"),
+    ("2027-06-08", "2027-06-09"),   # with projections
+    ("2027-07-27", "2027-07-28"),
+    ("2027-09-14", "2027-09-15"),   # with projections
+    # 26-27 Oct 2027 is a strategy meeting with NO policy decision - left out on purpose
+    ("2027-11-16", "2027-11-17"),   # with projections
+    ("2028-01-25", "2028-01-26"),
+]
+FOMC_DECISIONS = [end for _, end in FOMC_MEETINGS]
+FOMC_PROJECTIONS = {"2027-03-17", "2027-06-09", "2027-09-15", "2027-11-17"}
+
+COUNTDOWN_DAYS = (30, 14, 7)                           # reminder emails before each meeting
+MEETINGS = {"mpc": MPC_MEETINGS, "fomc": FOMC_MEETINGS}
 
 # event id -> definition
 #   rule: ("monthly", day) | ("first_working_day",) | ("last_working_day", [months])
@@ -25,6 +50,19 @@ EVENTS = {
                 indicators=["repo", "rbi_cpi_proj", "rbi_gdp_proj", "infl_exp"],
                 todo="The repo rate updates automatically. Add the RBI's new CPI and GDP projections (current FY) and the household inflation expectations (1-year ahead median) from the policy documents.",
                 url="https://www.rbi.org.in/Scripts/Annualpolicy.aspx"),
+    "mpc_minutes": dict(name="RBI MPC minutes published", rule=("mpc_offset", 14), time="evening",
+                        indicators=[],
+                        todo="Read the minutes of the last MPC meeting: how each of the six members voted and why. Compare their reasoning with your own vote in the MPC decision panel.",
+                        url="https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx"),
+    "fomc": dict(name="US Federal Reserve (FOMC) rate decision", rule=("list", "FOMC_DECISIONS"),
+                 time="2:00 PM US Eastern - around midnight IST",
+                 indicators=["fedfunds"],
+                 todo="The Fed funds rate updates automatically. Tomorrow, check how the US 10-year yield, the dollar (DXY) and the rupee reacted - a hawkish Fed narrows the RBI's room to cut.",
+                 url="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"),
+    "fomc_minutes": dict(name="US Fed (FOMC) minutes published", rule=("list_offset", "FOMC_DECISIONS", 21),
+                         time="2:00 PM US Eastern - around midnight IST", indicators=[],
+                         todo="Read the Fed minutes: how worried members are about inflation versus jobs, and how many want to move rates. Markets often move the US 10-year yield and the dollar on them.",
+                         url="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"),
     "cpi": dict(name="CPI inflation (MoSPI)", rule=("monthly", 12), time="4:00 PM IST",
                 indicators=["cpi", "core", "food", "fuel"],
                 todo="Add last month's headline CPI, food (CFPI) and fuel & light inflation. Core = RBI/analyst estimate (CPI excluding food & fuel) - add it when you see it.",
@@ -89,6 +127,12 @@ def dates_for(event_id, start, end):
     kind = rule[0]
     if kind == "mpc":
         out = {date.fromisoformat(s) for s in MPC_DATES}
+    elif kind == "mpc_offset":
+        out = {date.fromisoformat(s) + timedelta(days=rule[1]) for s in MPC_DATES}
+    elif kind == "list":
+        out = {date.fromisoformat(s) for s in globals()[rule[1]]}
+    elif kind == "list_offset":
+        out = {date.fromisoformat(s) + timedelta(days=rule[2]) for s in globals()[rule[1]]}
     elif kind == "weekday":
         d = start
         while d <= end:
@@ -112,6 +156,22 @@ def dates_for(event_id, start, end):
 def next_date(event_id, today):
     ds = dates_for(event_id, today, today + timedelta(days=400))
     return ds[0] if ds else None
+
+
+def countdowns(today):
+    """Countdown reminders due today: list of (body, stage_days, first_day, decision_day, days_left),
+    body = "mpc" or "fomc". Stage 30 covers 30..15 days before, 14 covers 14..8, 7 covers 7..1,
+    so a missed run still sends the reminder on the next run (once per stage)."""
+    due = []
+    for body, meetings in MEETINGS.items():
+        for start_s, end_s in meetings:
+            start, end = date.fromisoformat(start_s), date.fromisoformat(end_s)
+            left = (start - today).days
+            for k, t in enumerate(COUNTDOWN_DAYS):
+                nxt = COUNTDOWN_DAYS[k + 1] if k + 1 < len(COUNTDOWN_DAYS) else 0
+                if nxt < left <= t:
+                    due.append((body, t, start, end, left))
+    return due
 
 
 def event_of(indicator_id):

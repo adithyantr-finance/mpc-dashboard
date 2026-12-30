@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core CPI inflation · Study note</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print">
+  <a href="../#core">← Back to the dashboard</a>
+  <span class="nbar-r"><a href="index.html">All study notes</a>
+  <a href="word/core.docx" download="Study note - Core CPI inflation.docx">⬇ Download as Word</a>
+  <button type="button" onclick="window.print()">🖨 Print</button></span>
+</header>
+<main class="paper">
+  <p class="kicker">Inflation · Indicator #3</p>
+  <h1>Core CPI inflation</h1>
+  <p class="byline">Study note by Adithyan T.R</p>
+  <aside class="live" data-id="core" aria-live="polite"><span class="muted small">Loading the latest value…</span></aside>
+  <nav class="toc no-print" aria-label="On this page"><b>On this page</b><a href="#what-the-indicator-is">What the indicator is</a><a href="#effect-on-other-variables">Effect on other variables</a><a href="#effect-on-the-repo-rate">Effect on the repo rate</a><a href="#effect-on-the-stock-market">Effect on the stock market</a><a href="#how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</a><a href="#advantages-and-disadvantages">Advantages and disadvantages</a><a href="#where-to-find-it">Where to find it</a></nav>
+  <p>Core inflation is headline inflation without food and fuel. It shows the slower, underlying trend that the repo rate can actually influence. When headline jumps but core stays calm, a shock may fade; when core rises too, price rises are spreading and the case for a higher repo rate gets much stronger.</p>
+<h2 id="what-the-indicator-is">What the indicator is</h2>
+<p>Core inflation is headline inflation with food and fuel taken out. Food and fuel prices jump because of weather, wars and government decisions. What is left shows the slower, underlying trend in rent, clothes, health, education, phones, restaurants and services.</p>
+<p><strong>How much of the basket it covers.</strong> Core is about half of the CPI basket. House rent is the biggest single item in it.</p>
+<p><strong>MoSPI does not publish it.</strong> Economists and the RBI work it out from the CPI groups, so sources can differ by 0.1 or 0.2 points. Check the definition before you compare: the RBI's version also leaves out petrol and diesel; some banks keep them in, which usually gives a slightly different number.</p>
+<p><strong>Why gold matters.</strong> Gold and silver jewellery is part of core. Its price follows world markets, not Indian demand. So the RBI also looks at core without precious metals, often called &quot;super core&quot;. When gold rises or falls sharply, the two measures can tell different stories. If they disagree, trust the one without gold and silver.</p>
+<p><strong>Look inside it.</strong> Restaurant meals, clothing, household goods, education, rent and health each have their own trend. Restaurants are a useful early warning: their costs are food, cooking gas and wages, so they show how food and fuel leak into core.</p>
+<h2 id="effect-on-other-variables">Effect on other variables</h2>
+<p>Core inflation moves slowly, but once it rises it is hard to bring down. That is why it matters more for the future than one month of vegetable prices.</p>
+<figure><img src="img/core-effects.png" alt="What feeds core inflation and what it affects" loading="lazy"></figure>
+<p><strong>What to look for</strong></p>
+<ul><li><strong>Monthly speed.</strong> The month-on-month change (seasonally adjusted if possible) shows a turn earlier than the yearly figure.</li><li><strong>Breadth.</strong> The share of items with inflation of 6% or more shows whether rises are spreading.</li><li><strong>Company costs.</strong> High WPI inflation means producers may still raise shop prices.</li><li><strong>Tax and one-off effects.</strong> GST changes or administered price cuts hold prices down for a year, then drop out of the comparison and push the yearly figure up without any new pressure.</li></ul>
+<h2 id="effect-on-the-repo-rate">Effect on the repo rate</h2>
+<p>Core inflation is the part the repo rate can actually influence. A higher rate reduces borrowing and spending, which limits how much shops, landlords and service firms can charge. It cannot bring rain or lower world oil prices.</p>
+<div class="tbl"><table><thead><tr><th>Headline and core together</th><th>What it may mean</th><th>What it suggests for the repo rate</th></tr></thead><tbody><tr><td>Headline up, core steady</td><td>A food or fuel shock</td><td>Hold and watch</td></tr><tr><td>Headline up, core up</td><td>The shock is spreading</td><td>Supports a rise</td></tr><tr><td>Headline down, core still up</td><td>Demand is too strong</td><td>Do not cut yet</td></tr><tr><td>Both down</td><td>Pressure is easing</td><td>Supports a cut</td></tr></tbody></table></div>
+<p><strong>Compare the repo rate with core.</strong> If the repo rate is well above core inflation but below headline, the answer to &quot;is policy tight?&quot; depends on whether you think food prices will settle (then policy is already fairly tight) or spread (then it is not). This is often the heart of the MPC debate.</p>
+<h2 id="effect-on-the-stock-market">Effect on the stock market</h2>
+<p>Rising core inflation is worse for shares than a short food shock, because it means interest rates may stay high for longer. It also shows which companies can raise prices.</p>
+<p>This table shows the usual direction when core inflation rises. It is economic reasoning, not a forecast.</p>
+<div class="tbl"><table><thead><tr><th>Sector</th><th>Usual effect</th><th>Why</th></tr></thead><tbody><tr><td>Real estate, autos</td><td>Negative</td><td>Buyers depend on loans, and rates stay high</td></tr><tr><td>NBFCs</td><td>Negative</td><td>They pay more to borrow</td></tr><tr><td>Strong consumer brands</td><td>Mixed</td><td>They can raise prices, but may lose some buyers</td></tr><tr><td>Restaurants, retail</td><td>Mixed</td><td>Higher bills, but also higher food, rent and wage costs</td></tr><tr><td>Banks</td><td>Mixed</td><td>Loan income rises, bond values fall</td></tr><tr><td>Highly priced growth shares</td><td>Negative</td><td>Future profits are worth less at higher rates</td></tr></tbody></table></div>
+<p><strong>Gold is a special case.</strong> When gold falls, core inflation falls too, although nothing has improved for borrowers. Investors who read only the standard figure may miss a rise underneath.</p>
+<h2 id="how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</h2>
+<div class="tbl"><table><thead><tr><th>What you see</th><th>What it suggests</th></tr></thead><tbody><tr><td>Core easing, also without gold</td><td>Hold; a neutral stance or cuts can be discussed</td></tr><tr><td>Core steady near its recent level</td><td>Hold, keep the current stance</td></tr><tr><td>Core rising, also without gold</td><td>Supports a rise of 25 bps</td></tr></tbody></table></div>
+<p><strong>Build a defensible position.</strong> Say which definition you use and why. Name the core figure that would change your vote. If core is within the band but rising fast, admit it openly and say what one more such month would mean for your vote.</p>
+<p><strong>Before each meeting, check:</strong> the latest core figure and its definition, core without gold and silver, house rent (large weight, slow to turn), restaurant prices, and gold and silver prices since the last release.</p>
+<h2 id="advantages-and-disadvantages">Advantages and disadvantages</h2>
+<p>It is the best guide to where inflation is heading, but it leaves out the prices that hurt poor families most.</p>
+<div class="tbl"><table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>Steady: one bad harvest does not distort it</td><td>Leaves out essentials: food and fuel matter most to poor families</td></tr><tr><td>Shows demand: it is close to what the repo rate can change</td><td>Not the target: the RBI is judged on headline inflation</td></tr><tr><td>Points ahead: it changes slowly, so trends are clearer</td><td>Slow: by the time it rises, the problem has started</td></tr><tr><td>Shows spreading: it tells you if a food shock is leaking</td><td>Several definitions: petrol, diesel and gold are treated differently</td></tr><tr><td>Useful for bonds: it shapes views on long-term rates</td><td>Gold can mislead: swings in gold move the figure</td></tr></tbody></table></div>
+<p>Use it with headline inflation, <a href="food.html">food inflation</a>, <a href="infl_exp.html">household expectations</a> and WPI. Together they show whether a price shock is fading or spreading.</p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<ul><li>MoSPI: monthly CPI press release (group and item indices to work out core)</li><li>RBI: Monetary Policy Statement and Monetary Policy Report (the RBI's own core measures and projection)</li><li>Bank and rating-agency research notes (ICRA, bank economists) usually publish core within a day of the CPI</li></ul>
+  <section class="related"><h2 id="related-study-notes">Related study notes</h2><ul><li><a href="repo.html">Policy repo rate</a></li><li><a href="food.html">Food inflation</a></li><li><a href="infl_exp.html">Inflation expectations</a></li></ul></section>
+  <p class="foot small muted">This note explains how the indicator works and is written to stay useful over time. For current values, use the live box above or the dashboard.</p>
+</main>
+<nav class="pager no-print" aria-label="More notes">
+  <a href="cpi.html" rel="prev">← Headline CPI inflation</a>
+  <a href="index.html">All notes</a>
+  <a href="food.html" rel="next">Food inflation →</a>
+</nav>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

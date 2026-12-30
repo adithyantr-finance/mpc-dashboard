@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foreign exchange reserves · Study note</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print">
+  <a href="../#fxres">← Back to the dashboard</a>
+  <span class="nbar-r"><a href="index.html">All study notes</a>
+  <a href="word/fxres.docx" download="Study note - Foreign exchange reserves.docx">⬇ Download as Word</a>
+  <button type="button" onclick="window.print()">🖨 Print</button></span>
+</header>
+<main class="paper">
+  <p class="kicker">Markets &amp; external sector · Indicator #19</p>
+  <h1>Foreign exchange reserves</h1>
+  <p class="byline">Study note by Adithyan T.R</p>
+  <aside class="live" data-id="fxres" aria-live="polite"><span class="muted small">Loading the latest value…</span></aside>
+  <nav class="toc no-print" aria-label="On this page"><b>On this page</b><a href="#what-the-indicator-is">What the indicator is</a><a href="#effect-on-other-variables">Effect on other variables</a><a href="#effect-on-the-repo-rate">Effect on the repo rate</a><a href="#effect-on-the-stock-market">Effect on the stock market</a><a href="#how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</a><a href="#advantages-and-disadvantages">Advantages and disadvantages</a><a href="#where-to-find-it">Where to find it</a></nav>
+  <p>Foreign exchange reserves are the RBI's emergency savings in dollars, other currencies and gold. Strong reserves let the RBI set the repo rate for inflation at home and defend the rupee with dollar sales instead of rate rises. The headline total can hide promises the RBI has already made, so always look behind it.</p>
+<h2 id="what-the-indicator-is">What the indicator is</h2>
+<p>Foreign exchange reserves are the foreign assets the RBI owns. The RBI publishes the total every week, usually on Friday, for the week that ended a week earlier.</p>
+<ul><li><strong>Foreign currency assets:</strong> mostly foreign government bonds and bank deposits. This is the largest part, and the part the RBI uses to defend the rupee.</li><li><strong>Gold:</strong> its value moves with the gold price, even if the RBI buys nothing.</li><li><strong>SDRs (Special Drawing Rights):</strong> a reserve asset created by the IMF.</li><li><strong>Reserve position in the IMF:</strong> money India can draw from the IMF quickly.</li></ul>
+<p><strong>How to read it.</strong> The total alone says little. Four checks tell you if it is enough:</p>
+<div class="tbl"><table><thead><tr><th>Check</th><th>Question it answers</th><th>Rule of thumb</th></tr></thead><tbody><tr><td>Import cover</td><td>How many months of imports can we pay for?</td><td>3 months is the traditional minimum; India has usually had 8 to 12</td></tr><tr><td>Short-term debt to reserves</td><td>Can we repay foreign loans due within a year?</td><td>Lower is safer</td></tr><tr><td>Volatile flows to reserves</td><td>What if foreign investors leave suddenly?</td><td>Lower is safer</td></tr><tr><td>Reserves after forwards</td><td>How much is not already promised?</td><td>Total minus the RBI's net forward dollar commitments</td></tr></tbody></table></div>
+<p><strong>Import cover has more than one version</strong> (goods only, or goods and services). Say which one you are quoting.</p>
+<p><strong>Reserves change for two reasons.</strong> The first is real: the RBI buys or sells dollars. The second is valuation: the euro, bond prices or gold change in value. A large fall can be mostly valuation.</p>
+<p><strong>The hidden promise.</strong> The RBI can agree to hand over dollars at later dates (forward sales and currency swaps). Those dollars are still counted in reserves today. Check the RBI's forward position, and how much of it falls due within a year.</p>
+<h2 id="effect-on-other-variables">Effect on other variables</h2>
+<p>Reserves are both a result and a tool. They fall when the RBI defends the rupee, and the defence itself changes how much cash banks have.</p>
+<figure><img src="img/fxres-effects.png" alt="Why reserves change and what they affect" loading="lazy"></figure>
+<p><strong>What to look for</strong></p>
+<ul><li><strong>Rupee:</strong> large RBI dollar sales usually come when the rupee is near a record low.</li><li><strong>Bank liquidity:</strong> when the RBI sells dollars, it takes rupee cash out of banks (roughly dollars sold × exchange rate). Buying dollars adds rupees.</li><li><strong>Inflation:</strong> a weaker rupee adds to inflation (the RBI's estimate is roughly 0.35 points for a 5% fall).</li><li><strong>Current account:</strong> India needs foreign money to cover its current account deficit, or reserves fall.</li><li><strong>Borrowed or earned?</strong> Reserves can rise because of special deposit schemes from Indians abroad, which are borrowed money, not earned surpluses.</li></ul>
+<h2 id="effect-on-the-repo-rate">Effect on the repo rate</h2>
+<p>Strong reserves let the RBI set the repo rate for inflation and growth at home. Weak reserves can force it to raise the rate to protect the rupee.</p>
+<ol><li>The rupee comes under pressure.</li><li>If reserves are ample, the RBI sells dollars and leaves the repo rate alone.</li><li>Those sales take rupee cash out of banks. The RBI can put it back by buying bonds or lending to banks.</li><li>If reserves run low, selling dollars stops being credible. A higher repo rate then becomes the main defence, because it attracts foreign money.</li></ol>
+<p><strong>Check the stated reason.</strong> When the RBI raises rates while reserves are falling, read the statement and minutes: if inflation is above the limit, the hike does not prove that reserves drove it.</p>
+<p><strong>The impossible trinity.</strong> A country cannot fully have all three of a fixed exchange rate, free movement of money and its own interest rate policy. Reserves let India manage a middle path, but only for as long as they last.</p>
+<h2 id="effect-on-the-stock-market">Effect on the stock market</h2>
+<p>Reserves affect shares through confidence, the rupee and bank cash. The weekly number itself rarely decides where the market goes.</p>
+<p>This table shows the usual direction when reserves fall for many weeks and the rupee weakens. It is based on economic reasoning and is not a forecast.</p>
+<div class="tbl"><table><thead><tr><th>Sector</th><th>Usual effect</th><th>Why</th></tr></thead><tbody><tr><td>Banks and other lenders</td><td>Negative</td><td>Less cash in the system makes their funds costlier</td></tr><tr><td>Oil marketing companies, airlines</td><td>Negative</td><td>They pay for fuel in dollars</td></tr><tr><td>Companies with foreign loans</td><td>Negative</td><td>Repayments cost more in rupees</td></tr><tr><td>Importers of electronics and machinery</td><td>Negative</td><td>Inputs cost more</td></tr><tr><td>IT services, pharma exporters</td><td>Positive</td><td>They earn in dollars</td></tr><tr><td>Metals, upstream oil producers</td><td>Mixed to positive</td><td>Prices follow the dollar, but global demand matters more</td></tr><tr><td>FMCG (daily goods)</td><td>Mildly negative</td><td>Palm oil and packaging cost more</td></tr></tbody></table></div>
+<p>When reserves rise because foreign money is coming in, most of these effects reverse. <strong>Reserves are a poor market timing signal:</strong> the market can have a very strong month while reserves are still falling.</p>
+<p><strong>Other markets.</strong> Dollar sales drain cash and push bond yields up; RBI bond purchases bring them down. A large reserve stock discourages bets against the rupee, while large forward commitments can limit how far it rises.</p>
+<h2 id="how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</h2>
+<div class="tbl"><table><thead><tr><th>What you see</th><th>What it suggests</th></tr></thead><tbody><tr><td>Reserves rebuilding, rupee steady or stronger</td><td>Hold; absorb the extra rupee cash from dollar purchases</td></tr><tr><td>Reserves steady</td><td>The decision rests on inflation</td></tr><tr><td>Reserves falling for weeks, rupee heading to new lows</td><td>Sell dollars first; a rise becomes easier to justify if core inflation also rises</td></tr></tbody></table></div>
+<p><strong>Build a defensible position.</strong> Use foreign exchange tools, not the repo rate, to manage the rupee while import cover is ample. If someone says reserves look better than they are, compare the total after forward commitments and how soon those commitments fall due.</p>
+<p><strong>Before each meeting, check:</strong> the weekly total and foreign currency assets (not gold alone), the RBI's latest forward position, the rupee, Brent crude, weekly foreign investor flows, and the latest core inflation.</p>
+<h2 id="advantages-and-disadvantages">Advantages and disadvantages</h2>
+<p>It is a good measure of safety, but a poor signal for timing a rate change or a share purchase.</p>
+<div class="tbl"><table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>Frequent: it comes out weekly</td><td>Hides promises: the total includes dollars already committed forward</td></tr><tr><td>Official: the RBI counts its own assets</td><td>Moves on valuation: it can change when the RBI does nothing</td></tr><tr><td>Shows safety quickly: import cover and debt ratios are easy to compare</td><td>Does not show the source: borrowed dollars and earned dollars look the same</td></tr><tr><td>Shows the RBI's room to act</td><td>Late on action: the RBI's actual dollar sales are published about two months later</td></tr><tr><td>Builds confidence: lenders and rating agencies watch it</td><td>Costly to hold: foreign bonds usually earn less than Indian bonds</td></tr></tbody></table></div>
+<p>High reserves themselves also have two sides. They protect the rupee and calm investors, but buying them adds rupee cash, which can raise inflation if the RBI does not absorb it.</p>
+<p>Use it with the forward position, the RBI's net dollar sales, the <a href="cad.html">current account</a>, foreign investor flows and the <a href="usdinr.html">rupee</a>. If they all point the same way, the signal is strong.</p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<ul><li>RBI: Weekly Statistical Supplement (Friday) for the total and its parts</li><li>RBI Bulletin: monthly RBI dollar purchases and sales, and the forward position</li><li>RBI: half-yearly report on management of foreign exchange reserves</li></ul>
+  <section class="related"><h2 id="related-study-notes">Related study notes</h2><ul><li><a href="usdinr.html">USD/INR exchange rate</a></li><li><a href="repo.html">Policy repo rate</a></li><li><a href="imf_gdp.html">IMF India GDP growth forecast</a></li><li><a href="cad.html">Current account balance</a></li><li><a href="core.html">Core CPI inflation</a></li><li><a href="brent.html">Brent crude oil price</a></li></ul></section>
+  <p class="foot small muted">This note explains how the indicator works and is written to stay useful over time. For current values, use the live box above or the dashboard.</p>
+</main>
+<nav class="pager no-print" aria-label="More notes">
+  <a href="fpi.html" rel="prev">← Net FPI flows (equity + debt)</a>
+  <a href="index.html">All notes</a>
+  <a href="trade.html" rel="next">Merchandise trade deficit →</a>
+</nav>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

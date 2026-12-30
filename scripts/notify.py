@@ -98,7 +98,8 @@ BADGE = {"good": ("#e6f6ea", "#0a6b1c", "✔ Good"), "watch": ("#fff4d6", "#8a5a
          "nodata": ("#eef1f5", "#4a5568", "○ No data yet")}
 KIND = {"reminder": ("#1b64be", "RELEASE DAY"), "policy": ("#5b3fd1", "POLICY CHANGE"),
         "newdata": ("#00796b", "NEW DATA"), "status": ("#c2410c", "STATUS CHANGE"),
-        "welcome": ("#0a6b1c", "ALERTS ACTIVE"), "test": ("#1b64be", "TEST EMAIL")}
+        "welcome": ("#0a6b1c", "ALERTS ACTIVE"), "test": ("#1b64be", "TEST EMAIL"),
+        "countdown": ("#5b3fd1", "MPC COUNTDOWN"), "fedcountdown": ("#1e3a8a", "FED COUNTDOWN")}
 
 
 def badge(st):
@@ -254,9 +255,109 @@ def reminder(eid, inds):
              + button(ev["url"], "Go to the release page ↗", True))
     body = ("<table role='presentation' cellpadding='0' cellspacing='0' style='width:100%;margin-top:10px'>"
             "<tr><td colspan='3' style='font-size:12px;color:#777;text-transform:uppercase;letter-spacing:.5px;padding:0 10px 6px'>"
-            "Current values</td></tr>" + "".join(compact(i) for i in members) + "</table>")
+            "Current values</td></tr>" + "".join(compact(i) for i in members) + "</table>") if members else ""
     subject = f"📅 Release today: {ev['name']}{' (' + ev['time'] + ')' if ev['time'] else ''}"
     return subject, wrap(ev["name"], intro, body, "reminder")
+
+
+FED_TODO = {
+    30: ["Note where the Fed funds rate, the US 10-year yield and the dollar (DXY) stand today.",
+         "Read the last Fed statement: is it worried more about inflation or about jobs?",
+         "Think through what a Fed hike, hold or cut would mean for the rupee and FPI flows."],
+    14: ["Check the latest US inflation (CPI) and jobs data - they decide the Fed's move.",
+         "Watch the US 10-year yield and DXY: markets price the decision in advance.",
+         "Ask: does a hawkish Fed limit the RBI's room to cut at the next MPC meeting?"],
+    7: ["Write down your expectation (hike, hold or cut) before the decision.",
+        "The Fed stops public comments about a week before the meeting (blackout), so the market's view is mostly set.",
+        "On the day after, check the rupee, FPI flows, the 10-year G-Sec and Brent - and add a line to your MPC notes."],
+}
+FED_KEY = ["fedfunds", "us10y", "dxy", "usdinr", "fpi", "gsec10", "brent", "repo"]
+
+COUNTDOWN_TODO = {
+    30: ("1 month to go",
+         ["Open the MPC decision panel and read where each pillar stands today.",
+          "Note the releases below - each one is new evidence before the meeting.",
+          "Start a short notebook: what would make you hike, hold or cut?"]),
+    14: ("2 weeks to go",
+         ["Add any values you are missing, so every pillar is up to date.",
+          "Draft your view on inflation, growth, external conditions and risks in the vote worksheet.",
+          "Check how the Fed and global yields have moved since the last meeting."]),
+    7: ("1 week to go",
+        ["Finalise your vote and the reasoning in the vote worksheet.",
+         "Re-check the latest CPI, liquidity (LAF) and the rupee - they can change the case late.",
+         "Generate your statement and save it, so you can compare with the RBI's decision."]),
+}
+KEY_INDICATORS = ["repo", "cpi", "core", "gdp", "real_rate", "laf", "usdinr", "fedfunds"]
+
+
+def meeting_countdown(body_id, stage, start, end, left, inds):
+    if body_id == "fomc":
+        return fed_countdown(stage, start, end, left, inds)
+    return mpc_countdown(stage, start, end, left, inds)
+
+
+def _span(start, end):
+    return (f"{start.day}-{end.day} {end.strftime('%b %Y')}" if start.month == end.month
+            else f"{start.day} {start.strftime('%b')} - {end.day} {end.strftime('%b %Y')}")
+
+
+def fed_countdown(stage, start, end, left, inds):
+    title = COUNTDOWN_TODO[stage][0]
+    proj = end.isoformat() in calendar_rules.FOMC_PROJECTIONS
+    subject = f"🇺🇸 Fed (FOMC) meeting in {left} days ({_span(start, end)}) - {title}"
+    steps = "".join(f"<li style='margin:4px 0'>{escape(t)}</li>" for t in FED_TODO[stage])
+    extra = (" This meeting also publishes the Fed's economic projections (the 'dot plot' of expected rates)."
+             if proj else "")
+    intro = (f"<div style='font-size:13px;color:#666;text-transform:uppercase;letter-spacing:.5px'>"
+             f"{escape(title)} · decision {end.strftime('%a %d %b')}, 2:00 PM US Eastern (around midnight IST)</div>"
+             f"<div style='margin:10px 0;padding:14px 16px;background:#eef5ff;border-left:4px solid #1b64be;border-radius:6px'>"
+             f"<b>Why it matters for India</b><br>The Fed sets the world's most important interest rate. A higher US rate "
+             f"pulls money out of emerging markets, weakens the rupee and can push the RBI to keep rates higher.{escape(extra)}</div>"
+             f"<div style='margin:10px 0;padding:14px 16px;background:#f2efff;border-left:4px solid #5b3fd1;border-radius:6px'>"
+             f"<b>Get ready</b><ol style='margin:6px 0 0;padding-left:20px'>{steps}</ol></div>"
+             + button("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", "Fed meeting calendar ↗", True))
+    nxt_mpc = calendar_rules.next_date("mpc", TODAY)
+    note = (f"<p style='font-size:14px;color:#444;margin:14px 0 0'>Next RBI MPC decision: <b>{nxt_mpc.strftime('%a %d %b %Y')}</b>"
+            f"{' - after this Fed decision' if nxt_mpc > end else ''}.</p>") if nxt_mpc else ""
+    members = [inds[i] for i in FED_KEY if i in inds]
+    body = (note + "<table role='presentation' cellpadding='0' cellspacing='0' style='width:100%;margin-top:16px'>"
+            "<tr><td colspan='3' style='font-size:12px;color:#777;text-transform:uppercase;letter-spacing:.5px;padding:0 10px 6px'>"
+            "Where things stand</td></tr>" + "".join(compact(i) for i in members) + "</table>")
+    return subject, wrap(f"Fed meeting in {left} days", intro, body, "fedcountdown")
+
+
+def mpc_countdown(stage, start, end, left, inds):
+    title, todo = COUNTDOWN_TODO[stage]
+    span = _span(start, end)
+    subject = f"🗳️ MPC meeting in {left} days ({span}) - {title}"
+    steps = "".join(f"<li style='margin:4px 0'>{escape(t)}</li>" for t in todo)
+    intro = (f"<div style='font-size:13px;color:#666;text-transform:uppercase;letter-spacing:.5px'>"
+             f"{escape(title)} · decision on {end.strftime('%a %d %b, 10:00 AM IST')}</div>"
+             f"<div style='margin:10px 0;padding:14px 16px;background:#f2efff;border-left:4px solid #5b3fd1;border-radius:6px'>"
+             f"<b>Get ready</b><ol style='margin:6px 0 0;padding-left:20px'>{steps}</ol></div>"
+             + button(f"{DASH}#mpc" if DASH else "#", "Open the MPC decision panel ↗", True))
+    upcoming = []
+    for eid, ev in calendar_rules.EVENTS.items():
+        if eid in ("wss", "laf", "reservoir", "kharif", "mpc"):
+            continue                                   # weekly items would crowd the list
+        for d in calendar_rules.dates_for(eid, TODAY, start - timedelta(days=1)):
+            upcoming.append((d, ev["name"], ev["time"]))
+    upcoming.sort()
+    def when(t):
+        return "<span style='color:#888;font-size:12px'> · " + escape(t) + "</span>" if t else ""
+    rows = "".join(
+        f"<tr><td style='padding:7px 10px;border-top:1px solid #eceef1;white-space:nowrap;font-weight:600;font-size:14px'>{d.strftime('%a %d %b')}</td>"
+        f"<td style='padding:7px 10px;border-top:1px solid #eceef1;font-size:14px'>{escape(n)}{when(t)}</td></tr>"
+        for d, n, t in upcoming) or ("<tr><td style='padding:7px 10px;font-size:14px;color:#666'>"
+                                     "No major releases before the meeting - the evidence is in.</td></tr>")
+    members = [inds[i] for i in KEY_INDICATORS if i in inds]
+    body = ("<div style='font-size:12px;color:#777;text-transform:uppercase;letter-spacing:.5px;margin:18px 0 6px'>"
+            "Releases before the meeting</div>"
+            f"<table role='presentation' cellpadding='0' cellspacing='0' style='width:100%'>{rows}</table>"
+            "<table role='presentation' cellpadding='0' cellspacing='0' style='width:100%;margin-top:16px'>"
+            "<tr><td colspan='3' style='font-size:12px;color:#777;text-transform:uppercase;letter-spacing:.5px;padding:0 10px 6px'>"
+            "Where things stand</td></tr>" + "".join(compact(i) for i in members) + "</table>")
+    return subject, wrap(f"MPC meeting in {left} days", intro, body, "countdown")
 
 
 def policy_change(ind, old):
@@ -295,6 +396,8 @@ def welcome(inds):
         for d, n, t in upcoming[:40])
     kinds = "".join(f"<tr><td style='padding:6px 0;font-size:14px'>{a}</td><td style='padding:6px 0 6px 10px;font-size:14px;color:#444'>{b}</td></tr>" for a, b in (
         ("📅 <b>Release day</b>", "what to add, with links to the source and to the file"),
+        ("🗳️ <b>MPC countdown</b>", "1 month, 2 weeks and 1 week before each RBI MPC meeting"),
+        ("🇺🇸 <b>Fed countdown</b>", "the same, before each US Federal Reserve (FOMC) meeting"),
         ("🏦 <b>Policy change</b>", "the RBI changes the repo rate, CRR or SLR"),
         ("📊 <b>New data</b>", "a new figure arrives automatically"),
         ("⚠️ <b>Status change</b>", "a market indicator moves between Good, Watch and Bad")))
@@ -362,6 +465,12 @@ def main():
             key = f"{eid}:{TODAY.isoformat()}"
             if TODAY in calendar_rules.dates_for(eid, TODAY, TODAY) and key not in state["sent"]:
                 emails.append(reminder(eid, inds))
+                state["sent"][key] = TODAY.isoformat()
+        # 1b. RBI MPC and US Fed countdowns: 30, 14 and 7 days before each meeting (once per stage)
+        for body_id, stage, start, end, left in calendar_rules.countdowns(TODAY):
+            key = f"{body_id}_countdown:{end.isoformat()}:{stage}"
+            if key not in state["sent"]:
+                emails.append(meeting_countdown(body_id, stage, start, end, left, inds))
                 state["sent"][key] = TODAY.isoformat()
         # 2. changes in the data
         for iid, ind in inds.items():

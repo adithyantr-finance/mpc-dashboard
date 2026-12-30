@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real policy rate · Study note</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print">
+  <a href="../#real_rate">← Back to the dashboard</a>
+  <span class="nbar-r"><a href="index.html">All study notes</a>
+  <a href="word/real_rate.docx" download="Study note - Real policy rate.docx">⬇ Download as Word</a>
+  <button type="button" onclick="window.print()">🖨 Print</button></span>
+</header>
+<main class="paper">
+  <p class="kicker">Policy rates &amp; liquidity · Added indicator</p>
+  <h1>Real policy rate</h1>
+  <p class="byline">Study note by Adithyan T.R</p>
+  <aside class="live" data-id="real_rate" aria-live="polite"><span class="muted small">Loading the latest value…</span></aside>
+  <nav class="toc no-print" aria-label="On this page"><b>On this page</b><a href="#what-the-indicator-is">What the indicator is</a><a href="#effect-on-other-variables">Effect on other variables</a><a href="#effect-on-the-repo-rate">Effect on the repo rate</a><a href="#effect-on-the-stock-market">Effect on the stock market</a><a href="#how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</a><a href="#advantages-and-disadvantages">Advantages and disadvantages</a><a href="#where-to-find-it">Where to find it</a></nav>
+  <p>The real policy rate is the repo rate minus inflation: the true cost of money after prices rise. It is the most useful single summary of whether monetary policy is tight or loose. Compare it with the neutral real rate, which RBI research puts at roughly 1% to 1.5% for India: above it, policy restrains demand; below it, policy supports demand.</p>
+<h2 id="what-the-indicator-is">What the indicator is</h2>
+<p><strong>Real rate = repo rate − inflation.</strong> If the repo rate is 6.00% and CPI inflation is 4.5%, the real rate is 1.5%. If inflation is 6.5%, the real rate is −0.5%: borrowers repay less in real terms than they borrowed, and money is effectively cheap.</p>
+<p><strong>Two versions</strong></p>
+<ul><li><strong>Backward-looking (used on the dashboard):</strong> repo minus the latest headline CPI. It is simple and always available.</li><li><strong>Forward-looking (used by the RBI):</strong> repo minus expected inflation over the next year, such as the RBI's own projection for four quarters ahead. This is the better measure, because borrowers and lenders care about future prices.</li></ul>
+<p>When inflation is changing fast the two can differ by a point or more. Always say which one you are using.</p>
+<p><strong>The neutral rate.</strong> The neutral real rate is the level at which policy neither speeds up nor slows down the economy. It cannot be observed; it is estimated. RBI research published in 2024 put it at about 1.4% to 1.9%; earlier estimates were lower, near 0.8% to 1%. A working range of about 1% to 1.5% is a fair middle, but say which estimate you use.</p>
+<div class="tbl"><table><thead><tr><th>Real rate</th><th>Policy stance</th></tr></thead><tbody><tr><td>Below 0%</td><td>Loose: money is cheap after inflation</td></tr><tr><td>0% to 1%</td><td>Mildly accommodative</td></tr><tr><td>About 1% to 2%</td><td>Close to neutral</td></tr><tr><td>Above 2% to 3%</td><td>Restrictive</td></tr></tbody></table></div>
+<h2 id="effect-on-other-variables">Effect on other variables</h2>
+<p>The real rate is the channel through which the repo rate actually changes behaviour.</p>
+<div class="tbl"><table><thead><tr><th>What pushes it</th><th>What it affects</th></tr></thead><tbody><tr><td>Repo rate decisions</td><td>Borrowing for homes, cars and business investment</td></tr><tr><td>Headline CPI inflation (food and fuel swings)</td><td>Household saving versus spending</td></tr><tr><td>Inflation expectations</td><td>The rupee and foreign bond flows (real return)</td></tr><tr><td></td><td>Bank deposit growth (real return to savers)</td></tr></tbody></table></div>
+<p><strong>What to look for</strong></p>
+<ul><li><strong>Food and fuel swings:</strong> a food price spike pushes the backward-looking real rate down without any change in policy. Check whether the forward-looking rate tells a different story.</li><li><strong>Savers:</strong> a negative real rate discourages bank deposits and pushes households towards gold, property or shares.</li><li><strong>Foreign investors:</strong> they compare real returns across countries; a low real rate in India makes bonds less attractive.</li></ul>
+<h2 id="effect-on-the-repo-rate">Effect on the repo rate</h2>
+<p>This is the core of the policy debate. The textbook rule is:</p>
+<ul><li><strong>Inflation above target and the real rate below neutral:</strong> tighten.</li><li><strong>Inflation near target and the real rate near neutral:</strong> hold.</li><li><strong>Inflation below target and the real rate above neutral:</strong> ease.</li></ul>
+<p><strong>Policy tightens or loosens by itself.</strong> If inflation is projected to fall and the repo rate stays unchanged, the forward-looking real rate rises. A hold can therefore be a tightening. This is the best argument for waiting after a series of hikes.</p>
+<p><strong>The Taylor rule.</strong> A simple guide sets the repo rate at neutral real rate + inflation + 0.5 × (inflation − 4%) + 0.5 × output gap. It is a reference point for debate, not a formula the RBI follows.</p>
+<h2 id="effect-on-the-stock-market">Effect on the stock market</h2>
+<p>The real rate shapes valuations across the market.</p>
+<ul><li><strong>A low or negative real rate</strong> pushes savers towards risk assets and supports share prices, especially in rate-sensitive sectors.</li><li><strong>A high real rate</strong> raises the return on safe assets and the discount rate on future profits, so valuations fall, especially for growth shares.</li><li><strong>Banks</strong> earn more on loans when real rates are high, but credit growth slows and bad loans can rise.</li></ul>
+<div class="tbl"><table><thead><tr><th>Sector</th><th>Usual effect of a higher real rate</th><th>Why</th></tr></thead><tbody><tr><td>Real estate, autos</td><td>Negative</td><td>Loans cost more in real terms</td></tr><tr><td>NBFCs</td><td>Negative</td><td>Funding costs rise and demand slows</td></tr><tr><td>High-growth shares</td><td>Negative</td><td>Future profits are worth less today</td></tr><tr><td>Banks</td><td>Mixed</td><td>Better margins, slower loan growth</td></tr><tr><td>Exporters</td><td>Mixed</td><td>A firmer rupee can hurt; demand is foreign</td></tr></tbody></table></div>
+<h2 id="how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</h2>
+<div class="tbl"><table><thead><tr><th>What you see</th><th>What it suggests</th></tr></thead><tbody><tr><td>Real rate negative, inflation above target</td><td>Strong case for a hike</td></tr><tr><td>Real rate low but rising as inflation falls</td><td>Hold; policy is tightening by itself</td></tr><tr><td>Real rate near neutral, inflation near target</td><td>Hold</td></tr><tr><td>Real rate well above neutral, inflation below target</td><td>Case for a cut</td></tr></tbody></table></div>
+<p><strong>Build a defensible position.</strong> Show both versions (latest CPI and RBI projection) and say which one you rely on and why. Name the neutral range you assume, because your conclusion depends on it.</p>
+<p><strong>Before each meeting, check:</strong> the latest CPI, the RBI's inflation projection for four quarters ahead, household inflation expectations, and whether recent inflation was driven by temporary food or fuel shocks.</p>
+<h2 id="advantages-and-disadvantages">Advantages and disadvantages</h2>
+<p>It is the clearest summary of the stance, but it depends on which inflation figure and which neutral rate you choose.</p>
+<div class="tbl"><table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>One number for the whole stance</td><td>Neutral rate is an estimate, with a wide range</td></tr><tr><td>Easy to compute from published data</td><td>Backward version is distorted by food and fuel spikes</td></tr><tr><td>Comparable across countries</td><td>Forward version depends on forecasts that can be wrong</td></tr><tr><td>Explains why a hold can tighten policy</td><td>Ignores liquidity and the yield curve</td></tr></tbody></table></div>
+<p>Use it with the RBI's <a href="rbi_cpi_proj.html">inflation projection</a>, <a href="core.html">core inflation</a>, the <a href="wacr.html">WACR</a>-repo spread and the <a href="term_spread.html">term spread</a>. Together they show how tight policy really is.</p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<ul><li>Computed on the dashboard from the RBI repo rate and MoSPI CPI</li><li>RBI: Monetary Policy Report and Bulletin articles on the neutral rate of interest</li></ul>
+  <section class="related"><h2 id="related-study-notes">Related study notes</h2><ul><li><a href="repo.html">Policy repo rate</a></li><li><a href="cpi.html">Headline CPI inflation</a></li><li><a href="infl_exp.html">Inflation expectations</a></li><li><a href="usdinr.html">USD/INR exchange rate</a></li><li><a href="rbi_cpi_proj.html">RBI inflation projection</a></li><li><a href="term_spread.html">Term spread (10-year G-Sec minus repo)</a></li><li><a href="core.html">Core CPI inflation</a></li><li><a href="credit.html">Bank credit growth</a></li></ul></section>
+  <p class="foot small muted">This note explains how the indicator works and is written to stay useful over time. For current values, use the live box above or the dashboard.</p>
+</main>
+<nav class="pager no-print" aria-label="More notes">
+  <a href="tbill91.html" rel="prev">← 91-day Treasury bill yield</a>
+  <a href="index.html">All notes</a>
+  <a href="term_spread.html" rel="next">Term spread (10-year G-Sec minus repo) →</a>
+</nav>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservoir live storage · Study note</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print">
+  <a href="../#reservoir">← Back to the dashboard</a>
+  <span class="nbar-r"><a href="index.html">All study notes</a>
+  <a href="word/reservoir.docx" download="Study note - Reservoir live storage.docx">⬇ Download as Word</a>
+  <button type="button" onclick="window.print()">🖨 Print</button></span>
+</header>
+<main class="paper">
+  <p class="kicker">Monsoon &amp; agriculture · Indicator #22</p>
+  <h1>Reservoir live storage</h1>
+  <p class="byline">Study note by Adithyan T.R</p>
+  <aside class="live" data-id="reservoir" aria-live="polite"><span class="muted small">Loading the latest value…</span></aside>
+  <nav class="toc no-print" aria-label="On this page"><b>On this page</b><a href="#what-the-indicator-is">What the indicator is</a><a href="#effect-on-other-variables">Effect on other variables</a><a href="#effect-on-the-repo-rate">Effect on the repo rate</a><a href="#effect-on-the-stock-market">Effect on the stock market</a><a href="#how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</a><a href="#advantages-and-disadvantages">Advantages and disadvantages</a><a href="#where-to-find-it">Where to find it</a></nav>
+  <p>The reservoir level shows how much usable water India's major dams hold. Low storage threatens the winter (rabi) crop, hydropower and rural demand, and raises the risk of food inflation in the following months. It is a good early warning but a weak basis for a rate decision on its own, because a higher repo rate cannot fill dams.</p>
+<h2 id="what-the-indicator-is">What the indicator is</h2>
+<p>The reservoir level shows how much usable water India's major dams hold. The Central Water Commission (CWC) publishes it every week (Thursday) for about 150 to 180 major reservoirs. Dams fill during the June to September monsoon and are drawn down until the next one.</p>
+<ul><li><strong>Live storage:</strong> water that can actually be released for use. Water below the outlet level is dead storage and is not counted.</li><li><strong>% of capacity:</strong> live storage divided by maximum live storage. This is the headline number, shown on the dashboard.</li><li><strong>% of normal:</strong> storage compared with the ten-year average for the same date. This is the better number for judging stress.</li></ul>
+<p><strong>How to read it.</strong> Storage always falls between October and June, so a lower number than last month tells you little. Compare it with last year and with normal for the same date. The CWC uses these bands when it compares river basins with normal:</p>
+<div class="tbl"><table><thead><tr><th>Shortfall from normal</th><th>CWC label</th></tr></thead><tbody><tr><td>Up to 20%</td><td>Close to normal</td></tr><tr><td>20% to 60%</td><td>Deficient</td></tr><tr><td>Above 60%</td><td>Highly deficient</td></tr></tbody></table></div>
+<p><strong>Look at regions.</strong> The national average can hide a severe shortage in one region (often the South) while another is close to normal.</p>
+<h2 id="effect-on-other-variables">Effect on other variables</h2>
+<p>Low storage hurts inflation and growth together. Economists call this a supply shock, and it is the hardest kind for a central bank to handle.</p>
+<figure><img src="img/reservoir-effects.png" alt="What low reservoir storage affects" loading="lazy"></figure>
+<p><strong>What to look for</strong></p>
+<ul><li><strong>Crops:</strong> wheat needs more water than mustard, so low storage shifts sowing. Compare wheat and pulses area with last year.</li><li><strong>Food prices:</strong> not all food inflation is about water; check which items are rising.</li><li><strong>Power:</strong> hydropower output falls and coal power rises.</li><li><strong>Rural demand:</strong> tractor sales and farm output growth.</li></ul>
+<p><strong>What softens the blow</strong></p>
+<ul><li><strong>Groundwater:</strong> wells water about 60% or more of India's net irrigated area; canals and tanks about a quarter. Reservoirs are not the only source.</li><li><strong>Grain stocks:</strong> large government wheat and rice stocks can be sold to hold down prices. Vegetables have no such cushion.</li></ul>
+<h2 id="effect-on-the-repo-rate">Effect on the repo rate</h2>
+<p>Reservoir levels affect the repo rate indirectly, through expected food inflation. The RBI does not react to the water level itself.</p>
+<ol><li>Low storage raises the risk of a smaller rabi crop.</li><li>Food prices rise. Food and beverages make up about 37% of the CPI basket.</li><li>If the rise is short, the RBI can look through it, because a higher repo rate cannot produce more wheat.</li><li>If the rise lasts, people expect more inflation and other prices follow. The RBI then raises rates.</li></ol>
+<p><strong>The same water level can lead to a different decision.</strong> Low storage with normal sowing may not cause a shortage; low storage with sowing also down is a stronger warning. Always combine the two.</p>
+<p><strong>Timing.</strong> RBI research (May 2025 Bulletin) found that reservoir levels take time to affect vegetable prices: the link becomes significant only after a lag of a couple of periods. Today's water level tells you more about prices in the coming months than about today.</p>
+<h2 id="effect-on-the-stock-market">Effect on the stock market</h2>
+<p>Low reservoirs hurt some sectors more than the whole index. They work through weaker rural sales, higher input costs and possibly higher interest rates.</p>
+<p>This table shows the usual direction, based on economic reasoning. It is not a forecast.</p>
+<div class="tbl"><table><thead><tr><th>Sector</th><th>Usual effect</th><th>Why</th></tr></thead><tbody><tr><td>FMCG (daily goods)</td><td>Negative</td><td>Rural buyers cut back, and food inputs cost more</td></tr><tr><td>Tractors, two-wheelers</td><td>Negative</td><td>Farm income falls</td></tr><tr><td>Fertiliser, seeds, pesticides</td><td>Negative</td><td>Less area is sown</td></tr><tr><td>Rural lenders, microfinance</td><td>Negative</td><td>Farmers find it harder to repay</td></tr><tr><td>Banks</td><td>Mixed</td><td>Higher rates lift loan income, but bad loans can rise</td></tr><tr><td>Hydropower companies</td><td>Negative</td><td>Less water to generate with</td></tr><tr><td>Coal and thermal power</td><td>Positive</td><td>They replace the lost hydropower</td></tr><tr><td>Pumps and micro-irrigation</td><td>Positive</td><td>Farmers look for other ways to get water</td></tr><tr><td>IT, pharma exporters</td><td>Little effect</td><td>Their sales are mostly abroad</td></tr></tbody></table></div>
+<p><strong>Do not over-attribute.</strong> On days when rural shares fall, check whether the reason is water or global news (US rates, oil, the rupee). Wheat, gram and vegetable prices react first, before shares or bonds.</p>
+<h2 id="how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</h2>
+<div class="tbl"><table><thead><tr><th>What you see</th><th>What it suggests</th></tr></thead><tbody><tr><td>Shortfall from normal shrinking below 20%, sowing catching up</td><td>Hold; food inflation may ease</td></tr><tr><td>Shortfall near 20% to 25%, inflation near the limit</td><td>Hold, or a rise only if core inflation rises</td></tr><tr><td>Shortfall above 30% plus a hot spring damaging wheat</td><td>Supports a rise if core inflation keeps rising</td></tr></tbody></table></div>
+<p><strong>January to May is the risky period</strong>, because storage keeps falling until the next monsoon.</p>
+<p><strong>Build a defensible position.</strong> A water shortage is a supply problem; note the grain stocks the government can release, and say what core inflation figure would change your vote.</p>
+<p><strong>Before each meeting, check:</strong> the CWC weekly bulletin (shortfall from normal, nationally and by region), the latest food and core inflation, rabi sowing (wheat and pulses), and IMD temperature outlooks.</p>
+<h2 id="advantages-and-disadvantages">Advantages and disadvantages</h2>
+<p>It is a good early warning, but a weak basis for a decision when used alone.</p>
+<div class="tbl"><table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>Early: it signals crop risk months before harvest and CPI data</td><td>Seasonal: it falls every year after October, so raw levels mislead</td></tr><tr><td>Frequent: weekly, while CPI is monthly and GDP quarterly</td><td>Averages hide gaps between regions</td></tr><tr><td>Physical measure: it is measured directly, not estimated from a survey</td><td>Misses groundwater, the main source of irrigation</td></tr><tr><td>Regional detail: it shows which states and crops are at risk</td><td>Does not measure prices: stocks, imports and government sales can break the link</td></tr></tbody></table></div>
+<p>Use it with rainfall, rabi <a href="kharif.html">sowing</a>, wheat stocks, <a href="food.html">food inflation</a> and <a href="core.html">core inflation</a>. If they all point the same way, the signal is strong.</p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<ul><li>Central Water Commission: weekly Reservoir Storage Bulletin (Thursday)</li><li>Agriculture Ministry: crop sowing progress; FCI: grain stocks</li></ul>
+  <section class="related"><h2 id="related-study-notes">Related study notes</h2><ul><li><a href="kharif.html">Kharif sowing area</a></li><li><a href="core.html">Core CPI inflation</a></li><li><a href="food.html">Food inflation</a></li><li><a href="repo.html">Policy repo rate</a></li><li><a href="monsoon.html">IMD monsoon forecast</a></li><li><a href="usdinr.html">USD/INR exchange rate</a></li><li><a href="gnpa.html">Gross non-performing assets (GNPA)</a></li></ul></section>
+  <p class="foot small muted">This note explains how the indicator works and is written to stay useful over time. For current values, use the live box above or the dashboard.</p>
+</main>
+<nav class="pager no-print" aria-label="More notes">
+  <a href="monsoon.html" rel="prev">← IMD monsoon forecast</a>
+  <a href="index.html">All notes</a>
+  <a href="kharif.html" rel="next">Kharif sowing area →</a>
+</nav>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

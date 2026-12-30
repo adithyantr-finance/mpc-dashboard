@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brent crude oil price · Study note</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print">
+  <a href="../#brent">← Back to the dashboard</a>
+  <span class="nbar-r"><a href="index.html">All study notes</a>
+  <a href="word/brent.docx" download="Study note - Brent crude oil price.docx">⬇ Download as Word</a>
+  <button type="button" onclick="window.print()">🖨 Print</button></span>
+</header>
+<main class="paper">
+  <p class="kicker">Global · Indicator #27</p>
+  <h1>Brent crude oil price</h1>
+  <p class="byline">Study note by Adithyan T.R</p>
+  <aside class="live" data-id="brent" aria-live="polite"><span class="muted small">Loading the latest value…</span></aside>
+  <nav class="toc no-print" aria-label="On this page"><b>On this page</b><a href="#what-the-indicator-is">What the indicator is</a><a href="#effect-on-other-variables">Effect on other variables</a><a href="#effect-on-the-repo-rate">Effect on the repo rate</a><a href="#effect-on-the-stock-market">Effect on the stock market</a><a href="#how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</a><a href="#advantages-and-disadvantages">Advantages and disadvantages</a><a href="#where-to-find-it">Where to find it</a></nav>
+  <p>Brent is the world benchmark price for crude oil, and the most important outside price for India, which imports close to 90% of its crude. Costly oil raises inflation and slows growth at the same time, widens the trade deficit and weakens the rupee. Because pump prices in India are managed, the effect on CPI can be slower and smaller than the move in crude.</p>
+<h2 id="what-the-indicator-is">What the indicator is</h2>
+<p>Brent is the price of crude oil from the North Sea, and it is used to price most of the oil traded in the world. It is quoted in US dollars for one barrel, about 159 litres.</p>
+<p><strong>Do not mix up these prices</strong></p>
+<ul><li><strong>Brent futures:</strong> the price for delivery in a coming month. This is the number in the news.</li><li><strong>Brent spot:</strong> the price for oil available now. It can be much higher than futures when supply is short.</li><li><strong>WTI:</strong> the main US price.</li><li><strong>Indian basket:</strong> the average cost of the types of crude Indian refineries buy (published by PPAC). This is the best number for what India actually pays.</li></ul>
+<p><strong>What moves the price</strong></p>
+<ul><li><strong>Supply:</strong> wars, sanctions and decisions by oil producers (OPEC+). Shipping routes such as the Strait of Hormuz matter.</li><li><strong>Demand:</strong> world growth, above all in China and the US.</li><li><strong>Stocks:</strong> when storage is low, prices react strongly to any news.</li><li><strong>The dollar:</strong> a stronger dollar makes oil dearer for countries such as India.</li></ul>
+<p><strong>How to read it.</strong> Compare the monthly average with the <strong>RBI's oil assumption</strong>, published in its Monetary Policy Report, not with yesterday's price. Oil above the assumption threatens the RBI's inflation forecast; oil below it helps.</p>
+<h2 id="effect-on-other-variables">Effect on other variables</h2>
+<p>Costly oil raises prices and slows growth at the same time. Economists call this a supply shock, and India feels it more than most countries because it imports so much.</p>
+<figure><img src="img/brent-effects.png" alt="How oil prices reach the Indian economy" loading="lazy"></figure>
+<p><strong>How big is the effect?</strong> The RBI has given a rule of thumb: if crude is 10% above its assumption and the whole rise is passed to consumers, inflation is about 50 bps higher and growth about 15 bps lower. (100 bps = 1 percentage point.)</p>
+<p><strong>A quick calculation for the import bill.</strong> India imports roughly 150 million barrels of crude a month. If oil costs $10 more for a full year, the bill rises by about $18 billion, close to 0.5% of GDP.</p>
+<p><strong>What to look for</strong></p>
+<ul><li><strong>Import bill and trade deficit:</strong> petroleum is the largest import.</li><li><strong>Pump prices:</strong> petrol and diesel CPI inflation, which can be far smaller than the rise in crude.</li><li><strong>Who pays instead:</strong> state oil companies take losses or the government cuts excise duty, which lowers its tax income.</li><li><strong>Wholesale prices:</strong> factories and transporters feel oil faster than shoppers do; WPI fuel and power reacts first.</li></ul>
+<p><strong>The asymmetry.</strong> When oil companies are recovering past losses, pump prices may not fall even if crude does. Cheaper oil then helps the trade deficit and the rupee before it helps CPI.</p>
+<h2 id="effect-on-the-repo-rate">Effect on the repo rate</h2>
+<p>The RBI cannot control oil prices, so it first asks whether the rise will last and spread.</p>
+<ul><li><strong>Direct effect:</strong> petrol, diesel and cooking gas cost more. The RBI can look through a short rise.</li><li><strong>Indirect effect:</strong> transport, plastics, fertiliser and air travel cost more.</li><li><strong>Second-round effect:</strong> workers ask for higher pay and companies raise prices. This is when the RBI acts.</li></ul>
+<div class="tbl"><table><thead><tr><th>Oil situation</th><th>What it suggests for the repo rate</th></tr></thead><tbody><tr><td>Short jump, core inflation steady</td><td>Hold, and look through it</td></tr><tr><td>Long rise, core inflation rising</td><td>Raise, to stop second-round effects</td></tr><tr><td>Oil falls, core inflation still high</td><td>Hold. Do not cut yet</td></tr><tr><td>Oil falls, core inflation falls</td><td>Room to cut later</td></tr></tbody></table></div>
+<p><strong>Core inflation is the deciding test.</strong> The RBI has often held through oil spikes and raised only when price rises spread beyond food and fuel.</p>
+<h2 id="effect-on-the-stock-market">Effect on the stock market</h2>
+<p>Costly oil hurts most Indian companies, because it raises costs and leaves households with less to spend. A few oil producers gain.</p>
+<p>This table shows the usual direction when Brent rises. It is economic reasoning, not a forecast.</p>
+<div class="tbl"><table><thead><tr><th>Sector</th><th>Usual effect</th><th>Why</th></tr></thead><tbody><tr><td>Oil producers (ONGC, Oil India)</td><td>Positive</td><td>They sell crude at a higher price, unless a special tax takes the gain</td></tr><tr><td>Oil marketing companies (IOC, BPCL, HPCL)</td><td>Negative</td><td>They buy costlier crude but cannot freely raise pump prices</td></tr><tr><td>Airlines</td><td>Negative</td><td>Fuel is one of their largest costs</td></tr><tr><td>Paints</td><td>Negative</td><td>Many ingredients come from oil</td></tr><tr><td>Tyres</td><td>Negative</td><td>Synthetic rubber and carbon black come from oil</td></tr><tr><td>Autos</td><td>Negative</td><td>Fuel costs make buyers wait</td></tr><tr><td>Cement, logistics</td><td>Negative</td><td>Fuel and transport are major costs</td></tr><tr><td>FMCG</td><td>Slightly negative</td><td>Packaging and transport cost more</td></tr><tr><td>IT, pharma</td><td>Little direct effect</td><td>They use little fuel, and a weaker rupee can help</td></tr></tbody></table></div>
+<p><strong>The rule does not hold for every share every day</strong>, but over weeks these directions are reliable.</p>
+<p><strong>Bonds and rupee.</strong> Costly oil pushes government bond yields up and the rupee down, because it means more inflation and a bigger need for dollars.</p>
+<h2 id="how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</h2>
+<div class="tbl"><table><thead><tr><th>What you see</th><th>What it suggests</th></tr></thead><tbody><tr><td>Oil well below the RBI's assumption, supply recovering</td><td>Hold; cuts can be discussed later</td></tr><tr><td>Oil near the assumption, no new shock</td><td>Hold</td></tr><tr><td>Oil well above the assumption and staying there</td><td>A rise only if core inflation also rises</td></tr></tbody></table></div>
+<p><strong>Build a defensible position.</strong> A higher repo rate cannot produce oil or open a shipping route. Argue from core inflation and pump prices, and name the oil level and core inflation figure that would change your vote.</p>
+<p><strong>Before each meeting, check:</strong> the Indian basket average for the latest month against the RBI's assumption, any change in petrol, diesel or LPG prices or excise duty, geopolitical news on supply routes, transport and core inflation in the latest CPI, and USD/INR.</p>
+<h2 id="advantages-and-disadvantages">Advantages and disadvantages</h2>
+<p>It is the most important outside price for India, but the headline number is not what Indian consumers pay.</p>
+<div class="tbl"><table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>Live: it changes every trading day and is easy to find</td><td>Not India's price: the Indian basket can differ from Brent</td></tr><tr><td>Wide reach: it affects inflation, trade, the budget and the rupee together</td><td>Pump prices are managed: crude can rise far more than petrol does</td></tr><tr><td>Early warning: wholesale costs react within weeks</td><td>Very volatile: it can move over 10% in a week</td></tr><tr><td>A clear rule: the RBI publishes how much a 10% rise matters</td><td>Hard to forecast: expert views often differ by $20 or more</td></tr><tr><td>Global signal: it also reflects world demand and conflict risk</td><td>Cause matters: a rise from strong demand is not the same as a rise from war</td></tr></tbody></table></div>
+<p>Use it with the Indian basket price, <a href="usdinr.html">USD/INR</a>, <a href="core.html">core inflation</a>, the <a href="trade.html">trade deficit</a> and <a href="fuel.html">pump prices</a>. Together they show how much of an oil shock is reaching the economy.</p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<ul><li>FRED (series DCOILBRENTEU); US EIA Short-Term Energy Outlook</li><li>PPAC: Indian basket price, imports and pump prices</li><li>RBI: Monetary Policy Report (oil assumption and sensitivity)</li></ul>
+  <section class="related"><h2 id="related-study-notes">Related study notes</h2><ul><li><a href="core.html">Core CPI inflation</a></li><li><a href="fuel.html">Fuel inflation</a></li><li><a href="usdinr.html">USD/INR exchange rate</a></li><li><a href="trade.html">Merchandise trade deficit</a></li><li><a href="repo.html">Policy repo rate</a></li><li><a href="cpi.html">Headline CPI inflation</a></li></ul></section>
+  <p class="foot small muted">This note explains how the indicator works and is written to stay useful over time. For current values, use the live box above or the dashboard.</p>
+</main>
+<nav class="pager no-print" aria-label="More notes">
+  <a href="dxy.html" rel="prev">← US Dollar Index (DXY)</a>
+  <a href="index.html">All notes</a>
+  <a href="vix.html" rel="next">India VIX →</a>
+</nav>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Term spread (10-year G-Sec minus repo) · Study note</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print">
+  <a href="../#term_spread">← Back to the dashboard</a>
+  <span class="nbar-r"><a href="index.html">All study notes</a>
+  <a href="word/term_spread.docx" download="Study note - Term spread (10-year G-Sec minus repo).docx">⬇ Download as Word</a>
+  <button type="button" onclick="window.print()">🖨 Print</button></span>
+</header>
+<main class="paper">
+  <p class="kicker">Policy rates &amp; liquidity · Added indicator</p>
+  <h1>Term spread (10-year G-Sec minus repo)</h1>
+  <p class="byline">Study note by Adithyan T.R</p>
+  <aside class="live" data-id="term_spread" aria-live="polite"><span class="muted small">Loading the latest value…</span></aside>
+  <nav class="toc no-print" aria-label="On this page"><b>On this page</b><a href="#what-the-indicator-is">What the indicator is</a><a href="#effect-on-other-variables">Effect on other variables</a><a href="#effect-on-the-repo-rate">Effect on the repo rate</a><a href="#effect-on-the-stock-market">Effect on the stock market</a><a href="#how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</a><a href="#advantages-and-disadvantages">Advantages and disadvantages</a><a href="#where-to-find-it">Where to find it</a></nav>
+  <p>The term spread is how much more the government pays to borrow for ten years than the overnight policy rate. It is the slope of the yield curve, and it reflects what bond markets expect for growth, inflation and government borrowing. A normal slope in India is roughly 50 to 150 bps; a flat or inverted curve often warns of slower growth, and a very steep one signals inflation or fiscal worries.</p>
+<h2 id="what-the-indicator-is">What the indicator is</h2>
+<p><strong>Term spread = 10-year government bond (G-Sec) yield − repo rate</strong>, in basis points. If the 10-year yields 7.00% and the repo rate is 6.00%, the spread is 100 bps.</p>
+<p><strong>Why the curve normally slopes upward.</strong> Lenders want extra return for tying up money for ten years: they face more risk from inflation and from changes in interest rates. This extra return is the <strong>term premium</strong>.</p>
+<p><strong>What the slope says</strong></p>
+<div class="tbl"><table><thead><tr><th>Spread</th><th>Shape</th><th>Usual meaning</th></tr></thead><tbody><tr><td>Below 0</td><td>Inverted</td><td>Markets expect cuts, often because growth will slow</td></tr><tr><td>0 to 50 bps</td><td>Flat</td><td>Policy is tight relative to the outlook, or cuts are expected</td></tr><tr><td>50 to 150 bps</td><td>Normal</td><td>Balanced expectations</td></tr><tr><td>Above 150 bps</td><td>Steep</td><td>Markets fear inflation, heavy government borrowing, or expect hikes</td></tr></tbody></table></div>
+<p><strong>Two ways the spread changes.</strong> The repo rate moves only at MPC meetings, while the 10-year yield moves every day. So a change in the spread between meetings is almost always the market moving.</p>
+<h2 id="effect-on-other-variables">Effect on other variables</h2>
+<p>The slope both reflects and shapes the economy.</p>
+<div class="tbl"><table><thead><tr><th>What pushes it</th><th>What it affects</th></tr></thead><tbody><tr><td>Expected future repo rates</td><td>Long-term lending rates (home loans, corporate bonds)</td></tr><tr><td>Inflation expectations</td><td>Bank profits (they borrow short and lend long)</td></tr><tr><td>Government borrowing (fiscal deficit, bond supply)</td><td>Investment decisions by companies</td></tr><tr><td>US yields and foreign flows</td><td>Bond fund returns</td></tr><tr><td>RBI bond purchases or sales (OMOs)</td><td></td></tr></tbody></table></div>
+<p><strong>What to look for</strong></p>
+<ul><li><strong>After a hike:</strong> if the 10-year yield rises less than the repo rate, the curve flattens: markets believe the RBI will control inflation.</li><li><strong>Before the Union Budget:</strong> a higher deficit target or borrowing plan often steepens the curve.</li><li><strong>Global moves:</strong> a jump in US yields can steepen India's curve without any change in Indian policy.</li></ul>
+<h2 id="effect-on-the-repo-rate">Effect on the repo rate</h2>
+<p>The term spread does not set the repo rate, but it tells the MPC how markets read its policy.</p>
+<ul><li><strong>A flattening curve after hikes</strong> says markets believe the inflation fight; the RBI may be close to done.</li><li><strong>A steepening curve despite hikes</strong> says markets doubt inflation will come down, or worry about government borrowing. The RBI may need to do more, or the problem may be fiscal.</li><li><strong>An inverted curve</strong> says markets expect cuts, usually because they see weak growth ahead.</li></ul>
+<p><strong>Policy works through long rates too.</strong> Home loans and company borrowing follow longer yields. If the RBI hikes but the 10-year yield falls, financial conditions may not tighten as much as intended.</p>
+<h2 id="effect-on-the-stock-market">Effect on the stock market</h2>
+<ul><li><strong>A steep curve</strong> helps bank margins but often comes with inflation or fiscal worries that weigh on valuations.</li><li><strong>A flattening curve</strong> after hikes is usually good for long-duration bonds and, later, rate-sensitive shares.</li><li><strong>An inverted curve</strong> is often a warning of slower profits; defensive sectors usually hold up better.</li></ul>
+<div class="tbl"><table><thead><tr><th>Sector</th><th>Steeper curve</th><th>Flatter or inverted curve</th></tr></thead><tbody><tr><td>Banks</td><td>Positive (wider margins)</td><td>Negative</td></tr><tr><td>Real estate, infrastructure</td><td>Negative (long-term borrowing costs)</td><td>Positive if yields fall</td></tr><tr><td>FMCG, pharma</td><td>Small</td><td>Relatively positive (defensive)</td></tr><tr><td>Bond funds</td><td>Negative (prices fall)</td><td>Positive</td></tr></tbody></table></div>
+<h2 id="how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</h2>
+<div class="tbl"><table><thead><tr><th>What you see</th><th>What it suggests</th></tr></thead><tbody><tr><td>Curve steepening, inflation above target</td><td>Markets doubt the inflation fight; supports staying firm</td></tr><tr><td>Curve normal and stable</td><td>Policy is credible; hold is easy to defend</td></tr><tr><td>Curve flattening after hikes</td><td>Markets believe the RBI; more hikes may not be needed</td></tr><tr><td>Curve inverted</td><td>Growth worries; supports a hold or cut if inflation allows</td></tr></tbody></table></div>
+<p><strong>Build a defensible position.</strong> Explain why the spread moved: was it the 10-year yield (market) or the repo rate (policy)? Separate inflation worries from fiscal worries and US yields.</p>
+<p><strong>Before each meeting, check:</strong> the 10-year yield over the last month, government borrowing plans, US 10-year yields, RBI open market operations, and household inflation expectations.</p>
+<h2 id="advantages-and-disadvantages">Advantages and disadvantages</h2>
+<p>It is a compact, forward-looking signal, but many forces besides policy move it.</p>
+<div class="tbl"><table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>Daily: the 10-year yield trades every day</td><td>Many causes: inflation, borrowing and US yields all move it</td></tr><tr><td>Forward-looking: it reflects market expectations</td><td>Inversion signals are weaker in India than in the US</td></tr><tr><td>Shows policy credibility after hikes or cuts</td><td>RBI bond purchases can distort it</td></tr><tr><td>Easy to compute from two published numbers</td><td>The repo leg changes only at meetings</td></tr></tbody></table></div>
+<p>Use it with the 10-year <a href="gsec10.html">G-Sec</a> yield, the 91-day <a href="tbill91.html">T-bill</a>, the <a href="real_rate.html">real policy rate</a> and <a href="us10y.html">US yields</a>. Together they show how the whole curve is reacting to policy.</p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<ul><li>Computed on the dashboard from the 10-year G-Sec yield and the repo rate</li><li>RBI and CCIL: daily G-Sec yields; FBIL benchmark rates</li></ul>
+  <section class="related"><h2 id="related-study-notes">Related study notes</h2><ul><li><a href="repo.html">Policy repo rate</a></li><li><a href="us10y.html">US 10-year Treasury yield</a></li><li><a href="gsec10.html">10-year G-Sec yield</a></li><li><a href="infl_exp.html">Inflation expectations</a></li><li><a href="tbill91.html">91-day Treasury bill yield</a></li><li><a href="real_rate.html">Real policy rate</a></li></ul></section>
+  <p class="foot small muted">This note explains how the indicator works and is written to stay useful over time. For current values, use the live box above or the dashboard.</p>
+</main>
+<nav class="pager no-print" aria-label="More notes">
+  <a href="real_rate.html" rel="prev">← Real policy rate</a>
+  <a href="index.html">All notes</a>
+  <a href="cpi.html" rel="next">Headline CPI inflation →</a>
+</nav>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

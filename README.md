@@ -88,12 +88,15 @@ GitHub sends the alerts through your Gmail (checked at 08:00 and 18:00 IST):
 | 🏦 **Policy change** | The repo rate, CRR or SLR changes on the RBI website |
 | 📊 **New data** | A new monthly, quarterly or annual figure arrives automatically (FRED, World Bank) |
 | ⚠️ **Status change** | A daily market indicator (Brent, rupee, US yield, DXY, VIX) moves between Good, Watch and Bad |
+| 🗳️ **MPC countdown** | 30, 14 and 7 days before each RBI MPC meeting, with a checklist and where things stand |
+| 🇺🇸 **Fed countdown** | 30, 14 and 7 days before each US Fed (FOMC) meeting, with why it matters for India |
+| 📝 **Minutes** | When the RBI MPC minutes (about 14 days after) and the Fed minutes (21 days after) come out |
 
 **Setup:** add three repository secrets under **Settings → Secrets and variables → Actions**:
 `GMAIL_ADDRESS` (the sending Gmail), `GMAIL_APP_PASSWORD` (a Gmail app password, not your normal password) and `ALERT_TO` (where alerts go).
 To test: **Actions → Update data and publish dashboard → Run workflow**, tick **Send a test email**, then **Run workflow**.
 
-**Release dates** are in `scripts/calendar_rules.py`. When the RBI announces the MPC schedule for a new year, add the decision days to `MPC_DATES` in that file.
+**Release and meeting dates** are in `scripts/calendar_rules.py`. When the RBI announces the MPC schedule for a new financial year, add each meeting's first and last day to `MPC_MEETINGS`. When the Fed publishes next year's calendar, add the meetings to `FOMC_MEETINGS` (and the ones with projections to `FOMC_PROJECTIONS`).
 
 ## 3b-2. Google Sheet data hub
 
@@ -119,6 +122,20 @@ Use **⚖️ Adjust pillar weights** to set your own weights. The score, the lea
 
 Votes and notes are saved **in your browser only**: nothing is uploaded, and they don't move to another device. Open, edit or delete them under *Your past votes*. Clearing your browser's site data also erases them, so keep important statements with **Download .txt** or **Print / PDF**.
 
+## 3d. Study notes
+
+Every indicator has a study note by Adithyan T.R: what it is, what it affects, how it moves the repo rate and the stock market, how to use it before an MPC meeting, and its strengths and weaknesses. The notes are written to stay useful in any year; current values come from the dashboard.
+
+- Open one from **📘 Study note** on any indicator, or see them all under **📘 Study notes** at the top (`notes/index.html`).
+- Each note shows the latest value from the dashboard, links to related notes, prints cleanly, and has **Download as Word**.
+
+To change a note, edit its text in `notes/src/<id>.md`, then rebuild the pages and Word files (needs Node.js):
+
+```
+npm install docx@9
+node scripts/build_notes.js
+```
+
 ## 4. Using it on your own computer
 
 Double-click `index.html`. It opens in your browser with the last downloaded data, with no internet or server needed.
@@ -140,6 +157,12 @@ data/dashboard.js / .json  built data the page reads (don't edit)
 data/fetch_log.txt         what each data source returned on the last run
 scripts/catalog.py         indicator definitions: explanations, thresholds, sources
 scripts/update.py          fetches data and builds the dashboard
+scripts/notify.py          email alerts and countdowns
+scripts/calendar_rules.py  release dates, RBI MPC and Fed meeting dates
+scripts/build_notes.js     builds the study notes from notes/src
+notes/src/*.md             study note text (edit these)
+notes/*.html, notes/word/  built study note pages and Word files (don't edit)
+notes/img/                 diagrams used in the notes
 .github/workflows/update.yml  the twice-daily automatic update
 ```
 

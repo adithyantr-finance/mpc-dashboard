@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net FPI flows (equity + debt) · Study note</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print">
+  <a href="../#fpi">← Back to the dashboard</a>
+  <span class="nbar-r"><a href="index.html">All study notes</a>
+  <a href="word/fpi.docx" download="Study note - Net FPI flows (equity + debt).docx">⬇ Download as Word</a>
+  <button type="button" onclick="window.print()">🖨 Print</button></span>
+</header>
+<main class="paper">
+  <p class="kicker">Markets &amp; external sector · Indicator #18</p>
+  <h1>Net FPI flows (equity + debt)</h1>
+  <p class="byline">Study note by Adithyan T.R</p>
+  <aside class="live" data-id="fpi" aria-live="polite"><span class="muted small">Loading the latest value…</span></aside>
+  <nav class="toc no-print" aria-label="On this page"><b>On this page</b><a href="#what-the-indicator-is">What the indicator is</a><a href="#effect-on-other-variables">Effect on other variables</a><a href="#effect-on-the-repo-rate">Effect on the repo rate</a><a href="#effect-on-the-stock-market">Effect on the stock market</a><a href="#how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</a><a href="#advantages-and-disadvantages">Advantages and disadvantages</a><a href="#where-to-find-it">Where to find it</a></nav>
+  <p>Net FPI flow is what foreign portfolio investors buy in Indian shares and bonds minus what they sell. It acts fastest on the stock market and the rupee. It is a quick measure of foreign confidence but a noisy one that can reverse within weeks, and the RBI uses separate tools for capital flows while keeping the repo rate for inflation.</p>
+<h2 id="what-the-indicator-is">What the indicator is</h2>
+<p>Net FPI flow is what foreign portfolio investors buy in India minus what they sell. A plus sign means money came in; a minus sign means money left.</p>
+<ul><li><strong>FPI:</strong> a foreign fund or investor that buys shares and bonds without controlling the company. One investor can hold up to 10% of a company; above that it counts as FDI (foreign direct investment). &quot;FII&quot; is the older name; news reports use both.</li><li><strong>Equity flow:</strong> money into shares, through the stock exchange or new issues such as IPOs. It follows company profits, valuations and the world's appetite for risk.</li><li><strong>Debt flow:</strong> money into government and corporate bonds. It follows the gap between Indian and US yields, and the expected path of the rupee. Index inclusion (Indian bonds joining global bond indices) can bring large, steady debt inflows.</li></ul>
+<p><strong>Debt routes.</strong> Debt flows are reported by route: the Fully Accessible Route (FAR, selected government bonds with no foreign limit), the General Limit, and the Voluntary Retention Route (VRR, investors promise to stay for a fixed period).</p>
+<p><strong>How to read it.</strong> Always ask three questions:</p>
+<ul><li><strong>Equity, debt or both?</strong> They often move in opposite directions.</li><li><strong>Which source?</strong> NSDL data covers exchange trades and new issues. The daily NSE figure covers exchange trades only and is provisional, so the two never match exactly.</li><li><strong>Is it a trend?</strong> One day means little. Look at the month, and at two or three months together.</li></ul>
+<h2 id="effect-on-other-variables">Effect on other variables</h2>
+<p>FPI flows reach the economy through three doors: the rupee, bank liquidity and asset prices.</p>
+<figure><img src="img/fpi-effects.png" alt="What drives foreign portfolio flows and what they affect" loading="lazy"></figure>
+<p><strong>What to look for</strong></p>
+<ul><li><strong>Rupee:</strong> heavy selling for several months can push the rupee to record lows; a return of foreign money often brings its best months.</li><li><strong>Forex reserves:</strong> when inflows are strong the RBI can buy dollars and rebuild reserves.</li><li><strong>Bond yields:</strong> for a foreign investor, a 2% to 3% fall in the rupee over a year can wipe out the extra yield India pays over the US.</li><li><strong>Balance of payments:</strong> FPI money helps pay for India's current account deficit.</li><li><strong>Inflation:</strong> a stronger rupee from inflows makes imported oil cheaper.</li></ul>
+<p><strong>What softens the blow when FPIs sell</strong></p>
+<ul><li><strong>Domestic investors:</strong> Indian institutions (DIIs) now own a larger share of listed companies than FPIs, and monthly SIP money keeps arriving in good times and bad.</li><li><strong>Reserves:</strong> large reserves let the RBI smooth the rupee.</li></ul>
+<h2 id="effect-on-the-repo-rate">Effect on the repo rate</h2>
+<p>FPI flows affect the repo rate indirectly, through the rupee and inflation. The RBI's legal target is inflation, not foreign money. The RBI has often held rates during heavy outflows (using other tools to attract dollars) and raised them during record inflows (because of inflation).</p>
+<p><strong>The RBI's tools for capital flows</strong> include opening more bonds to foreigners, special deposit schemes for Indians abroad (such as FCNR(B) swap windows), tax changes on foreign holdings, and selling dollars from reserves.</p>
+<p><strong>When flows do matter for the repo rate</strong></p>
+<ol><li>FPIs sell for several months and the rupee falls sharply.</li><li>Oil and other imports cost more in rupees.</li><li>If the rise in prices is short, the RBI can wait and use its reserves.</li><li>If it spreads into core inflation, the RBI raises the repo rate.</li></ol>
+<p><strong>Does a higher repo rate bring FPI money in?</strong> Only partly. Higher Indian yields help debt flows, but higher rates can hurt company profits and equity flows. RBI research (June 2022) found that global fear, measured by the VIX index, is the main force pushing portfolio money out, and India's growth advantage the main force pulling it in; the interest rate gap was not statistically significant.</p>
+<h2 id="effect-on-the-stock-market">Effect on the stock market</h2>
+<p>This is where FPI flows act fastest. The biggest flow months are often also the biggest moves in the Nifty 50, in either direction.</p>
+<p><strong>Be careful with cause and effect.</strong> An oil shock hurts India directly and also makes FPIs sell. The flow makes the move bigger, but it is rarely the only cause.</p>
+<p><strong>Large companies feel it most</strong>, because FPIs own more of them. Banks and financial services usually receive the largest share of flows. But sector flows and sector returns do not always match: a sector can fall despite inflows.</p>
+<p><strong>Rupee effect on sectors.</strong> When FPIs sell and the rupee weakens, IT and pharma exporters usually gain because they earn dollars. Oil companies, airlines and importers usually lose. This is the general direction, not a forecast.</p>
+<p><strong>DIIs against FPIs.</strong> On many days DIIs buy what FPIs sell. Even so, DII buying does not always stop a fall.</p>
+<h2 id="how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</h2>
+<div class="tbl"><table><thead><tr><th>What you see</th><th>What it suggests</th></tr></thead><tbody><tr><td>Steady inflows in both equity and debt, rupee firm</td><td>Hold; the RBI can rebuild reserves</td></tr><tr><td>Mixed flows (equity in, debt out), rupee in a range</td><td>Hold; the decision rests on inflation</td></tr><tr><td>Large outflows for months, rupee sliding</td><td>Reserves and capital measures first; a rise only if core inflation also rises</td></tr></tbody></table></div>
+<p><strong>Build a defensible position.</strong> Flows are too unsteady to base a rate decision on. If someone argues that the gap with US rates is too narrow, note that rupee risk and global fear often outweigh the rate gap, and say what inflation outcome would change your vote.</p>
+<p><strong>Before each meeting, check:</strong> NSDL monthly totals (equity and debt separately), the US 10-year yield, the rupee and weekly reserves (are both falling together?), the latest core inflation, and any Budget change in tax for foreign investors.</p>
+<h2 id="advantages-and-disadvantages">Advantages and disadvantages</h2>
+<p>It is a fast measure of foreign confidence, but a noisy one that can reverse within weeks.</p>
+<div class="tbl"><table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>Fast: it comes out daily, while balance of payments data is quarterly</td><td>Volatile: it can swing from a large outflow to a record inflow in one month</td></tr><tr><td>Actual money: it records real trades, not opinions</td><td>Driven from abroad: US yields, oil and global fear can move it with no change in India</td></tr><tr><td>Detailed: it splits equity from debt, and shows sectors and routes</td><td>Totals hide gaps: an equity inflow can hide selling in debt</td></tr><tr><td>Links markets: it connects shares, bonds, the rupee and reserves</td><td>Cause is unclear: FPIs move prices, but they also chase prices that are already rising</td></tr><tr><td>Shows global opinion: how India compares with other markets</td><td>Sources differ: NSDL and NSE figures do not match</td></tr></tbody></table></div>
+<p>Use it with the <a href="us10y.html">US 10-year</a> yield, the <a href="dxy.html">dollar index</a>, oil prices, DII flows and forex reserves. <strong>If FPIs sell while the <a href="usdinr.html">rupee</a> and reserves both fall, the warning is serious. If FPIs sell but DIIs buy and reserves are steady, it is much weaker.</strong></p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<ul><li>NSDL: FPI Monitor (daily, monthly and yearly flows, by equity, debt and route)</li><li>NSE: provisional daily FPI/DII trading activity</li><li>RBI: balance of payments (portfolio investment in US dollars)</li></ul>
+  <section class="related"><h2 id="related-study-notes">Related study notes</h2><ul><li><a href="usdinr.html">USD/INR exchange rate</a></li><li><a href="repo.html">Policy repo rate</a></li><li><a href="us10y.html">US 10-year Treasury yield</a></li><li><a href="core.html">Core CPI inflation</a></li><li><a href="cad.html">Current account balance</a></li><li><a href="dxy.html">US Dollar Index (DXY)</a></li><li><a href="vix.html">India VIX</a></li></ul></section>
+  <p class="foot small muted">This note explains how the indicator works and is written to stay useful over time. For current values, use the live box above or the dashboard.</p>
+</main>
+<nav class="pager no-print" aria-label="More notes">
+  <a href="usdinr.html" rel="prev">← USD/INR exchange rate</a>
+  <a href="index.html">All notes</a>
+  <a href="fxres.html" rel="next">Foreign exchange reserves →</a>
+</nav>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

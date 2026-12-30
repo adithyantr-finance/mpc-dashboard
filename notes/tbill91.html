@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>91-day Treasury bill yield · Study note</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print">
+  <a href="../#tbill91">← Back to the dashboard</a>
+  <span class="nbar-r"><a href="index.html">All study notes</a>
+  <a href="word/tbill91.docx" download="Study note - 91-day Treasury bill yield.docx">⬇ Download as Word</a>
+  <button type="button" onclick="window.print()">🖨 Print</button></span>
+</header>
+<main class="paper">
+  <p class="kicker">Policy rates &amp; liquidity · Added indicator</p>
+  <h1>91-day Treasury bill yield</h1>
+  <p class="byline">Study note by Adithyan T.R</p>
+  <aside class="live" data-id="tbill91" aria-live="polite"><span class="muted small">Loading the latest value…</span></aside>
+  <nav class="toc no-print" aria-label="On this page"><b>On this page</b><a href="#what-the-indicator-is">What the indicator is</a><a href="#effect-on-other-variables">Effect on other variables</a><a href="#effect-on-the-repo-rate">Effect on the repo rate</a><a href="#effect-on-the-stock-market">Effect on the stock market</a><a href="#how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</a><a href="#advantages-and-disadvantages">Advantages and disadvantages</a><a href="#where-to-find-it">Where to find it</a></nav>
+  <p>The 91-day Treasury bill yield is the return on three-month government debt, set at the RBI's weekly auction. It is the cleanest market reading of where short-term interest rates are heading. When it sits above the repo rate, markets expect a hike or cash is tight; when it sits below, they expect a cut or cash is plentiful.</p>
+<h2 id="what-the-indicator-is">What the indicator is</h2>
+<p>A Treasury bill (T-bill) is a short loan to the central government. It pays no coupon: investors buy it at a discount and receive the full face value at maturity. The difference, expressed as a yearly rate, is the yield. The RBI auctions 91-day, 182-day and 364-day bills every <strong>Wednesday</strong>, and the <strong>cut-off yield</strong> of the 91-day bill is the number the dashboard tracks.</p>
+<p><strong>Why it is a clean signal</strong></p>
+<ul><li><strong>No default risk:</strong> it is government debt.</li><li><strong>Short maturity:</strong> almost no risk from long-term inflation or government borrowing, unlike the 10-year bond.</li><li><strong>Market-set:</strong> banks, mutual funds and others bid at the auction, so the yield shows what they really expect.</li></ul>
+<p><strong>How to read it.</strong> Compare it with the repo rate:</p>
+<div class="tbl"><table><thead><tr><th>T-bill minus repo</th><th>What it usually means</th></tr></thead><tbody><tr><td>Well above (+25 bps or more)</td><td>Markets expect a hike, or banks are short of cash</td></tr><tr><td>Close to zero (±15 bps)</td><td>Markets expect no change</td></tr><tr><td>Well below (−25 bps or more)</td><td>Markets expect a cut, or there is surplus cash</td></tr></tbody></table></div>
+<p>A three-month bill covers roughly the next one or two MPC meetings, so its yield blends the current repo rate with what investors expect at those meetings.</p>
+<h2 id="effect-on-other-variables">Effect on other variables</h2>
+<p>The T-bill yield is mostly a result of other forces, but it also sets the price for other short-term borrowing.</p>
+<div class="tbl"><table><thead><tr><th>What pushes it</th><th>What it affects</th></tr></thead><tbody><tr><td>Expected repo rate at the next one or two meetings</td><td>Rates on certificates of deposit and commercial paper</td></tr><tr><td>Banking system liquidity (the LAF position)</td><td>Money market and liquid mutual fund returns</td></tr><tr><td>Government cash needs (auction sizes)</td><td>Short-term borrowing costs for companies and NBFCs</td></tr><tr><td>Advance tax outflows and government spending</td><td>The short end of the yield curve</td></tr></tbody></table></div>
+<p><strong>What to look for</strong></p>
+<ul><li><strong>The gap with the WACR:</strong> if both are above repo, cash is tight; if only the T-bill is above, markets expect a hike.</li><li><strong>Auction size:</strong> the government sometimes borrows more through T-bills when cash is short, which pushes yields up for reasons unrelated to policy.</li><li><strong>The 364-day bill:</strong> a wider gap between the 364-day and 91-day yields says markets expect rates to rise over the year.</li></ul>
+<h2 id="effect-on-the-repo-rate">Effect on the repo rate</h2>
+<p>The T-bill yield does not cause the repo rate to change. It tells you what markets have already priced in.</p>
+<ul><li><strong>If the market expects a hike and the MPC holds,</strong> short-term yields fall and the rupee may weaken slightly; the hold is a &quot;dovish surprise&quot;.</li><li><strong>If the market expects a hold and the MPC hikes,</strong> short-term yields jump; the hike is a &quot;hawkish surprise&quot;.</li></ul>
+<p><strong>Surprises are costly.</strong> Central banks generally prefer to guide markets in advance, so a large gap between the T-bill and the repo rate before a meeting is a signal the RBI will weigh. It cannot force the decision, though: the MPC's mandate is inflation, not market expectations.</p>
+<p><strong>Separate liquidity from expectations.</strong> Check the WACR-repo spread and the net LAF position. If cash is short, a high T-bill yield may say nothing about the next decision.</p>
+<h2 id="effect-on-the-stock-market">Effect on the stock market</h2>
+<p>The direct effect on shares is small. The T-bill yield matters as a signal and as a competing return.</p>
+<ul><li><strong>A rising yield</strong> raises the return on safe, short-term money, which makes liquid funds and deposits more attractive than risky assets.</li><li><strong>Rate-sensitive sectors</strong> (banks, NBFCs, real estate, autos) react to the expected rate path that the T-bill reveals.</li><li><strong>NBFCs and housing finance companies</strong> borrow short term, so their funding costs follow T-bill and commercial paper rates closely.</li></ul>
+<p>This table shows the usual direction when the T-bill yield rises because markets expect hikes. It is economic reasoning, not a forecast.</p>
+<div class="tbl"><table><thead><tr><th>Sector</th><th>Usual effect</th><th>Why</th></tr></thead><tbody><tr><td>NBFCs, housing finance</td><td>Negative</td><td>Short-term funding gets costlier</td></tr><tr><td>Real estate, autos</td><td>Negative</td><td>Loans to buyers are expected to cost more</td></tr><tr><td>Banks</td><td>Mixed</td><td>Better lending rates, but bond holdings lose value</td></tr><tr><td>FMCG, IT, pharma</td><td>Small</td><td>Little short-term borrowing</td></tr></tbody></table></div>
+<h2 id="how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</h2>
+<div class="tbl"><table><thead><tr><th>What you see</th><th>What it suggests</th></tr></thead><tbody><tr><td>T-bill well above repo, liquidity normal</td><td>Markets expect a hike; a hold would surprise them</td></tr><tr><td>T-bill well above repo, liquidity tight</td><td>Mostly a cash shortage; the RBI may add liquidity first</td></tr><tr><td>T-bill near repo</td><td>Markets expect a hold</td></tr><tr><td>T-bill well below repo</td><td>Markets expect a cut, or there is surplus cash</td></tr></tbody></table></div>
+<p><strong>Build a defensible position.</strong> Say what the market expects, then say whether you agree and why. If you vote against market expectations, explain how the RBI's communication should handle the surprise.</p>
+<p><strong>Before each meeting, check:</strong> the last two or three auction cut-offs, the WACR-repo spread, the net LAF position, the 364-day yield, and any change in the T-bill auction calendar.</p>
+<h2 id="advantages-and-disadvantages">Advantages and disadvantages</h2>
+<p>It is the best quick read on market expectations for the next few months, but liquidity can distort it.</p>
+<div class="tbl"><table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>Market-based: it shows what investors actually expect</td><td>Distorted by liquidity: tight cash pushes it up regardless of policy</td></tr><tr><td>Weekly and free: published after every Wednesday auction</td><td>Supply effects: larger auctions push yields up</td></tr><tr><td>Clean: no credit risk and little term risk</td><td>Short horizon: it says little beyond the next two meetings</td></tr><tr><td>Easy to compare with the repo rate</td><td>Expectations can be wrong: markets also misjudge the MPC</td></tr></tbody></table></div>
+<p>Use it with the <a href="wacr.html">WACR</a>-repo spread, the net <a href="laf.html">LAF</a> position, the 10-year <a href="gsec10.html">G-Sec</a> yield and RBI guidance. Together they separate what markets expect from what cash conditions are doing.</p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<ul><li>RBI: weekly T-bill auction results (press releases, Wednesdays) and the RBI homepage rates panel</li><li>CCIL and FBIL: daily T-bill benchmark yields</li></ul>
+  <section class="related"><h2 id="related-study-notes">Related study notes</h2><ul><li><a href="repo.html">Policy repo rate</a></li><li><a href="laf.html">LAF net position (banking liquidity)</a></li><li><a href="wacr.html">Weighted average call money rate (WACR)</a></li><li><a href="wacr_spread.html">WACR-repo rate spread</a></li><li><a href="gsec10.html">10-year G-Sec yield</a></li><li><a href="usdinr.html">USD/INR exchange rate</a></li><li><a href="term_spread.html">Term spread (10-year G-Sec minus repo)</a></li></ul></section>
+  <p class="foot small muted">This note explains how the indicator works and is written to stay useful over time. For current values, use the live box above or the dashboard.</p>
+</main>
+<nav class="pager no-print" aria-label="More notes">
+  <a href="slr.html" rel="prev">← Statutory liquidity ratio (SLR)</a>
+  <a href="index.html">All notes</a>
+  <a href="real_rate.html" rel="next">Real policy rate →</a>
+</nav>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

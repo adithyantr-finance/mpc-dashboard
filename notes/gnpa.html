@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gross non-performing assets (GNPA) · Study note</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="notes.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("mpc-theme"), s = localStorage.getItem("mpc-size");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+    if (s) document.documentElement.style.fontSize = s + "px";
+  })();
+</script>
+</head>
+<body class="note">
+<header class="nbar no-print">
+  <a href="../#gnpa">← Back to the dashboard</a>
+  <span class="nbar-r"><a href="index.html">All study notes</a>
+  <a href="word/gnpa.docx" download="Study note - Gross non-performing assets (GNPA).docx">⬇ Download as Word</a>
+  <button type="button" onclick="window.print()">🖨 Print</button></span>
+</header>
+<main class="paper">
+  <p class="kicker">Financial stability · Indicator #26</p>
+  <h1>Gross non-performing assets (GNPA)</h1>
+  <p class="byline">Study note by Adithyan T.R</p>
+  <aside class="live" data-id="gnpa" aria-live="polite"><span class="muted small">Loading the latest value…</span></aside>
+  <nav class="toc no-print" aria-label="On this page"><b>On this page</b><a href="#what-the-indicator-is">What the indicator is</a><a href="#effect-on-other-variables">Effect on other variables</a><a href="#effect-on-the-repo-rate">Effect on the repo rate</a><a href="#effect-on-the-stock-market">Effect on the stock market</a><a href="#how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</a><a href="#advantages-and-disadvantages">Advantages and disadvantages</a><a href="#where-to-find-it">Where to find it</a></nav>
+  <p>The gross NPA ratio shows what share of bank loans has gone bad. Clean banks give the RBI room to keep money tight without fear of a banking crisis; weak banks limit how far it can raise rates and blunt its cuts. The ratio looks backwards, though: it shows loans that have already failed, not the ones that are about to.</p>
+<h2 id="what-the-indicator-is">What the indicator is</h2>
+<p>A loan becomes a <strong>non-performing asset (NPA)</strong> when interest or principal has not been paid for more than 90 days. The <strong>gross NPA ratio</strong> is all such loans divided by all loans. A ratio of 1.5% means about ₹1.50 of every ₹100 lent is in trouble. The RBI publishes it twice a year in the Financial Stability Report (June and December), and banks report quarterly.</p>
+<p><strong>Gross and net are different.</strong> Banks set money aside for expected losses. This is called a provision. <strong>Net NPA</strong> is what is left after subtracting it.</p>
+<div class="tbl"><table><thead><tr><th>Step</th><th>Example (₹ lakh crore)</th></tr></thead><tbody><tr><td>Gross bad loans</td><td>3.6</td></tr><tr><td>Less money already set aside</td><td>2.8</td></tr><tr><td>Net bad loans</td><td>0.8</td></tr></tbody></table></div>
+<p>In this example banks have covered about 78% of their bad loans. This share is called the <strong>provision coverage ratio (PCR)</strong>.</p>
+<p><strong>Words you will meet</strong></p>
+<ul><li><strong>Slippage:</strong> a good loan that turns bad during the period.</li><li><strong>Write-off:</strong> a bank removes a fully provided bad loan from its books. The borrower still owes the money.</li><li><strong>Waiver:</strong> the borrower no longer has to pay. This is not the same as a write-off.</li><li><strong>Restructured loan:</strong> the bank changes the terms, such as giving more time, so that the borrower can pay.</li></ul>
+<p><strong>How the ratio can fall.</strong> Borrowers pay back, banks write loans off, or total loans grow. Only the first is clearly good news, so always ask which one it was.</p>
+<p><strong>History to remember.</strong> The ratio peaked at about 11% in March 2018 after the asset quality review, and fell steadily over the following years.</p>
+<h2 id="effect-on-other-variables">Effect on other variables</h2>
+<p>Bad loans weaken the whole chain from bank to borrower. Banks lose income, lend less and charge more, so growth slows.</p>
+<figure><img src="img/gnpa-effects.png" alt="How bad loans affect the economy" loading="lazy"></figure>
+<p><strong>What to look for</strong></p>
+<ul><li><strong>New bad loans (slippages):</strong> are they rising or falling?</li><li><strong>By sector:</strong> farm loans usually have the highest ratio; check industry, services and retail too.</li><li><strong>The monsoon:</strong> a poor season shows up in farm loans a year or more later.</li><li><strong>Credit growth:</strong> new loans rarely go bad in the first few months, so very fast lending flatters the ratio.</li></ul>
+<p><strong>Separate the two causes of a fall.</strong> Work out what the ratio would be if total loans had not grown (bad loans divided by last year's loans). The difference tells you how much of the fall came from more loans rather than fewer bad ones.</p>
+<h2 id="effect-on-the-repo-rate">Effect on the repo rate</h2>
+<p>Bad loans do not decide the repo rate, because the RBI's main goal is inflation. They decide how much room the RBI has. Healthy banks can live with higher rates, and weak banks may not.</p>
+<div class="tbl"><table><thead><tr><th>What GNPA does</th><th>What it may mean</th><th>What it suggests for the repo rate</th></tr></thead><tbody><tr><td>Low and falling</td><td>Banks can absorb higher rates</td><td>The RBI is free to focus on inflation</td></tr><tr><td>Rises slowly in one sector</td><td>A local problem, such as farm loans</td><td>No change; use bank rules or relief for that sector</td></tr><tr><td>Rises across sectors after rate rises</td><td>Borrowers cannot afford the higher rates</td><td>Supports a hold</td></tr><tr><td>Rises sharply with weak growth</td><td>Danger of a credit crunch</td><td>Supports a cut and adding cash</td></tr></tbody></table></div>
+<p><strong>Low bad loans remove an argument against high rates; they do not create one for raising them.</strong></p>
+<p><strong>The repo rate affects bad loans slowly.</strong> Many home and small-business loans follow the repo rate, so their interest rises soon after a hike. Missed payments come later, and a loan counts as bad only after 90 days. The effect of recent hikes will not be visible in the latest ratio.</p>
+<p><strong>Bad loans also weaken rate cuts.</strong> Banks with many bad loans keep lending rates high to rebuild profit. A clean banking system helps the RBI in both directions.</p>
+<h2 id="effect-on-the-stock-market">Effect on the stock market</h2>
+<p>Bad loans matter most for bank and NBFC shares, which have a large weight in the Nifty 50. Lower bad loans mean smaller provisions, so more of each rupee earned becomes profit.</p>
+<ul><li><strong>Profit:</strong> when provisions (credit cost) are already very low, they have little room to fall further and more room to rise.</li><li><strong>Valuation:</strong> investors pay more for a bank's assets when they trust that the loans are good.</li><li><strong>Capital:</strong> a bank with fewer losses does not need to sell new shares to survive.</li></ul>
+<p>This table shows the usual direction when bad loans rise. It is economic reasoning, not a forecast.</p>
+<div class="tbl"><table><thead><tr><th>Sector</th><th>Usual effect</th><th>Why</th></tr></thead><tbody><tr><td>Government banks</td><td>Negative</td><td>They hold most bad farm loans</td></tr><tr><td>Private banks</td><td>Negative</td><td>They have more unsecured personal loans</td></tr><tr><td>NBFCs and microfinance</td><td>Strongly negative</td><td>Riskier borrowers and costlier funds</td></tr><tr><td>Real estate, infrastructure</td><td>Negative</td><td>Banks cut lending to them first</td></tr><tr><td>Autos, consumer durables</td><td>Negative</td><td>Loans to buyers become harder to get</td></tr><tr><td>FMCG, pharma, IT</td><td>Smaller effect</td><td>They depend little on bank loans</td></tr></tbody></table></div>
+<p><strong>Good news may already be in the price.</strong> Bank shares move when the next ratio differs from what investors expected, not on the ratio everyone already knows.</p>
+<h2 id="how-to-read-it-before-an-mpc-meeting">How to read it before an MPC meeting</h2>
+<div class="tbl"><table><thead><tr><th>What you see</th><th>What it suggests</th></tr></thead><tbody><tr><td>GNPA low and stable</td><td>Decide on inflation alone</td></tr><tr><td>GNPA rising into the 2% to 3% range, stress spreading</td><td>Hold; lean against more rises</td></tr><tr><td>GNPA rising above 3% with slowing growth</td><td>Discuss cuts if inflation allows</td></tr></tbody></table></div>
+<p><strong>Read the stress test.</strong> The RBI's Financial Stability Report shows where the ratio could go under a normal case and under severe stress. This is the forward-looking part the headline ratio lacks.</p>
+<p><strong>Build a defensible position.</strong> If banks are strong, say so: the RBI does not need to cut to protect them. But note that the latest ratio does not yet show the effect of recent hikes or a weak monsoon.</p>
+<p><strong>Before each meeting, check:</strong> the latest Financial Stability Report (ratio and stress test), quarterly bank results (new bad loans), farm and unsecured personal loans, credit growth, and any change in provisioning rules (such as a move to expected-loss provisioning).</p>
+<h2 id="advantages-and-disadvantages">Advantages and disadvantages</h2>
+<p>It is the standard health check for banks, but it tells you about loans that have already failed.</p>
+<div class="tbl"><table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>Simple: one number shows the quality of all loans</td><td>Late: a loan is counted only after 90 days without payment</td></tr><tr><td>Comparable: the same rule applies to every bank</td><td>Flattered by growth: fast new lending pushes the ratio down</td></tr><tr><td>Long history: you can see full cycles, such as the 2018 peak</td><td>Write-offs lower it: the ratio falls even if nobody has paid</td></tr><tr><td>Detailed: available by sector and type of bank</td><td>Hides stress: restructured and late loans are not included</td></tr><tr><td>Shows the RBI's room: strong banks can handle higher rates</td><td>Infrequent: published twice a year, weeks after the period ends</td></tr></tbody></table></div>
+<p>Use it with net NPA, slippages, the provision coverage ratio, banks' capital (CRAR) and <a href="credit.html">credit growth</a>. Together they tell you whether banks are truly healthy or only look healthy.</p>
+<h2 id="where-to-find-it">Where to find it</h2>
+<ul><li>RBI: Financial Stability Report (June and December); Report on Trend and Progress of Banking</li><li>Bank quarterly results; RBI DBIE database</li></ul>
+  <section class="related"><h2 id="related-study-notes">Related study notes</h2><ul><li><a href="repo.html">Policy repo rate</a></li><li><a href="credit.html">Bank credit growth</a></li><li><a href="monsoon.html">IMD monsoon forecast</a></li><li><a href="usdinr.html">USD/INR exchange rate</a></li></ul></section>
+  <p class="foot small muted">This note explains how the indicator works and is written to stay useful over time. For current values, use the live box above or the dashboard.</p>
+</main>
+<nav class="pager no-print" aria-label="More notes">
+  <a href="rbi_gdp_proj.html" rel="prev">← RBI GDP growth projection</a>
+  <a href="index.html">All notes</a>
+  <span></span>
+</nav>
+<script src="../data/dashboard.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>
