@@ -61,14 +61,14 @@
    "status": "bad"
   },
   "fuel": {
-   "last_date": null,
-   "last": null,
-   "status": "nodata"
+   "last_date": "2025-12-01",
+   "last": 1.97,
+   "status": "good"
   },
   "infl_exp": {
-   "last_date": null,
-   "last": null,
-   "status": "nodata"
+   "last_date": "2026-01-01",
+   "last": 8.6,
+   "status": "watch"
   },
   "gdp": {
    "last_date": "2026-09-30",
@@ -102,13 +102,13 @@
   },
   "usdinr": {
    "last_date": "2026-12-30",
-   "last": 93.65750122070312,
+   "last": 93.7125015258789,
    "status": "watch"
   },
   "fpi": {
-   "last_date": null,
-   "last": null,
-   "status": "nodata"
+   "last_date": "2026-11-01",
+   "last": 17.65,
+   "status": "good"
   },
   "fxres": {
    "last_date": "2026-12-11",
@@ -126,9 +126,9 @@
    "status": "good"
   },
   "monsoon": {
-   "last_date": null,
-   "last": null,
-   "status": "nodata"
+   "last_date": "2026-04-01",
+   "last": 92.0,
+   "status": "watch"
   },
   "reservoir": {
    "last_date": null,
@@ -152,23 +152,23 @@
   },
   "dxy": {
    "last_date": "2026-12-30",
-   "last": 106.82099914550781,
+   "last": 106.83399963378906,
    "status": "bad"
   },
   "brent": {
    "last_date": "2026-12-30",
-   "last": 86.47000122070312,
+   "last": 86.44000244140625,
    "status": "watch"
   },
   "vix": {
-   "last_date": "2026-12-29",
-   "last": 13.100000381469727,
+   "last_date": "2026-12-30",
+   "last": 12.602499961853027,
    "status": "good"
   },
   "imf_gdp": {
-   "last_date": null,
-   "last": null,
-   "status": "nodata"
+   "last_date": "2026-12-31",
+   "last": 7.011559,
+   "status": "good"
   },
   "rbi_cpi_proj": {
    "last_date": "2026-12-04",
@@ -181,8 +181,8 @@
    "status": "good"
   },
   "gnpa": {
-   "last_date": "2026-03-31",
-   "last": 1.8,
+   "last_date": "2026-09-30",
+   "last": 1.52,
    "status": "good"
   }
  },
