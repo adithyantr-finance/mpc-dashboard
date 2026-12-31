@@ -51,7 +51,7 @@
    "status": "bad"
   },
   "core": {
-   "last_date": "2026-10-01",
+   "last_date": "2026-11-01",
    "last": 4.5,
    "status": "good"
   },
@@ -61,8 +61,8 @@
    "status": "bad"
   },
   "fuel": {
-   "last_date": "2025-12-01",
-   "last": 1.97,
+   "last_date": "2026-11-01",
+   "last": 4.32,
    "status": "good"
   },
   "infl_exp": {
@@ -126,8 +126,8 @@
    "status": "bad"
   },
   "trade": {
-   "last_date": "2026-10-01",
-   "last": 39.9,
+   "last_date": "2026-11-01",
+   "last": 49.63,
    "status": "bad"
   },
   "cad": {
@@ -162,7 +162,7 @@
   },
   "dxy": {
    "last_date": "2026-12-31",
-   "last": 107.00800323486328,
+   "last": 106.98699951171875,
    "status": "bad"
   },
   "brent": {

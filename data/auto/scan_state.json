@@ -2,6 +2,9 @@
  "iesh_read": "https://rbidocs.rbi.org.in/rdocs/content/docs/IESH04122026_F.xlsx",
  "iesh_xlsx": "https://rbidocs.rbi.org.in/rdocs/content/docs/IESH04122026_F.xlsx",
  "ok_mospi": "2026-12-31",
+ "ok_mospi_cpi": "2026-12-31",
+ "ok_pib": "2026-12-31",
+ "pib_trade": 2349456,
  "rbi_press_next": 64296,
  "rbi_pub_next": 24318,
  "rbi_wss_next": 28937
