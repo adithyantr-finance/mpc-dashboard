@@ -21,17 +21,17 @@
    "status": "good"
   },
   "crr": {
-   "last_date": "2026-12-31",
+   "last_date": "2027-01-01",
    "last": 3.0,
    "status": "info"
   },
   "slr": {
-   "last_date": "2026-12-31",
+   "last_date": "2027-01-01",
    "last": 18.0,
    "status": "info"
   },
   "tbill91": {
-   "last_date": "2026-12-31",
+   "last_date": "2027-01-01",
    "last": 6.087,
    "status": "info"
   },
@@ -41,7 +41,7 @@
    "status": "bad"
   },
   "term_spread": {
-   "last_date": "2026-12-31",
+   "last_date": "2027-01-01",
    "last": 126.98999999999998,
    "status": "good"
   },
@@ -106,13 +106,13 @@
    "status": "watch"
   },
   "gsec10": {
-   "last_date": "2026-12-31",
+   "last_date": "2027-01-01",
    "last": 7.2699,
    "status": "info"
   },
   "usdinr": {
-   "last_date": "2026-12-31",
-   "last": 93.45999908447266,
+   "last_date": "2027-01-01",
+   "last": 93.7658,
    "status": "watch"
   },
   "fpi": {
@@ -141,8 +141,8 @@
    "status": "watch"
   },
   "reservoir": {
-   "last_date": "2026-12-24",
-   "last": 53.8,
+   "last_date": "2026-12-31",
+   "last": 52.29,
    "status": "good"
   },
   "kharif": {
@@ -151,8 +151,8 @@
    "status": "watch"
   },
   "us10y": {
-   "last_date": "2026-12-30",
-   "last": 5.056000232696533,
+   "last_date": "2026-12-31",
+   "last": 5.199999809265137,
    "status": "bad"
   },
   "fedfunds": {
@@ -162,22 +162,22 @@
   },
   "dxy": {
    "last_date": "2026-12-31",
-   "last": 107.0510025024414,
+   "last": 107.44300079345703,
    "status": "bad"
   },
   "brent": {
    "last_date": "2026-12-31",
-   "last": 89.41999816894531,
-   "status": "watch"
+   "last": 90.25,
+   "status": "bad"
   },
   "vix": {
-   "last_date": "2026-12-31",
-   "last": 13.387499809265137,
+   "last_date": "2026-12-30",
+   "last": 13.390000343322754,
    "status": "good"
   },
   "imf_gdp": {
-   "last_date": "2026-12-31",
-   "last": 7.011559,
+   "last_date": "2027-12-31",
+   "last": 7.015083,
    "status": "good"
   },
   "rbi_cpi_proj": {
@@ -204,6 +204,7 @@
   "laf:2026-12-28": "2026-12-28",
   "fsr:2026-12-29": "2026-12-29",
   "fomc_countdown:2027-01-27:30": "2026-12-30",
-  "reservoir:2026-12-31": "2026-12-31"
+  "reservoir:2026-12-31": "2026-12-31",
+  "pmi:2027-01-01": "2027-01-01"
  }
 }
