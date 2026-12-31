@@ -1,4 +1,4 @@
-Run 2026-12-31 16:41 IST
+Run 2026-12-31 16:55 IST
 sheet          google-sheet:Entry           ok (0 rows); 0 values used
 repo           rbi_home:repo                ok (1 pts); cache 11 pts
 laf            rbi_press:laf                ok (0 pts); cache 7 pts
@@ -14,7 +14,7 @@ food           mospi_cpi:food               ok (3 pts); cache 155 pts
 fuel           mospi_cpi:fuel               ok (3 pts); cache 155 pts
 infl_exp       rbi_iesh:median1y            no new release; cache 90 pts
 gdp            fred:NGDPRNSAXDCINQ          ok (86 pts); cache 86 pts
-gdp            pib_gdp:growth               ok (1 pts); cache 1 pts
+gdp            pib_gdp:growth               ok (0 pts); cache 1 pts
 gdp            mospi_gdp:growth             ok (58 pts); cache 58 pts
 iip            fred:INDPROINDMISMEI         ok (334 pts); cache 334 pts
 iip            mospi:iip                    ok (163 pts); cache 163 pts
@@ -40,3 +40,5 @@ brent          fred:DCOILBRENTEU            ok (9160 pts); cache 9160 pts
 brent          yahoo:BZ=F                   ok (4836 pts); cache 4836 pts
 vix            yahoo:^INDIAVIX              ok (4613 pts); cache 4613 pts
 imf_gdp        imf:NGDP_RPCH                ok (52 pts); cache 52 pts
+rbi_cpi_proj   rbi_press:rbi_cpi_proj       ok (0 pts); cache 0 pts
+rbi_gdp_proj   rbi_press:rbi_gdp_proj       ok (0 pts); cache 0 pts
