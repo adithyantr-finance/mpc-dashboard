@@ -7,7 +7,7 @@
   },
   "laf": {
    "last_date": "2026-12-30",
-   "last": -2.6142772,
+   "last": -2.614277,
    "status": "bad"
   },
   "wacr": {
@@ -85,6 +85,16 @@
    "last": 55.7,
    "status": "good"
   },
+  "corp_sales": {
+   "last_date": "2026-09-30",
+   "last": 21.9,
+   "status": "watch"
+  },
+  "corp_profit": {
+   "last_date": "2026-09-30",
+   "last": 23.2,
+   "status": "good"
+  },
   "credit": {
    "last_date": "2026-12-15",
    "last": 19.5,
@@ -102,7 +112,7 @@
   },
   "usdinr": {
    "last_date": "2026-12-31",
-   "last": 93.48999786376953,
+   "last": 93.48699951171875,
    "status": "watch"
   },
   "fpi": {
@@ -152,7 +162,7 @@
   },
   "dxy": {
    "last_date": "2026-12-31",
-   "last": 106.99700164794922,
+   "last": 106.93499755859375,
    "status": "bad"
   },
   "brent": {
@@ -162,7 +172,7 @@
   },
   "vix": {
    "last_date": "2026-12-31",
-   "last": 13.417499542236328,
+   "last": 13.40999984741211,
    "status": "good"
   },
   "imf_gdp": {
