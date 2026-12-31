@@ -372,9 +372,15 @@ def policy_change(ind, old):
     return subject, wrap(f"{ind['name']}: {fmt_val(ind, old)} → {fmt_val(ind, ind['last'])}", intro, ind_block(ind), "policy")
 
 
-def new_data(ind, inds):
+def new_data(ind, inds, also=()):
+    """One email per release: 'also' holds the other indicators published with it (headline CPI, core, food and fuel)."""
     subject = f"📊 New data: {ind['name']} {fmt_val(ind, ind['last'])} ({fmt_date(ind['last_date'], ind['freq'])})"
     intro = "A new figure has arrived automatically and your dashboard has been updated."
+    if also:
+        both = [ind, *also]
+        subject = ("📊 New data: " + ", ".join(f"{i['name'].split(' (')[0]} {fmt_val(i, i['last'])}" for i in both)
+                   + f" ({fmt_date(ind['last_date'], ind['freq'])})")
+        intro = f"{len(both)} new figures have arrived automatically and your dashboard has been updated."
     # if it shares a chart with an indicator you type in yourself, ask for the same period now
     for pid in (ind.get("pair") or {}).get("ids", []):
         other = inds.get(pid)
@@ -384,7 +390,8 @@ def new_data(ind, inds):
                       f"<b>✎ To fill manually: {escape(other['name'])} for {when}</b><br>{escape(todo)}</div>"
                       + button(other["source_url"], "Go to the RBI table ↗")
                       + (button(add_url(other), "Add the value ✎", True) if add_url(other) else ""))
-    return subject, wrap(ind["name"], intro, ind_block(ind), "newdata")
+    title = calendar_rules.EVENTS[calendar_rules.event_of(ind["id"])]["name"] if also else ind["name"]
+    return subject, wrap(title, intro, "".join(ind_block(i) for i in (ind, *also)), "newdata")
 
 
 def status_change(ind, old):
@@ -515,7 +522,8 @@ def main():
             if key not in state["sent"]:
                 emails.append(meeting_countdown(body_id, stage, start, end, left, inds))
                 state["sent"][key] = TODAY.isoformat()
-        # 2. changes in the data
+        # 2. changes in the data (figures of the same release and date share one email)
+        arrived = {}
         for iid, ind in inds.items():
             old = state["ind"].get(iid)
             if not old or ind.get("last") is None:
@@ -529,7 +537,8 @@ def main():
                     emails.append(status_change(ind, s_old))
             elif (not ind.get("derived") and ind.get("last_date") != old.get("last_date")
                   and ind.get("last_origin") not in TYPED):
-                emails.append(new_data(ind, inds))
+                arrived.setdefault((calendar_rules.event_of(iid) or iid, ind["last_date"]), []).append(ind)
+        emails += [new_data(group[0], inds, group[1:]) for group in arrived.values()]
 
     sent_ok = True
     if emails:

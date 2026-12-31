@@ -445,6 +445,140 @@ def fetch_mospi_iip():
     return out
 
 
+# ----------------------------------------------------------------- MoSPI data service (consumer prices)
+MOSPI_CPI = ("https://api.mospi.gov.in/api/cpi/getCPIData?base_year=2024&series=Current&state_code=1&sector_code=3"
+             "&limit=100&Format=JSON&year={}&month_code={}{}")       # all India, rural and urban combined
+# weights of the twelve divisions in the 2024 basket, and of the two fuel parts that RBI leaves out of core
+CPI_DIVISIONS = {"01": 36.75, "02": 2.99, "03": 6.38, "04": 17.66, "05": 4.47, "06": 6.10, "07": 8.80, "08": 3.61,
+                 "09": 1.52, "10": 3.33, "11": 3.35, "13": 5.04}
+CPI_FUELS = {"04.5": 5.36, "07.2.2": 4.85}                           # household fuel; petrol, diesel and CNG
+CPI_ROW = {"general": "00", "food": "01.1", "fuel": "04.5"}
+_cpi_months = {}                                                     # read once per run, shared by the four cards
+
+
+def cpi_month(year, month):
+    """{code: (index, year-on-year rate or None)} for one month, or {} while MoSPI has not published it.
+    '00' is the headline index, '01' to '13' are divisions, '04.5' is a group and '07.2.2' a class."""
+    if (year, month) not in _cpi_months:
+        out = {}
+        for extra in ("", "&division_code=7"):      # first 100 rows: every division and group; then transport for petrol
+            for r in json.loads(http_get(MOSPI_CPI.format(year, month, extra), timeout=60)).get("data") or []:
+                if (r["state"], r["sector"], int(r["year"]), r["month"]) != ("All India", "Combined", year, MONTH_NAMES[month - 1]):
+                    raise ValueError("MoSPI sent rows for another place or month")
+                out[r["code"] or "00"] = (float(r["index"]), float(r["inflation"]) if r["inflation"] else None)
+        _cpi_months[year, month] = out
+    return _cpi_months[year, month]
+
+
+def cpi_core_index(rows):
+    """RBI's core basket: everything except food and beverages, household fuel, and petrol, diesel and CNG.
+    The weights must rebuild the published headline index, so if MoSPI ever changes the basket this stops
+    with an error rather than show a wrong figure."""
+    if abs(sum(w * rows[c][0] for c, w in CPI_DIVISIONS.items()) / 100 - rows["00"][0]) > 0.03:
+        raise ValueError("CPI weights no longer rebuild the headline index")
+    part = {c: w for c, w in CPI_DIVISIONS.items() if c != "01"}
+    part.update({c: -w for c, w in CPI_FUELS.items()})
+    return sum(w * rows[c][0] for c, w in part.items()) / sum(part.values())
+
+
+def fetch_mospi_cpi(which):
+    """Inflation of the last three months (MoSPI corrects the newest one a month later). Headline, food and
+    fuel are MoSPI's own rates and must agree with its index numbers. MoSPI does not publish core: it is
+    worked out here with RBI's definition, to one decimal like RBI's own figure."""
+    out, y, m = {}, TODAY.year, TODAY.month
+    for _ in range(3):
+        y, m = (y, m - 1) if m > 1 else (y - 1, 12)
+        now = cpi_month(y, m)
+        if not now:
+            continue                                # not published yet
+        ago = cpi_month(y - 1, m)
+        if which == "core":
+            out[date(y, m, 1)] = round((cpi_core_index(now) / cpi_core_index(ago) - 1) * 100, 1)
+            continue
+        index, rate = now[CPI_ROW[which]]
+        if rate is None or abs((index / ago[CPI_ROW[which]][0] - 1) * 100 - rate) > 0.05:
+            raise ValueError(f"{which} inflation for {y}-{m:02d} does not match its index")
+        out[date(y, m, 1)] = rate
+    if not out:
+        raise ValueError("no recent month found")
+    return out
+
+
+# ----------------------------------------------------------------- PIB press releases (merchandise trade)
+PIB_LIST = "https://www.pib.gov.in/allRel.aspx?reg=3&lang=1"        # 'All Press Release': ministry, day, month, year
+PIB_PAGE = "https://www.pib.gov.in/PressReleasePage.aspx?PRID={}"
+PIB_FIELD = "ctl00$ContentPlaceHolder1$ddl"
+PIB_COMMERCE = "16"                                                  # Ministry of Commerce & Industry in that list
+
+
+def pib_form(page):
+    """What the page's form would send: its hidden fields and the option chosen in each list."""
+    f = {n: html.unescape(v) for n, v in re.findall(r'<input type="hidden" name="([^"]+)" id="[^"]*" value="([^"]*)"', page)}
+    for name, options in re.findall(r'<select name="([^"]+)".*?>(.*?)</select>', page, re.S):
+        chosen = (re.search(r'<option selected="selected" value="([^"]*)"', options)
+                  or re.search(r'<option value="([^"]*)"', options))
+        f[name] = chosen.group(1)
+    return f
+
+
+def pib_releases(ministry, months):
+    """{release number: title} of one ministry's press releases in the given (year, month) pairs."""
+    page, found = http_get(PIB_LIST, timeout=60), {}
+
+    def choose(field, value):
+        nonlocal page
+        f = pib_form(page)
+        if f[PIB_FIELD + field] != value:
+            f.update({PIB_FIELD + field: value, "__EVENTTARGET": PIB_FIELD + field, "__EVENTARGUMENT": ""})
+            page = http_get(PIB_LIST, timeout=60, data=urllib.parse.urlencode(f).encode(),
+                            headers={"Content-Type": "application/x-www-form-urlencoded", "Referer": PIB_LIST})
+            if pib_form(page)[PIB_FIELD + field] != value:
+                raise ValueError("PIB's list of releases did not accept the filter")
+
+    choose("Ministry", ministry)
+    choose("day", "0")                              # 0 = all days
+    for y, m in months:
+        choose("Year", str(y))
+        choose("Month", str(m))
+        for prid, title in re.findall(r"PRID=(\d+)[^>]*>(.*?)</a>", page, re.S):
+            found[int(prid)] = page_text(title).strip()
+    if not found:
+        raise ValueError("PIB's list of releases came back empty")
+    return found
+
+
+def trade_deficit(t):
+    """(month, goods imports minus goods exports in US$ billion) from the ministry's monthly trade release;
+    None for any other release. The sentences and the release's own table must give the same two numbers."""
+    got = [re.search(rf"Merchandise {w} during ({'|'.join(MONTH_NAMES)}) (\d{{4}})\*? were US\$ ?([\d.]+) Billion", t, re.I)
+           for w in ("exports", "imports")]
+    if not all(got):
+        return None
+    (mon, year, x), (mon2, year2, m) = (g.groups() for g in got)
+    table = re.search(r"Merchandise\*? Exports ([\d.]+) [\d.]+ Imports ([\d.]+) ", t)
+    if (mon, year) != (mon2, year2) or not table or table.groups() != (x, m):
+        raise ValueError("trade figures in the text and the table do not agree")
+    return date(int(year), MONTH_NAMES.index(mon.title()) + 1, 1), round(float(m) - float(x), 2)
+
+
+def fetch_pib_trade():
+    """Merchandise trade deficit from the Commerce Ministry's release around the 15th: looks through the
+    ministry's releases of this month and last month, and reads each trade release once."""
+    out, last = {}, TODAY.replace(day=1) - timedelta(days=1)
+    listed = pib_releases(PIB_COMMERCE, [(TODAY.year, TODAY.month), (last.year, last.month)])
+    trade = [n for n in sorted(listed) if re.search(r"exports? \(merchandise (?:&|and) services\)", listed[n], re.I)]
+    for prid in trade:
+        if prid <= STATE.get("pib_trade", 0):
+            continue
+        got = trade_deficit(page_text(http_get(PIB_PAGE.format(prid), timeout=60)))
+        if got:
+            out[got[0]] = got[1]
+            STATE["pib_trade"] = prid
+        elif prid == trade[-1]:      # reworded: say so, and after 10 days the card asks for the figure by hand
+            raise ValueError(f"trade release {prid} is worded differently")
+    return out
+
+
 def xlsx_sheet(blob, want):
     """{row: {column letter: value}} for the first sheet whose name contains `want`."""
     z = zipfile.ZipFile(io.BytesIO(blob))
@@ -648,6 +782,10 @@ def _run_source(ind, src):
         return fetch_rbi_wss()
     if kind == "mospi":
         return fetch_mospi_iip()
+    if kind == "mospi_cpi":
+        return fetch_mospi_cpi(src[1])
+    if kind == "pib":
+        return fetch_pib_trade()
     if kind == "nsdl_fpi":
         return fetch_nsdl_fpi()
     if kind == "cwc":
@@ -656,7 +794,7 @@ def _run_source(ind, src):
 
 
 # sources that return only the newest figures: their cache keeps building up the history
-ACCUMULATE = {"rbi_home", "rbi_press", "rbi_wss", "nsdl_fpi", "cwc"}
+ACCUMULATE = {"rbi_home", "rbi_press", "rbi_wss", "mospi_cpi", "pib", "nsdl_fpi", "cwc"}
 
 
 def cache_file(ind, src):
@@ -690,6 +828,8 @@ def collect(ind, log):
                 status = f"failed: {str(e)[:90]}"
         log.append(f"{ind['id']:<14} {tag:<28} {status}; cache {len(cached)} pts")
         for dt, v in cached.items():
+            if src[0] == "fred" and ind["fred_until"] and dt.isoformat() > ind["fred_until"]:
+                continue                             # FRED only fills the years before the official series begins
             merged[dt] = v
             origin[dt] = src[0]
     # typed-in values: older seeded history < manual CSV files < your Google Sheet (highest priority)

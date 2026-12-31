@@ -199,21 +199,23 @@ INDICATORS = [
     # --------------------------------------------------------------- INFLATION
     dict(id="cpi", no="2", name="Headline CPI Inflation (YoY)", group=G_INFL, unit="%", dp=2, freq="M",
          release="Monthly, around the 12th, by MoSPI (NSO)", release_day=12,
-         refresh="Manual entry (email alert on release day); FRED history", source_name="MoSPI - Consumer Price Index",
+         refresh="Automatic (MoSPI data service, checked twice a day) + manual", source_name="MoSPI - Consumer Price Index",
          source_url="https://www.mospi.gov.in/",
-         auto=[("fred", "INDCPIALLMINMEI", "yoy")], manual=True, agg="last",
+         # FRED only has the index for industrial workers (CPI-IW), so it is used just for the years before this CPI began
+         auto=[("mospi_cpi", "general"), ("fred", "INDCPIALLMINMEI", "yoy")], fred_until="2013-12-31",
+         hand_if_blocked="mospi_cpi", stale_days=85, manual=True, agg="last",
          bands=CPI_BANDS, ref_band=(2, 6, "Tolerance band 2-6%"), ref_lines=[(4, "Target 4%")],
          up="bad",
          up_text="Rising inflation erodes purchasing power, hurts the poor most and forces higher interest rates. Too-low inflation (below 2%) is also bad - it signals weak demand.",
-         about="Year-on-year change in the all-India Consumer Price Index (rural + urban combined). This is the inflation measure the RBI is legally mandated to target: 4% with a tolerance band of 2-6% (flexible inflation targeting, since 2016). MoSPI moved CPI to a new base year (2024) in 2026.",
+         about="Year-on-year change in the all-India Consumer Price Index (rural + urban combined). This is the inflation measure the RBI is legally mandated to target: 4% with a tolerance band of 2-6% (flexible inflation targeting, since 2016). Figures up to December 2025 use the old base year (2012), later ones the new base (2024). The Google Sheet also holds the years before 2014, from the older index for industrial workers (CPI-IW).",
          read="Above 6% for three consecutive quarters counts as a failure of the mandate. Look at momentum (month-on-month change) and the breakdown (food, fuel, core) to see whether the rise is broad-based.",
          mpc="The central variable for your vote. Ask: where will it be in 4-6 quarters, and is the pressure from demand (policy can fix) or supply (policy should mostly look through, unless it spreads)?"),
 
-    dict(id="core", no="3", name="Core CPI Inflation (ex Food & Fuel)", group=G_INFL, unit="%", dp=2, freq="M",
-         release="Monthly with CPI (~12th); core is computed by RBI/analysts from MoSPI sub-indices", release_day=12,
-         refresh="Manual entry", source_name="MoSPI - CPI sub-indices",
+    dict(id="core", no="3", name="Core CPI Inflation (ex Food & Fuel)", group=G_INFL, unit="%", dp=1, freq="M",
+         release="Monthly with CPI (~12th); worked out here from MoSPI's indices with RBI's definition", release_day=12,
+         refresh="Automatic (worked out from the MoSPI data service, checked twice a day) + manual", source_name="MoSPI - CPI sub-indices",
          source_url="https://www.mospi.gov.in/",
-         auto=[], manual=True, agg="last",
+         auto=[("mospi_cpi", "core")], hand_if_blocked="mospi_cpi", stale_days=85, manual=True, agg="last",
          bands=[(3.0, "watch", "cut", "Weak underlying demand"),
                 (5.0, "good", "hold", "Underlying inflation contained"),
                 (6.0, "watch", "hike", "Underlying pressure building"),
@@ -221,15 +223,15 @@ INDICATORS = [
          ref_lines=[(4, "4%")],
          up="bad",
          up_text="Rising core inflation means price pressure is broad and demand-driven - the kind monetary policy must respond to.",
-         about="CPI inflation excluding the volatile food & beverages and fuel & light groups. It strips out supply shocks to show underlying, demand-driven inflation. Note: gold and silver prices sit inside core and can distort it - the RBI also reports core 'excluding precious metals'.",
+         about="CPI inflation without the volatile food and fuel items. It strips out supply shocks to show underlying, demand-driven inflation. MoSPI does not publish it, so it is worked out here from MoSPI's indices with RBI's definition: no food and beverages, no household fuel and, since January 2026, no petrol, diesel or CNG. Until December 2025 petrol and diesel were kept in, as RBI did then. Note: gold and silver prices sit inside core and can distort it - the RBI also reports core 'excluding precious metals'.",
          read="Core is sticky. A steady rise over several months is a strong signal; a one-month jump is not.",
          mpc="The best guide to whether demand is overheating. High core + high headline = strong case for tightening."),
 
     dict(id="food", no="4", name="Food Inflation (CFPI, YoY)", group=G_INFL, unit="%", dp=2, freq="M",
          release="Monthly with CPI (~12th), MoSPI Consumer Food Price Index", release_day=12,
-         refresh="Manual entry", source_name="MoSPI - Consumer Food Price Index",
+         refresh="Automatic (MoSPI data service, checked twice a day) + manual", source_name="MoSPI - Consumer Food Price Index",
          source_url="https://www.mospi.gov.in/",
-         auto=[], manual=True, agg="last",
+         auto=[("mospi_cpi", "food")], hand_if_blocked="mospi_cpi", stale_days=85, manual=True, agg="last",
          bands=[(0.0, "watch", "hold", "Food deflation - hurts farm incomes"),
                 (5.0, "good", "hold", "Food prices stable"),
                 (8.0, "watch", "hold", "Elevated food prices"),
@@ -242,16 +244,16 @@ INDICATORS = [
 
     dict(id="fuel", no="5", name="Fuel Inflation (CPI Fuel & Light, YoY)", group=G_INFL, unit="%", dp=2, freq="M",
          release="Monthly with CPI (~12th), MoSPI", release_day=12,
-         refresh="Manual entry", source_name="MoSPI - CPI Fuel & Light",
+         refresh="Automatic (MoSPI data service, checked twice a day) + manual", source_name="MoSPI - CPI Fuel & Light",
          source_url="https://www.mospi.gov.in/",
-         auto=[], manual=True, agg="last",
+         auto=[("mospi_cpi", "fuel")], hand_if_blocked="mospi_cpi", stale_days=85, manual=True, agg="last",
          bands=[(0.0, "watch", "hold", "Falling fuel prices"),
                 (5.0, "good", "hold", "Stable"),
                 (8.0, "watch", "hold", "Rising"),
                 (None, "bad", "hike", "Sharp rise - cost-push pressure")],
          up="bad",
          up_text="Rising fuel prices raise household costs and push up transport and production costs across the economy.",
-         about="Inflation in the CPI 'fuel and light' group: LPG, kerosene, firewood, electricity. Petrol and diesel sit in the transport sub-group, not here. Many of these prices are administered by the government, so the series moves in steps.",
+         about="Inflation in household energy: electricity, LPG, piped gas, kerosene and firewood. The old CPI called this group 'fuel and light'; the new CPI, used from January 2026, calls it 'electricity, gas and other fuels'. Petrol and diesel sit in the transport group, not here (RBI's own fuel figure includes them, so it can differ). Many of these prices are administered by the government, so the series moves in steps.",
          read="Follows global energy prices with a lag, filtered through government pricing decisions.",
          mpc="Mainly a supply shock - look through it unless it spreads into core inflation and expectations."),
 
@@ -434,10 +436,10 @@ INDICATORS = [
 
     dict(id="trade", no="20", name="Merchandise Trade Deficit", group=G_EXT, unit=" $ bn", dp=1, freq="M",
          release="Monthly, around the 15th, Ministry of Commerce & Industry", release_day=15,
-         refresh="Automatic (FRED, OECD data: imports minus exports, ~1 month later) + manual entry for the latest month",
+         refresh="Automatic (the ministry's press release on PIB, checked twice a day; revised later by FRED/OECD data) + manual",
          source_name="Ministry of Commerce & Industry",
          source_url="https://commerce.gov.in/",
-         auto=[("fred_diff", "XTIMVA01INM667N", "XTEXVA01INM667N")], manual=True, agg="mean",
+         auto=[("fred_diff", "XTIMVA01INM667N", "XTEXVA01INM667N"), ("pib", "trade")], hand_if_blocked="pib", stale_days=85, manual=True, agg="mean",
          bands=[(20.0, "good", "hold", "Moderate deficit"),
                 (30.0, "watch", "hold", "Wide deficit"),
                 (None, "bad", "hike", "Very wide deficit - pressure on rupee")],
@@ -638,7 +640,7 @@ INDICATORS = [
 # Indicators whose latest figure has no working automatic source: their cards show a red
 # "Fill manually" button. Take an id out of this list once its data updates by itself.
 # (hand_if_blocked="..." on an indicator: the button appears by itself if that automatic source stops answering.)
-BY_HAND = {"cpi", "core", "food", "fuel", "gdp", "pmi", "corp_profit", "trade",
+BY_HAND = {"gdp", "pmi", "corp_profit",
            "monsoon", "reservoir", "kharif", "rbi_cpi_proj", "rbi_gdp_proj", "gnpa"}
 
 # fields that are optional
@@ -655,4 +657,5 @@ for _i in INDICATORS:
     _i.setdefault("next_hint", None)
     _i.setdefault("forecast_years", False)
     _i.setdefault("hand_if_blocked", None)
+    _i.setdefault("fred_until", None)            # use FRED only up to this date
     _i.setdefault("stale_days", None)            # None = the usual limit for its frequency (see STALE_DAYS in update.py)
