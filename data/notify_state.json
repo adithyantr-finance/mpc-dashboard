@@ -136,8 +136,8 @@
    "status": "good"
   },
   "monsoon": {
-   "last_date": "2026-04-01",
-   "last": 92.0,
+   "last_date": "2026-05-29",
+   "last": 90.0,
    "status": "watch"
   },
   "reservoir": {
@@ -162,7 +162,7 @@
   },
   "dxy": {
    "last_date": "2026-12-31",
-   "last": 107.04199981689453,
+   "last": 107.05599975585938,
    "status": "bad"
   },
   "brent": {
