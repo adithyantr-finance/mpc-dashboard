@@ -600,26 +600,26 @@ INDICATORS = [
     dict(id="rbi_cpi_proj", no="28", name="RBI CPI Inflation Projection (current FY)", group=G_PROJ, unit="%", dp=1, freq="E",
          release="At each MPC policy statement (bi-monthly)",
          next_hint="MPC meeting 3-5 Feb 2027",
-         refresh="Manual entry", source_name="RBI - Monetary Policy Statement",
+         refresh="Automatic (RBI's MPC statement, same evening) + manual", source_name="RBI - Monetary Policy Statement",
          source_url="https://www.rbi.org.in/Scripts/Annualpolicy.aspx",
-         auto=[], manual=True, agg="last",
+         auto=[("rbi_press", "rbi_cpi_proj")], hand_if_missed="mpc", note_year=True, stale_days=75, manual=True, agg="last",
          bands=CPI_BANDS, ref_band=(2, 6, "Tolerance band"), ref_lines=[(4, "Target 4%")],
          up="bad",
          up_text="An upward revision means the RBI expects more inflation - a hawkish signal.",
-         about="The RBI's projection of average CPI inflation for the current fiscal year, published in each MPC resolution with quarterly projections. Policy is forward-looking, so this matters more than today's print.",
+         about="The RBI's projection of average CPI inflation for the current fiscal year, published in each MPC resolution with quarterly projections. It moves to the new year every April. Policy is forward-looking, so this matters more than today's print.",
          read="Watch the revisions between meetings. The quarterly path 4-5 quarters ahead is what the MPC really targets.",
          mpc="If the projection 4 quarters ahead is well above 4%, the case for tightening is strong; well below, for easing."),
 
     dict(id="rbi_gdp_proj", no="29", name="RBI GDP Growth Projection (current FY)", group=G_PROJ, unit="%", dp=1, freq="E",
          release="At each MPC policy statement (bi-monthly)",
          next_hint="MPC meeting 3-5 Feb 2027",
-         refresh="Manual entry", source_name="RBI - Monetary Policy Statement",
+         refresh="Automatic (RBI's MPC statement, same evening) + manual", source_name="RBI - Monetary Policy Statement",
          source_url="https://www.rbi.org.in/Scripts/Annualpolicy.aspx",
-         auto=[], manual=True, agg="last",
+         auto=[("rbi_press", "rbi_gdp_proj")], hand_if_missed="mpc", note_year=True, stale_days=75, manual=True, agg="last",
          bands=GDP_BANDS,
          up="good",
          up_text="An upward revision means the RBI sees stronger growth - more room to focus on inflation.",
-         about="The RBI's projection of real GDP growth for the current fiscal year, published in each MPC resolution.",
+         about="The RBI's projection of real GDP growth for the current fiscal year, published in each MPC resolution. It moves to the new year every April. In February the RBI projects the next year, so the figure is then the official first advance estimate it quotes for the current one.",
          read="Revisions show how the RBI reads incoming data.",
          mpc="Strong projected growth gives room to tighten; weak growth with benign inflation gives room to ease."),
 
@@ -643,7 +643,7 @@ INDICATORS = [
 # "Fill manually" button. Take an id out of this list once its data updates by itself.
 # (hand_if_blocked="..." on an indicator: the button appears by itself if that automatic source, or every one of several, stops answering.)
 BY_HAND = {"pmi", "corp_profit",
-           "monsoon", "reservoir", "kharif", "rbi_cpi_proj", "rbi_gdp_proj", "gnpa"}
+           "monsoon", "reservoir", "kharif", "gnpa"}
 
 # fields that are optional
 for _i in INDICATORS:
@@ -660,5 +660,7 @@ for _i in INDICATORS:
     _i.setdefault("forecast_years", False)
     _h = _i.setdefault("hand_if_blocked", ())
     _i["hand_if_blocked"] = (_h,) if isinstance(_h, str) else _h
+    _i.setdefault("hand_if_missed", None)        # a calendar event: the button appears if it passed without a new figure
+    _i.setdefault("note_year", False)            # note the financial year next to each automatic figure
     _i.setdefault("fred_until", None)            # use FRED only up to this date
     _i.setdefault("stale_days", None)            # None = the usual limit for its frequency (see STALE_DAYS in update.py)

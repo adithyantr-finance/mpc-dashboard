@@ -323,6 +323,40 @@ def parse_rbi_press(t, found):
         v = corp_sales_growth(t)
         if v is not None:
             found["corp_sales"][fiscal_quarter_end(int(m.group(1)), int(m.group(2)))] = v
+        return
+    m = re.search(r"Date\s*:\s*([A-Z][a-z]{2} \d{1,2}, \d{4})\s+.{0,90}Resolution of the Monetary Policy Committee", t)
+    if m:   # MPC decision day: RBI's growth and inflation projections (not from the Governor's statement: it also quotes older ones)
+        dt = long_date(m.group(1))
+        for field, v in rbi_projections(t, fiscal_year(dt)).items():
+            found[field][dt] = v
+
+
+def fiscal_year(d):
+    """The Indian financial year of a date, as RBI writes it: 4 December 2026 -> '2026-27'."""
+    y = d.year - (d.month < 4)
+    return f"{y}-{(y + 1) % 100:02d}"
+
+
+def rbi_projections(t, fy):
+    """RBI's projections for one financial year in the MPC's resolution, for example 'real GDP growth for 2026-27 is projected
+    at 7.5 per cent' and 'CPI inflation is projected to be 5.2 per cent for 2026-27'. In February RBI projects the next
+    year and quotes the official first estimate for the current one ('real GDP is estimated to grow at 7.4 per cent in
+    2025-26'), so that is used. A quarterly figure ('Q3 at 7.5 per cent') or core inflation never matches."""
+    n = r"(\(?-?\)?\d+\.\d) per cent"
+    verb = (r"(?:is|has been)(?: now)? (?:projected|retained|revised|estimated|placed|maintained|expected)"
+            r"(?: (?:up|down|upwards?|downwards?|higher|lower|marginally))*(?: from [\d.]+ per cent[^.;,]{0,60}?)?(?: to)?(?: be)?(?: at| to| as)? ")
+    gdp = r"(?:GDP|gross domestic product)\)? growth(?: projection)?"
+    cpi = r"(?<!core )(?<!core CPI )inflation(?: projection)?"
+    year = rf"(?:for|in|during) (?:the financial year )?{fy}\b"
+    ways = {"rbi_gdp_proj": [rf"{gdp} {year} {verb}{n}", rf"{gdp} {verb}{n} {year}", rf"real gross domestic product \(GDP\) growth at {n} (?:year-on-year )?(?:\(y-o-y\) )?{year}",
+                             rf"real gross domestic product \(GDP\)(?:, as per [^,.]+,)? is (?:estimated|expected) to grow (?:at|by) {n},? (?:year-on-year )?(?:\(y-o-y\) )?{year}"],
+            "rbi_cpi_proj": [rf"{cpi} {year} {verb}{n}", rf"{cpi} {verb}{n} {year}"]}
+    out = {}
+    for field, patterns in ways.items():
+        m = next((m for m in (re.search(p, t, re.I) for p in patterns) if m), None)
+        if m:
+            out[field] = float(re.sub(r"[()]", "", m.group(1)))
+    return out
 
 
 def fiscal_quarter_end(q, first_year):
@@ -356,11 +390,11 @@ _press = {}
 
 def fetch_rbi_press(field):
     """Reads the RBI press releases issued since the last run (once per run, shared by LAF, WACR,
-    forex reserves, bank credit and company sales): the daily 'Money Market Operations', the weekly
-    'Weekly Statistical Supplement - Extract' and the quarterly 'Performance of Private Corporate
-    Business Sector'."""
+    forex reserves, bank credit, company sales and RBI's projections): the daily 'Money Market
+    Operations', the weekly 'Weekly Statistical Supplement - Extract', the quarterly 'Performance of
+    Private Corporate Business Sector' and the MPC statement."""
     if "v" not in _press:
-        found = {"laf": {}, "wacr": {}, "fxres": {}, "credit": {}, "corp_sales": {}}
+        found = {"laf": {}, "wacr": {}, "fxres": {}, "credit": {}, "corp_sales": {}, "rbi_gdp_proj": {}, "rbi_cpi_proj": {}}
         start = STATE.get("rbi_press_next", 64250)
         nxt, err = scan_numbered(RBI_PR_URL, start, lambda k, raw, t: parse_rbi_press(t, found))
         STATE["rbi_press_next"] = nxt
@@ -509,18 +543,12 @@ MOSPI_GDP = ("https://api.mospi.gov.in/api/nas/getNASData?base_year={}&series=Cu
              "&indicator_code={}&limit=100&Format=JSON")             # 5 = GDP in rupees, 22 = its growth rate
 
 
-def quarter_end(year, q):
-    """Last day of a quarter of the Indian financial year: ("2026-27", 3) is 31 December 2026."""
-    y = int(year[:4])
-    return [date(y, 6, 30), date(y, 9, 30), date(y, 12, 31), date(y + 1, 3, 31)][q - 1]
-
-
 def fetch_mospi_gdp():
     """Real GDP growth by quarter: base 2011-12 up to March 2023, base 2022-23 after that. Worked out from GDP at
     constant prices, always within one base, and checked against MoSPI's own rate (which it cuts to one decimal)."""
     out = {}
     for base in ("2011-12", "2022-23"):          # the newer base comes last, so it wins where both exist
-        level, rate = ({quarter_end(r["year"], int(r["quarter"][1])): float(r["constant_price"])
+        level, rate = ({fiscal_quarter_end(int(r["quarter"][1]), int(r["year"][:4])): float(r["constant_price"])
                         for r in json.loads(http_get(MOSPI_GDP.format(base, code), timeout=60))["data"] if r["constant_price"]}
                        for code in (5, 22))
         for dt, v in level.items():
@@ -623,7 +651,7 @@ def gdp_growth(t):
     g = (float(now) / float(ago) - 1) * 100
     if abs(abs(g) - float(rate)) > 0.11:
         raise ValueError("GDP growth in the release does not match its rupee figures")
-    return quarter_end(year, int(q)), float(rate) if g > 0 else -float(rate)
+    return fiscal_quarter_end(int(q), int(year[:4])), float(rate) if g > 0 else -float(rate)
 
 
 def fetch_pib_gdp():
@@ -901,6 +929,8 @@ def collect(ind, log):
                 continue                             # FRED only fills the years before the official series begins
             merged[dt] = v
             origin[dt] = src[0]
+            if ind["note_year"]:
+                notes[dt.isoformat()] = f"RBI MPC statement (FY{fiscal_year(dt)})"
     # typed-in values: older seeded history < manual CSV files < your Google Sheet (highest priority)
     typed = [("seed", read_csv(os.path.join(SEED, f"{ind['id']}.csv")))]
     if ind["manual"]:
@@ -1142,6 +1172,11 @@ def main():
             continue
         raw[ind["id"]], notes, origin = collect(ind, log)
         extra[ind["id"]] = (notes, origin)
+        if ind["hand_if_missed"]:                # the last event has passed and brought no figure (e.g. RBI changed its wording)
+            past = calendar_rules.dates_for(ind["hand_if_missed"], TODAY - timedelta(days=120), TODAY - timedelta(days=1))
+            if past and not any(dt >= past[-1] for dt in raw[ind["id"]]):
+                ind["by_hand"] = True
+                log.append(f"{ind['id']:<14} {past[-1]} brought no figure: card asks for manual entry")
         src = ind["hand_if_blocked"]             # no automatic source of this card has answered for 10 days: ask for it by hand
         if src and all((TODAY - date.fromisoformat(STATE.get("ok_" + s, "2000-01-01"))).days > 10 for s in src):
             ind["by_hand"] = True

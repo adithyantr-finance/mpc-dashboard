@@ -69,10 +69,10 @@ Each indicator's detail page shows its exact file name and an example line.
 |---|---|---|
 | USD/INR, US 10Y yield, Brent, DXY, India VIX (Yahoo Finance, daily) | Real policy rate | Manufacturing PMI |
 | Repo, CRR, SLR, 91-day T-bill, 10Y G-Sec (RBI homepage, daily) | Term spread | Monsoon, reservoirs, kharif sowing |
-| Headline CPI, core, food and fuel inflation, industrial production IIP (MoSPI data service) | | GNPA, RBI inflation and GDP projections |
+| Headline CPI, core, food and fuel inflation, industrial production IIP (MoSPI data service) | | GNPA |
 | Real GDP growth (MoSPI's release on PIB and its data service, quarterly) | | |
 | Merchandise trade deficit (Commerce Ministry release on PIB, later revised by FRED) | | |
-| LAF, WACR, forex reserves, bank credit, corporate sales growth (RBI press releases) | WACR-Repo spread | Corporate operating profit growth (quarterly, RBI data portal) |
+| LAF, WACR, forex reserves, bank credit, corporate sales growth, RBI inflation and GDP projections (RBI press releases) | WACR-Repo spread | Corporate operating profit growth (quarterly, RBI data portal) |
 | Broad money M3 (RBI weekly tables) | | |
 | Household inflation expectations (RBI survey file) | | |
 | FPI flows (NSDL) | | |
@@ -83,7 +83,7 @@ A value you type in always wins over an automatic one for the same date.
 
 Core inflation is not published by MoSPI. It is worked out from MoSPI's indices with RBI's definition (no food and beverages, no household fuel and, since January 2026, no petrol, diesel or CNG).
 
-If MoSPI's data service or PIB ever stops answering for 10 days, the red **✎ Fill manually** button and the release-day email come back by themselves for the cards that depend on it. (GDP uses both, so it asks only if both are silent.)
+If MoSPI's data service or PIB ever stops answering for 10 days, the red **✎ Fill manually** button and the release-day email come back by themselves for the cards that depend on it. (GDP uses both, so it asks only if both are silent.) The two RBI projections ask for a figure if an MPC meeting has passed and none was found.
 
 ---
 

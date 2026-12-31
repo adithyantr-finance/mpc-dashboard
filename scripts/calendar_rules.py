@@ -53,7 +53,7 @@ MEETINGS = {"mpc": MPC_MEETINGS, "fomc": FOMC_MEETINGS}
 EVENTS = {
     "mpc": dict(name="RBI Monetary Policy decision", rule=("mpc",), time="10:00 AM IST",
                 indicators=["repo", "rbi_cpi_proj", "rbi_gdp_proj", "infl_exp"],
-                todo="The repo rate and household inflation expectations update automatically. Add the RBI's new CPI inflation and GDP growth projections for the current year from the Monetary Policy Statement.",
+                todo="Nothing to type in: the repo rate, the RBI's inflation and GDP growth projections and household inflation expectations update by themselves this evening. Read the resolution and compare it with your own vote. If a card shows the red button tomorrow, add that figure from the Monetary Policy Statement.",
                 url="https://www.rbi.org.in/Scripts/Annualpolicy.aspx"),
     "mpc_minutes": dict(name="RBI MPC minutes published", rule=("mpc_offset", 14), time="evening",
                         indicators=[],
