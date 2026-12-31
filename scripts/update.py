@@ -504,11 +504,42 @@ def fetch_mospi_cpi(which):
     return out
 
 
-# ----------------------------------------------------------------- PIB press releases (merchandise trade)
+# ----------------------------------------------------------------- MoSPI data service (national accounts)
+MOSPI_GDP = ("https://api.mospi.gov.in/api/nas/getNASData?base_year={}&series=Current&frequency_code=2"
+             "&indicator_code={}&limit=100&Format=JSON")             # 5 = GDP in rupees, 22 = its growth rate
+
+
+def quarter_end(year, q):
+    """Last day of a quarter of the Indian financial year: ("2026-27", 3) is 31 December 2026."""
+    y = int(year[:4])
+    return [date(y, 6, 30), date(y, 9, 30), date(y, 12, 31), date(y + 1, 3, 31)][q - 1]
+
+
+def fetch_mospi_gdp():
+    """Real GDP growth by quarter: base 2011-12 up to March 2023, base 2022-23 after that. Worked out from GDP at
+    constant prices, always within one base, and checked against MoSPI's own rate (which it cuts to one decimal)."""
+    out = {}
+    for base in ("2011-12", "2022-23"):          # the newer base comes last, so it wins where both exist
+        level, rate = ({quarter_end(r["year"], int(r["quarter"][1])): float(r["constant_price"])
+                        for r in json.loads(http_get(MOSPI_GDP.format(base, code), timeout=60))["data"] if r["constant_price"]}
+                       for code in (5, 22))
+        for dt, v in level.items():
+            ago = level.get(dt.replace(year=dt.year - 1))
+            if ago:
+                g = (v / ago - 1) * 100
+                if dt in rate and abs(g - rate[dt]) > 0.11:
+                    raise ValueError(f"GDP growth for {dt} does not match its rupee figures")
+                out[dt] = round(g, 1)
+    if len(out) < 55:
+        raise ValueError(f"only {len(out)} quarters found")
+    return out
+
+
+# ----------------------------------------------------------------- PIB press releases (merchandise trade, GDP)
 PIB_LIST = "https://www.pib.gov.in/allRel.aspx?reg=3&lang=1"        # 'All Press Release': ministry, day, month, year
 PIB_PAGE = "https://www.pib.gov.in/PressReleasePage.aspx?PRID={}"
 PIB_FIELD = "ctl00$ContentPlaceHolder1$ddl"
-PIB_COMMERCE = "16"                                                  # Ministry of Commerce & Industry in that list
+PIB_COMMERCE, PIB_STATISTICS = "16", "55"                            # Commerce & Industry; Statistics (MoSPI) in that list
 
 
 def pib_form(page):
@@ -576,6 +607,40 @@ def fetch_pib_trade():
             STATE["pib_trade"] = prid
         elif prid == trade[-1]:      # reworded: say so, and after 10 days the card asks for the figure by hand
             raise ValueError(f"trade release {prid} is worded differently")
+    return out
+
+
+def gdp_growth(t):
+    """(quarter end, real GDP growth) from MoSPI's quarterly release: 'GDP at Constant Prices in Q2 of FY 2026-27 is
+    estimated at Rs 81.39 lakh crore, against Rs 75.41 lakh crore in ..., showing a growth rate of 7.9%'. None for
+    any other release. The rate must follow from the two rupee figures."""
+    amount, quarter = r"(?:₹|`|Rs\.?) ?([\d.]+) ?lakh ?crore", r"Q ?([1-4]),? ?(?:of )?(?:FY )?(\d{4}-\d{2})"
+    m = re.search(rf"GDP\)? at constant (?:\([\d-]+\) ?)?prices in {quarter} is estimated (?:at|to attain a level of) {amount} ?,? (?:as )?against {amount} "
+                  rf"in {quarter} ?,? (?:showing|registering|recording) an? (?:growth|contraction|decline) (?:rate )?of -?([\d.]+) ?(?:%|per ?cent)", t, re.I)
+    if not m:
+        return None
+    q, year, now, ago, _, _, rate = m.groups()
+    g = (float(now) / float(ago) - 1) * 100
+    if abs(abs(g) - float(rate)) > 0.11:
+        raise ValueError("GDP growth in the release does not match its rupee figures")
+    return quarter_end(year, int(q)), float(rate) if g > 0 else -float(rate)
+
+
+def fetch_pib_gdp():
+    """Real GDP growth on release day, from MoSPI's press release (end of February, May, August and November).
+    Looks through the ministry's releases of this month and last month, and reads each GDP release once."""
+    out, last = {}, TODAY.replace(day=1) - timedelta(days=1)
+    listed = pib_releases(PIB_STATISTICS, [(TODAY.year, TODAY.month), (last.year, last.month)])
+    for prid in sorted(listed):
+        title = listed[prid]
+        if prid <= STATE.get("pib_gdp", 0) or not re.search(r"(?i)(?=.*(?:gross domestic product|\bGDP\b|national income))(?=.*\bestimates?\b)", title):
+            continue
+        got = gdp_growth(page_text(http_get(PIB_PAGE.format(prid), timeout=60)))
+        if got:
+            out[got[0]] = got[1]
+        elif re.match(r"(?i)(?!corrigendum).*estimates? of (?:gross domestic product|GDP) for (?:the \w+ quarter|Q ?[1-4])", title):
+            raise ValueError(f"GDP release {prid} is worded differently")
+        STATE["pib_gdp"] = prid
     return out
 
 
@@ -784,8 +849,12 @@ def _run_source(ind, src):
         return fetch_mospi_iip()
     if kind == "mospi_cpi":
         return fetch_mospi_cpi(src[1])
+    if kind == "mospi_gdp":
+        return fetch_mospi_gdp()
     if kind == "pib":
         return fetch_pib_trade()
+    if kind == "pib_gdp":
+        return fetch_pib_gdp()
     if kind == "nsdl_fpi":
         return fetch_nsdl_fpi()
     if kind == "cwc":
@@ -794,7 +863,7 @@ def _run_source(ind, src):
 
 
 # sources that return only the newest figures: their cache keeps building up the history
-ACCUMULATE = {"rbi_home", "rbi_press", "rbi_wss", "mospi_cpi", "pib", "nsdl_fpi", "cwc"}
+ACCUMULATE = {"rbi_home", "rbi_press", "rbi_wss", "mospi_cpi", "pib", "pib_gdp", "nsdl_fpi", "cwc"}
 
 
 def cache_file(ind, src):
@@ -822,7 +891,7 @@ def collect(ind, log):
                         cached = fresh               # full-history sources: replace (also drops revised points)
                     write_cache(cache_path, cached)
                     status = f"ok ({len(fresh)} pts)"
-                if src[0] == ind["hand_if_blocked"]:
+                if src[0] in ind["hand_if_blocked"]:
                     STATE["ok_" + src[0]] = TODAY.isoformat()
             except Exception as e:                   # noqa: BLE001 - any failure just falls back to cache
                 status = f"failed: {str(e)[:90]}"
@@ -1073,10 +1142,10 @@ def main():
             continue
         raw[ind["id"]], notes, origin = collect(ind, log)
         extra[ind["id"]] = (notes, origin)
-        src = ind["hand_if_blocked"]             # its automatic source has not answered for 10 days: ask for it by hand
-        if src and (TODAY - date.fromisoformat(STATE.get("ok_" + src, "2000-01-01"))).days > 10:
+        src = ind["hand_if_blocked"]             # no automatic source of this card has answered for 10 days: ask for it by hand
+        if src and all((TODAY - date.fromisoformat(STATE.get("ok_" + s, "2000-01-01"))).days > 10 for s in src):
             ind["by_hand"] = True
-            log.append(f"{ind['id']:<14} {src:<28} no answer for 10 days: card asks for manual entry")
+            log.append(f"{ind['id']:<14} {'/'.join(src):<28} no answer for 10 days: card asks for manual entry")
     if not OFFLINE:
         save_state(STATE)   # saved after every cache is written, so no release is skipped
     for ind in INDICATORS:

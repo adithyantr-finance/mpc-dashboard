@@ -43,7 +43,7 @@ It runs on GitHub, needs no paid service, and keeps working without Claude.
 
 ## 2. Adding a new value (manual indicators)
 
-Indicators with a red **✎ Fill manually** button have no free automatic feed (PMI, GDP, operating profit growth, monsoon, reservoirs and so on).
+Indicators with a red **✎ Fill manually** button have no free automatic feed (PMI, operating profit growth, monsoon, reservoirs and so on).
 You get an email when each one is due. Then use **＋ Add value** on the indicator (or your Google Sheet), or edit its file:
 
 1. Open the indicator's file in `data/manual/` on GitHub, for example `data/manual/pmi.csv`, and click the pencil icon.
@@ -67,9 +67,10 @@ Each indicator's detail page shows its exact file name and an example line.
 
 | Automatic (no action needed) | Computed | Manual (red **✎ Fill manually** on the card) |
 |---|---|---|
-| USD/INR, US 10Y yield, Brent, DXY, India VIX (Yahoo Finance, daily) | Real policy rate | GDP*, Manufacturing PMI |
+| USD/INR, US 10Y yield, Brent, DXY, India VIX (Yahoo Finance, daily) | Real policy rate | Manufacturing PMI |
 | Repo, CRR, SLR, 91-day T-bill, 10Y G-Sec (RBI homepage, daily) | Term spread | Monsoon, reservoirs, kharif sowing |
 | Headline CPI, core, food and fuel inflation, industrial production IIP (MoSPI data service) | | GNPA, RBI inflation and GDP projections |
+| Real GDP growth (MoSPI's release on PIB and its data service, quarterly) | | |
 | Merchandise trade deficit (Commerce Ministry release on PIB, later revised by FRED) | | |
 | LAF, WACR, forex reserves, bank credit, corporate sales growth (RBI press releases) | WACR-Repo spread | Corporate operating profit growth (quarterly, RBI data portal) |
 | Broad money M3 (RBI weekly tables) | | |
@@ -78,11 +79,11 @@ Each indicator's detail page shows its exact file name and an example line.
 | US Fed funds rate (FRED), IMF GDP forecast (IMF DataMapper) | | |
 | Current account % of GDP (World Bank, annual) | | |
 
-\* FRED provides the history, but it stops updating after a while. Recent months come from your manual entries, and manual values always win over automatic ones for the same date.
+A value you type in always wins over an automatic one for the same date.
 
 Core inflation is not published by MoSPI. It is worked out from MoSPI's indices with RBI's definition (no food and beverages, no household fuel and, since January 2026, no petrol, diesel or CNG).
 
-If MoSPI's data service or PIB ever stops answering for 10 days, the red **✎ Fill manually** button and the release-day email come back by themselves for the cards that depend on it.
+If MoSPI's data service or PIB ever stops answering for 10 days, the red **✎ Fill manually** button and the release-day email come back by themselves for the cards that depend on it. (GDP uses both, so it asks only if both are silent.)
 
 ---
 

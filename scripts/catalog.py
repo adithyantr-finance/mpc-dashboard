@@ -275,13 +275,15 @@ INDICATORS = [
     dict(id="gdp", no="7", name="Real GDP Growth (YoY)", group=G_GROWTH, unit="%", dp=1, freq="Q",
          release="Quarterly, last working day of Feb / May / Aug / Nov, by MoSPI (NSO)",
          next_hint="Q3 FY27 estimate end-Feb 2027",
-         refresh="Manual entry; FRED history", source_name="MoSPI - National Accounts",
+         refresh="Automatic (MoSPI's press release on PIB and its data service, checked twice a day) + manual", source_name="MoSPI - National Accounts",
          source_url="https://www.mospi.gov.in/",
-         auto=[("fred", "NGDPRNSAXDCINQ", "yoy")], manual=True, agg="last",
+         # FRED mixes two base years in 2011-12 and 2022-23, so it is used just for the years before the official series
+         auto=[("mospi_gdp", "growth"), ("pib_gdp", "growth"), ("fred", "NGDPRNSAXDCINQ", "yoy")], fred_until="2011-03-31",
+         hand_if_blocked=("mospi_gdp", "pib_gdp"), stale_days=170, manual=True, agg="last",
          bands=GDP_BANDS, ref_band=(6.5, 7.0, "Est. potential"),
          up="good",
          up_text="Faster growth means more jobs and incomes - good, up to the economy's potential. Growth far above potential can overheat and push up inflation.",
-         about="Year-on-year growth of gross domestic product at constant prices - the broadest measure of economic activity. Released about two months after each quarter ends and revised later.",
+         about="Year-on-year growth of gross domestic product at constant prices - the broadest measure of economic activity. Released about two months after each quarter ends and revised later, so older quarters can differ from the first headline. Quarters up to March 2023 use the old base year (2011-12), later ones the new base (2022-23).",
          read="Compare with potential growth (~6.5-7% for India). Look at the components: private consumption, investment (GFCF), government spending and net exports.",
          mpc="The 'growth' half of the trade-off. When growth is strong, the MPC has room to fight inflation; when it is weak and inflation is near target, room to cut."),
 
@@ -639,8 +641,8 @@ INDICATORS = [
 
 # Indicators whose latest figure has no working automatic source: their cards show a red
 # "Fill manually" button. Take an id out of this list once its data updates by itself.
-# (hand_if_blocked="..." on an indicator: the button appears by itself if that automatic source stops answering.)
-BY_HAND = {"gdp", "pmi", "corp_profit",
+# (hand_if_blocked="..." on an indicator: the button appears by itself if that automatic source, or every one of several, stops answering.)
+BY_HAND = {"pmi", "corp_profit",
            "monsoon", "reservoir", "kharif", "rbi_cpi_proj", "rbi_gdp_proj", "gnpa"}
 
 # fields that are optional
@@ -656,6 +658,7 @@ for _i in INDICATORS:
     _i.setdefault("release_day", None)
     _i.setdefault("next_hint", None)
     _i.setdefault("forecast_years", False)
-    _i.setdefault("hand_if_blocked", None)
+    _h = _i.setdefault("hand_if_blocked", ())
+    _i["hand_if_blocked"] = (_h,) if isinstance(_h, str) else _h
     _i.setdefault("fred_until", None)            # use FRED only up to this date
     _i.setdefault("stale_days", None)            # None = the usual limit for its frequency (see STALE_DAYS in update.py)
