@@ -317,6 +317,38 @@ def parse_rbi_press(t, found):
                       r"7\.1a Growth \(Per cent\)\s+((?:-?[\d.]+\s+){4}-?[\d.]+)", t)
         if m:   # last column = year-on-year growth of bank credit
             found["credit"][long_date(m.group(1))] = float(m.group(2).split()[-1])
+        return
+    m = re.search(r"Performance of (?:the )?Private Corporate (?:Business )?Sector during Q([1-4])\s*:\s*(\d{4})-\d{2}", t, re.I)
+    if m:   # quarterly: sales growth of listed private non-financial companies, all companies together
+        v = corp_sales_growth(t)
+        if v is not None:
+            found["corp_sales"][fiscal_quarter_end(int(m.group(1)), int(m.group(2)))] = v
+
+
+def fiscal_quarter_end(q, first_year):
+    """Q2 of 2026-27 -> 30 Sep 2026; Q4 of 2026-27 -> 31 Mar 2027."""
+    return [date(first_year, 6, 30), date(first_year, 9, 30), date(first_year, 12, 31), date(first_year + 1, 3, 31)][q - 1]
+
+
+FALLING = re.compile(r"\b(?:declin|contract|fell|fall|decreas|shr[aiu]nk|drop|reduc)\w*", re.I)
+
+
+def corp_sales_growth(t):
+    """Year-on-year sales growth of all companies, from the first sentence under 'Sales' in RBI's text, e.g.
+    '... sales growth of listed private non-financial companies strengthened further to 21.9 per cent (y-o-y)'.
+    'contracted by 5.0 per cent' is a fall (-5.0); 'growth declined to 5.0 per cent' is still +5.0.
+    Returns None when the sentence is about one sector only or gives no clear figure."""
+    s = re.search(r"Highlights\s*:?\s*Sales\s+(.{0,600})", t)
+    m = s and re.search(r"(?:(\w+(?: \w+)?) (by|to|at|of) )?(\(-\) ?|-|–)?(\d+(?:\.\d+)?) per cent", s.group(1))
+    if not m:
+        return None
+    before = s.group(1)[:m.start(4)]
+    if not re.search(r"\bsales\b", before, re.I) or re.search(r"manufactur|\bIT\b|information technology|services", before, re.I):
+        return None
+    v = float(m.group(4))
+    if m.group(3) or (m.group(2) == "by" and FALLING.search(m.group(1) or "")):
+        v = -v
+    return v if -70 <= v <= 150 else None
 
 
 _press = {}
@@ -324,10 +356,11 @@ _press = {}
 
 def fetch_rbi_press(field):
     """Reads the RBI press releases issued since the last run (once per run, shared by LAF, WACR,
-    forex reserves and bank credit): the daily 'Money Market Operations' and the weekly
-    'Weekly Statistical Supplement - Extract'."""
+    forex reserves, bank credit and company sales): the daily 'Money Market Operations', the weekly
+    'Weekly Statistical Supplement - Extract' and the quarterly 'Performance of Private Corporate
+    Business Sector'."""
     if "v" not in _press:
-        found = {"laf": {}, "wacr": {}, "fxres": {}, "credit": {}}
+        found = {"laf": {}, "wacr": {}, "fxres": {}, "credit": {}, "corp_sales": {}}
         start = STATE.get("rbi_press_next", 64250)
         nxt, err = scan_numbered(RBI_PR_URL, start, lambda k, raw, t: parse_rbi_press(t, found))
         STATE["rbi_press_next"] = nxt

@@ -74,7 +74,8 @@ for (const id of Object.keys(notes)) if (!ids.includes(id)) ids.push(id);
 const PHRASES = {
   repo: ["repo rate"], cpi: ["headline CPI", "CPI inflation", "actual CPI"], core: ["core inflation"],
   food: ["food inflation"], fuel: ["fuel inflation", "pump prices"], infl_exp: ["inflation expectations", "household expectations"],
-  gdp: ["actual GDP", "GDP growth", "quarterly GDP"], iip: ["IIP"], pmi: ["PMI"], credit: ["credit growth", "bank credit"],
+  gdp: ["actual GDP", "GDP growth", "quarterly GDP"], iip: ["IIP"], pmi: ["PMI"],
+  corp_sales: ["corporate sales growth", "company sales"], corp_profit: ["operating profit growth", "company profits"], credit: ["credit growth", "bank credit"],
   laf: ["LAF"], wacr: ["WACR"], crr: ["CRR"], slr: ["SLR"], m3: ["M3", "money supply"],
   gsec10: ["G-Sec", "India's 10-year"], usdinr: ["USD/INR", "rupee"], fpi: ["FPI", "foreign portfolio"],
   fxres: ["foreign exchange reserves"], trade: ["trade deficit"], monsoon: ["monsoon"], reservoir: ["reservoir"],

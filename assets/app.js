@@ -122,9 +122,10 @@
     let d = "";
     s.forEach((p, j) => { const x = X(xs[j]), y = Y(p[1]); d += j === 0 ? `M${x},${y}` : i.step ? `H${x}V${y}` : `L${x},${y}`; });
     const lx = X(xs[xs.length - 1]), ly = Y(ys[ys.length - 1]);
+    const col = i.pair && i.pair.ids[1] === i.id ? "var(--series-2)" : "var(--series)";
     return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      <path d="${d}" fill="none" stroke="var(--series)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-      <circle cx="${lx}" cy="${ly}" r="3" fill="var(--series)"/></svg>`;
+      <path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+      <circle cx="${lx}" cy="${ly}" r="3" fill="${col}"/></svg>`;
   }
 
   // the latest figure of these has no automatic source: you add it yourself after each release
@@ -195,13 +196,152 @@
   const periodFreq = (p, i) => (p === "raw" ? i.freq : p === "W" ? "D" : p);
 
   // ---------------------------------------------------------------- chart
-  function niceTicks(lo, hi, n) {
+  function niceTicks(lo, hi, n, top) {       // top = highest value that must fit below the last tick
     if (lo === hi) { lo -= 1; hi += 1; }
     const step0 = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
     const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= step0);
     const t0 = Math.floor(lo / step) * step, ticks = [];
-    for (let t = t0; t <= hi + step * 0.5; t += step) ticks.push(+t.toFixed(10));
+    for (let t = t0; t <= hi + step * 0.5 || ticks[ticks.length - 1] < top; t += step) ticks.push(+t.toFixed(10));
     return ticks;
+  }
+
+  // January ticks for long ranges, months for short ones
+  function dateTicks(x0, x1) {
+    const spanYears = (x1 - x0) / (365.25 * 864e5), xt = [];
+    if (spanYears > 2.5) {
+      const every = spanYears > 8 ? 2 : 1, endY = new Date(x1).getUTCFullYear();
+      for (let y = new Date(x0).getUTCFullYear(); y <= endY + 1; y++) if (y % every === 0) { const t = Date.UTC(y, 0, 1); if (t >= x0 && t <= x1) xt.push([t, String(y)]); }
+    } else {
+      const every = spanYears > 1.2 ? 3 : spanYears > 0.4 ? 2 : 1;
+      const d = new Date(Date.UTC(new Date(x0).getUTCFullYear(), new Date(x0).getUTCMonth(), 1));
+      while (d.getTime() <= x1) {
+        if (d.getTime() >= x0 && d.getUTCMonth() % every === 0) xt.push([d.getTime(), `${MONTHS[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`]);
+        d.setUTCMonth(d.getUTCMonth() + 1);
+      }
+    }
+    return xt;
+  }
+
+  // ------------------------------------------------- two indicators on one chart (catalogue field "pair")
+  const YEARS = { "1y": 1, "3y": 3, "5y": 5, "10y": 10 };
+  const signed = (v, dp) => (v > 0 ? "+" : "") + fmtNum(v, dp);
+  const pairOf = (i) => { const p = i.pair && i.pair.ids.map((id) => byId[id]); return p && p.every((x) => x && x.n) ? p : null; };
+  // circle for the first series, diamond for the second, so the lines differ by shape as well as colour
+  function marker(k, x, y, r, cls) {
+    const q = r * 1.35;
+    return k === 0 ? `<circle class="${cls} s1" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`
+      : `<path class="${cls} s2" d="M${x.toFixed(1)},${(y - q).toFixed(1)}l${q},${q}l${-q},${q}l${-q},${-q}z"/>`;
+  }
+  const keyMark = (k, w) => `<svg class="key" width="${w || 30}" height="14" aria-hidden="true">${w ? "" : `<line class="line s${k + 1}" x1="1" x2="29" y1="7" y2="7"/>`}${marker(k, (w || 30) / 2, 7, 4, "pt")}</svg>`;
+  function pairRows(i, period) {
+    const rows = new Map();
+    pairOf(i).forEach((ind, k) => resample(ind.series, period, ind.agg).forEach(([d, v]) => {
+      const key = bucketKey(pd(d), period === "raw" ? ({ M: "M", Q: "Q", H: "H", A: "A" }[i.freq] || "D") : period);
+      const r = rows.get(key) || { d, v: [null, null] };
+      if (d > r.d) r.d = d;
+      r.v[k] = v; rows.set(key, r);
+    }));
+    return [...rows.values()].sort((a, b) => (a.d < b.d ? -1 : 1)).map((r) => ({ ...r, t: pd(r.d).getTime() }));
+  }
+  const pairNote = (i, d) => pairOf(i).map((x) => (x.notes || {})[d]).filter(Boolean)[0] || "";
+  const gapText = (i, g) => (Math.abs(g) < 0.5 ? "Both growing at about the same pace" : i.pair.gap[g > 0 ? 0 : 1]);
+
+  function pairHead(i, rows, pf) {
+    const two = pairOf(i), both = rows.filter((r) => r.v[0] != null && r.v[1] != null), last = both[both.length - 1];
+    const firms = last && pairNote(i, last.d).match(/([\d,]+) companies/);
+    const late = two.find((x, k) => byHand(x) && x.last_date < two[1 - k].last_date);
+    const chips = [`${FREQ[i.freq]} data`, "% change on a year earlier", firms ? `All companies: ${fmtNum(+firms[1].replace(/,/g, ""), 0)}` : "All companies", "Source: RBI",
+      i.next_release ? `Next: ${i.next_release}` : ""].filter(Boolean);
+    return `<div class="pair-head"><h3>${esc(i.pair.title)}</h3>
+      ${last ? `<p class="pair-now"><b>${fmtDate(last.d, pf)}:</b> sales ${signed(last.v[0], 1)}%, operating profit ${signed(last.v[1], 1)}%. <span class="muted">${esc(gapText(i, last.v[1] - last.v[0]))}.</span></p>` : ""}
+      <p class="pair-chips">${chips.map((c, k) => `<span class="badge${k ? "" : " strong"}">${esc(c)}</span>`).join("")}${late ? `<button class="fill-btn" data-fill="${late.id}">✎ Fill manually: ${esc(i.pair.labels[two.indexOf(late)].replace(/ growth$/, "").toLowerCase())}, ${fmtDate(two.find((x) => x !== late).last_date, i.freq)}</button>` : ""}</p></div>`;
+  }
+
+  function renderPair(host, i, range, period) {
+    const two = pairOf(i), P = i.pair, pf = periodFreq(period, i), avg = period !== "raw" && NATIVE_RANK[period] > NATIVE_RANK[i.freq];
+    let rows = pairRows(i, period);
+    if (range !== "max") { const end = rows[rows.length - 1].t; rows = rows.filter((r) => r.t >= end - YEARS[range] * 365.25 * 864e5); }
+    const head = pairHead(i, pairRows(i, "raw"), i.freq);
+    const wireFill = () => host.querySelectorAll("[data-fill]").forEach((b) => (b.onclick = () => openDetail(b.dataset.fill, true)));
+    if (chartState.view === "table") {
+      const cell = (v) => `<td class="n">${v == null ? "-" : signed(v, 1)}</td>`;
+      host.innerHTML = head + `<div class="table-scroll"><table class="data-table pair-table"><thead><tr><th>${PERIOD_LABEL[period === "raw" ? i.freq : period] === "Quarterly" ? "Quarter" : "Period"}${avg ? " (average)" : ""}</th>${P.labels.map((l, k) => `<th class="n">${keyMark(k, 14)} ${esc(l)} (%)</th>`).join("")}<th class="n">Gap (points)</th><th>Note</th></tr></thead><tbody>${rows.slice().reverse().map((r) =>
+        `<tr><td>${fmtDate(r.d, pf)}</td>${r.v.map(cell).join("")}${cell(r.v[0] != null && r.v[1] != null ? r.v[1] - r.v[0] : null)}<td class="muted">${avg ? "" : esc(pairNote(i, r.d))}</td></tr>`).join("")}</tbody></table></div>`;
+      wireFill();
+      return;
+    }
+    const W = Math.max(300, host.clientWidth), small = W < 560, H = small ? 330 : 390, m = { l: 44, r: 62, t: 22, b: 30 };
+    const all = rows.flatMap((r) => r.v).filter((v) => v != null), lo = Math.min(0, ...all), hi = Math.max(0, ...all), pad = (hi - lo) * 0.05 || 1;
+    const ticks = niceTicks(lo < 0 ? lo - pad : 0, hi + pad, 6, hi), y0 = ticks[0], y1 = ticks[ticks.length - 1];
+    let x0 = rows[0].t, x1 = rows[rows.length - 1].t;
+    if (x0 === x1) { x0 -= 180 * 864e5; x1 += 180 * 864e5; }
+    const X = (t) => m.l + 8 + ((t - x0) / (x1 - x0)) * (W - m.l - m.r - 8), Y = (v) => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
+
+    // the gap between the lines, tinted by whichever is growing faster
+    const tint = ["", ""];
+    rows.forEach((b, j) => {
+      const a = rows[j - 1];
+      if (!a || [...a.v, ...b.v].some((v) => v == null)) return;
+      const da = a.v[1] - a.v[0], db = b.v[1] - b.v[0], pt = (r, k) => `${X(r.t).toFixed(1)},${Y(r.v[k]).toFixed(1)}`;
+      if (da * db >= 0) { tint[da + db >= 0 ? 0 : 1] += `M${pt(a, 0)}L${pt(b, 0)}L${pt(b, 1)}L${pt(a, 1)}Z`; return; }
+      const f = da / (da - db), c = `${X(a.t + f * (b.t - a.t)).toFixed(1)},${Y(a.v[0] + f * (b.v[0] - a.v[0])).toFixed(1)}`;
+      tint[da > 0 ? 0 : 1] += `M${pt(a, 0)}L${c}L${pt(a, 1)}Z`;
+      tint[db > 0 ? 0 : 1] += `M${pt(b, 0)}L${c}L${pt(b, 1)}Z`;
+    });
+    const line = (k) => { let pen = "M"; return rows.map((r) => { if (r.v[k] == null) { pen = "M"; return ""; } const c = `${pen}${X(r.t).toFixed(1)},${Y(r.v[k]).toFixed(1)}`; pen = "L"; return c; }).join(""); };
+    const gapPx = (W - m.l - m.r) / Math.max(1, rows.length - 1), r = Math.max(1.6, Math.min(4.5, gapPx * 0.3)), ring = r < 3 ? " tight" : "";
+    const pts = (k) => rows.map((q, j) => (q.v[k] == null ? "" : marker(k, X(q.t), Y(q.v[k]), rows.slice(j + 1).some((z) => z.v[k] != null) ? r : Math.max(r, 4.5) + 0.8, "pt" + ring))).join("");
+
+    // latest values at the right edge, kept apart so they never overlap
+    const ends = [0, 1].map((k) => { const e = [...rows].reverse().find((q) => q.v[k] != null); return e && { k, v: e.v[k], y: Y(e.v[k]) }; }).filter(Boolean).sort((a, b) => a.y - b.y);
+    if (ends.length === 2 && ends[1].y - ends[0].y < 17) { const mid = (ends[0].y + ends[1].y) / 2; ends[0].y = mid - 8.5; ends[1].y = mid + 8.5; }
+    const endLab = ends.map((e) => `${marker(e.k, W - m.r + 14, e.y, 3.2, "pt")}<text class="endlab" x="${W - m.r + 21}" y="${(e.y + 4).toFixed(1)}">${fmtNum(e.v, 1)}%</text>`).join("");
+
+    const events = (avg ? [] : P.events || []).map(([d, label, side]) => {
+      const q = rows.find((z) => z.d === d);
+      if (!q || q.v.every((v) => v == null)) return "";
+      // beside the lowest point of a dip (a little below it) or the highest point of a peak; skipped if neither side has room
+      const vals = q.v.filter((v) => v != null), low = Math.min(...vals) < 0, v = low ? Math.min(...vals) : Math.max(...vals), w = label.length * 6.2, x = X(q.t);
+      const fits = { left: x - 12 - w > m.l, right: x + 12 + w < W - m.r }, at = fits[side] ? side : fits.left ? "left" : fits.right ? "right" : "";
+      if (!at) return "";
+      const pos = `x="${(at === "left" ? x - 12 : x + 12).toFixed(1)}" text-anchor="${at === "left" ? "end" : "start"}"`, ty = Y(v) + (low ? 8 : 1);
+      return `<text class="evlab" ${pos} y="${ty.toFixed(1)}">${esc(label)}</text><text class="evsub" ${pos} y="${(ty + 13).toFixed(1)}">${fmtDate(q.d, pf)}</text>`;
+    }).join("");
+
+    const legend = P.labels.map((l, k) => `<span class="lg">${keyMark(k)}<b>${esc(l)}</b></span>`).join("") + `<i class="brk"></i>`
+      + P.gap.map((g, k) => (tint[k] ? `<span class="lg soft"><i class="sw s${k ? 1 : 2}"></i>${esc(g)}</span>` : "")).join("");
+    host.innerHTML = `${head}<div class="pair-legend">${legend}</div><div class="chart-wrap">
+      <svg class="chart pair" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="height:${H}px" role="img" aria-label="${esc(P.title)}, ${fmtDate(rows[0].d, pf)} to ${fmtDate(rows[rows.length - 1].d, pf)}. The Table button shows every figure.">
+        <g class="grid">${ticks.map((t) => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/>`).join("")}</g>
+        ${ticks.map((t) => `<text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${fmtNum(t, 0)}%</text>`).join("")}
+        ${dateTicks(x0, x1).map(([t, lab]) => `<text x="${X(t)}" y="${H - 10}" text-anchor="middle">${lab}</text>`).join("")}
+        <path class="gap s2" d="${tint[0]}"/><path class="gap s1" d="${tint[1]}"/>
+        <line class="zero" x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}"/>
+        <line class="cross" id="cross" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>
+        <path class="line s1" d="${line(0)}"/><path class="line s2" d="${line(1)}"/>
+        ${pts(0)}${pts(1)}${events}${endLab}
+        <g id="hdots"></g>
+        <rect id="hit" x="${m.l}" y="0" width="${W - m.l - m.r + 10}" height="${H}" fill="transparent"/>
+      </svg><div class="tooltip pair-tip" id="tip" hidden></div></div>
+      <p class="muted small pair-foot">${esc(P.sub)}</p>`;
+    wireFill();
+
+    const hit = $("#hit"), tip = $("#tip"), cross = $("#cross"), dots = $("#hdots"), svg = host.querySelector("svg.chart");
+    hit.addEventListener("pointermove", (ev) => {
+      const box = svg.getBoundingClientRect(), px = ((ev.clientX - box.left) / box.width) * W;
+      const q = rows.reduce((a, b) => (Math.abs(X(b.t) - px) < Math.abs(X(a.t) - px) ? b : a)), cx = X(q.t);
+      cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
+      dots.innerHTML = q.v.map((v, k) => (v == null ? "" : marker(k, cx, Y(v), 6, "pt"))).join("");
+      const g = q.v[0] != null && q.v[1] != null ? q.v[1] - q.v[0] : null, note = avg ? "" : pairNote(i, q.d);
+      tip.innerHTML = `<span class="muted">${fmtDate(q.d, pf)}${avg ? " (average)" : ""}</span>
+        ${q.v.map((v, k) => `<span class="tr">${keyMark(k, 14)}<span>${esc(P.labels[k])}</span><b>${v == null ? "not added yet" : signed(v, 1) + "%"}</b></span>`).join("")}
+        ${g == null ? "" : `<span class="tg">Gap ${signed(g, 1)} points</span><span class="muted">${esc(gapText(i, g))}</span>`}${note ? `<span class="muted">${esc(note)}</span>` : ""}`;
+      tip.hidden = false;
+      const sx = (cx / W) * box.width, w = tip.offsetWidth;
+      tip.style.left = Math.max(0, Math.min(box.width - w, sx + 16 + w <= box.width ? sx + 16 : sx - 16 - w)) + "px";
+      tip.style.top = "8px";
+    });
+    hit.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); dots.innerHTML = ""; });
   }
 
   let chartState = null;
@@ -210,9 +350,10 @@
     const { i, range, period } = chartState;
     const host = $("#chart-host");
     if (!host) return;
+    if (pairOf(i)) { renderPair(host, i, range, period); return; }
     let s = resample(i.series, period, i.agg);
     if (s.length && range !== "max") {
-      const yrs = { "1y": 1, "3y": 3, "5y": 5, "10y": 10 }[range];
+      const yrs = YEARS[range];
       const end = pd(s[s.length - 1][0]).getTime();
       s = s.filter((p) => pd(p[0]).getTime() >= end - yrs * 365.25 * 864e5);
     }
@@ -225,7 +366,7 @@
     (i.ref_lines || []).forEach(([v]) => { if (v >= lo - (hi - lo) * 0.6 && v <= hi + (hi - lo) * 0.6) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
     if (i.ref_band) { lo = Math.min(lo, i.ref_band[0]); hi = Math.max(hi, i.ref_band[1]); }
     const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.05 || 1;
-    const ticks = niceTicks(lo - pad, hi + pad, 5);
+    const ticks = niceTicks(lo - pad, hi + pad, 5, hi);
     const y0 = ticks[0], y1 = ticks[ticks.length - 1];
     // fewest decimals that show every tick exactly (0.25 steps -> 2dp, 0.1 -> 1dp, 5 -> 0dp)
     let tickDp = 0;
@@ -235,21 +376,7 @@
     const X = (x) => m.l + ((x - x0) / (x1 - x0)) * (W - m.l - m.r);
     const Y = (y) => m.t + (1 - (y - y0) / (y1 - y0)) * (H - m.t - m.b);
 
-    // x ticks
-    const spanYears = (x1 - x0) / (365.25 * 864e5);
-    const xt = [];
-    const startY = new Date(x0).getUTCFullYear(), endY = new Date(x1).getUTCFullYear();
-    if (spanYears > 2.5) {
-      const every = spanYears > 8 ? 2 : 1;
-      for (let y = startY; y <= endY + 1; y++) if (y % every === 0) { const t = Date.UTC(y, 0, 1); if (t >= x0 && t <= x1) xt.push([t, String(y)]); }
-    } else {
-      const every = spanYears > 1.2 ? 3 : spanYears > 0.4 ? 2 : 1;
-      const d = new Date(Date.UTC(new Date(x0).getUTCFullYear(), new Date(x0).getUTCMonth(), 1));
-      while (d.getTime() <= x1) {
-        if (d.getTime() >= x0 && d.getUTCMonth() % every === 0) xt.push([d.getTime(), `${MONTHS[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`]);
-        d.setUTCMonth(d.getUTCMonth() + 1);
-      }
-    }
+    const xt = dateTicks(x0, x1);
 
     let path = "", fcPath = "";
     const fcFrom = i.forecast_from ? Date.UTC(i.forecast_from - 1, 11, 31) : null;
@@ -447,7 +574,7 @@
       </table>
       <p style="margin-top:1.2rem"><a class="btn-primary" href="${esc(i.source_url)}" target="_blank" rel="noopener">Go to the original data provider ↗</a></p>`;
 
-    chartState = { i, range: "10y", period: "raw", view: "chart" };
+    chartState = { i, range: (i.pair && i.pair.range) || "10y", period: "raw", view: "chart" };
     const sync = () => {
       panel.querySelectorAll("[data-range]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.range === chartState.range));
       panel.querySelectorAll("[data-period]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.period === chartState.period));

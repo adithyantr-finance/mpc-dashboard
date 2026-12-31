@@ -21,6 +21,10 @@ Every indicator is one dict. Fields:
                     status: good / watch / bad / info ; signal: hike / hold / cut / none
   ref_lines       : horizontal reference lines on the chart: (value, label)
   ref_band        : shaded band on the chart: (low, high, label)
+  pair            : (optional) draws two indicators on one chart, with a legend and the gap between them shaded.
+                    ids/labels: the two indicators (first = blue circles, second = orange diamonds); title, sub: text above
+                    the chart; gap: legend text when the second / the first grows faster; range: time range shown first;
+                    events: marked quarters (date, label, side of the line the label goes on)
   up              : "good", "bad" or "depends"  - is a RISE good for the economy?
   up_text, about, read, mpc : learning text
 """
@@ -50,6 +54,19 @@ GDP_BANDS = [
     (8.0, "good", "hold", "Close to or slightly above potential"),
     (None, "watch", "hike", "Very fast growth - watch for overheating"),
 ]
+
+# Company sales and operating profit are drawn together on one chart (see "pair" above)
+CORP_URL = "https://data.rbi.org.in/DBIE/#/dbie/reports/Statistics/Corporate%20Sector/Listed%20Non-Government%20Non-Financial%20Companies"
+CORP_PAIR = dict(
+    ids=["corp_sales", "corp_profit"],
+    labels=["Sales growth", "Operating profit growth"],
+    title="Company sales and operating profit growth",
+    sub="All listed private companies outside finance (about 2,500 to 3,300 each quarter). Each point compares one quarter with the same quarter a year earlier. Source: RBI.",
+    gap=["Profit growing faster than sales: good for margins", "Sales growing faster than profit: margins under pressure"],
+    range="5y",
+    events=[("2020-06-30", "Covid lockdown", "left"), ("2021-06-30", "Rebound from a low base", "right"),
+            ("2022-09-30", "High raw material costs", "right")],
+)
 
 INDICATORS = [
     # ------------------------------------------------------------------ POLICY
@@ -295,6 +312,37 @@ INDICATORS = [
          about="Purchasing Managers' Index from a monthly survey of about 400 manufacturers on output, new orders, employment, delivery times and stocks. 50 separates expansion from contraction. The full history is proprietary; the headline number is public.",
          read="It is a diffusion index: it shows how broad growth is, not how big. The input- and output-price sub-indices in the release are early inflation signals.",
          mpc="The earliest monthly read on activity, out weeks before IIP."),
+
+    dict(id="corp_sales", no="+", name="Corporate Sales Growth (YoY)", group=G_GROWTH, unit="%", dp=1, freq="Q",
+         release="Quarterly, about two months after the quarter ends (late Feb, June, late Aug, late Nov), by RBI",
+         refresh="Automatic (RBI press release, checked twice a day) + manual", source_name="RBI - Performance of Private Corporate Business Sector",
+         source_url=CORP_URL,
+         auto=[("rbi_press", "corp_sales")], manual=True, agg="mean", pair=CORP_PAIR,
+         bands=[(0.0, "bad", "cut", "Company sales are shrinking - demand is very weak"),
+                (5.0, "watch", "cut", "Weak sales growth"),
+                (15.0, "good", "hold", "Healthy sales growth"),
+                (None, "watch", "hike", "Very fast - strong demand, rising prices or a weak base")],
+         ref_lines=[(0, "Zero")],
+         up="good",
+         up_text="Rising sales mean customers are buying more, which supports output, jobs and investment. Part of a rise can be higher prices, so check inflation before calling it strong demand.",
+         about="Growth in the total sales of over 3,000 listed private companies outside finance (manufacturing, IT and other services), compared with the same quarter a year earlier. RBI adds up their quarterly results. Banks, other finance companies and government-owned companies are left out.",
+         read="It is measured in rupees, so it mixes volumes and prices. Compare it with nominal GDP growth and with operating profit growth on the same chart. A very weak quarter last year can make this year look strong.",
+         mpc="Strong sales with rising prices point to firm demand, which argues against a cut. Weak sales for several quarters mean demand is soft and leave room to cut. It arrives about two months after the quarter, around the same time as GDP."),
+
+    dict(id="corp_profit", no="+", name="Corporate Operating Profit Growth (YoY)", group=G_GROWTH, unit="%", dp=1, freq="Q",
+         release="Quarterly, about two months after the quarter ends (late Feb, June, late Aug, late Nov), by RBI",
+         refresh="Manual entry, four times a year (RBI data portal, Table 1A, row 'Operating Profits')", source_name="RBI - Performance of Private Corporate Business Sector",
+         source_url=CORP_URL,
+         auto=[], manual=True, agg="mean", pair=CORP_PAIR,
+         bands=[(0.0, "bad", "cut", "Operating profits are shrinking - firms may cut investment and hiring"),
+                (5.0, "watch", "hold", "Weak profit growth"),
+                (None, "good", "hold", "Healthy profit growth")],
+         ref_lines=[(0, "Zero")],
+         up="good",
+         up_text="Growing profits give companies the money and confidence to invest and hire. If profit grows much faster than sales, firms may be raising prices by more than their costs, which can feed inflation.",
+         about="Growth in the combined operating profit of over 3,000 listed private non-financial companies, compared with the same quarter a year earlier. Operating profit is what is left after raw materials, wages and other running costs, but before other income, depreciation, interest and tax.",
+         read="Compare it with sales growth on the same chart: the shaded gap shows which is growing faster. Profit ahead is good for margins; sales ahead puts them under pressure. Operating profit is steadier than net profit, which jumps with one-off gains and tax. Check whether the quarter a year earlier was unusually weak or strong.",
+         mpc="It shows pricing power. If costs rise but profits keep growing, firms are passing the costs on to customers, which warns about core inflation. If margins are squeezed, firms are absorbing the costs: that holds prices down for now but can slow investment and hiring."),
 
     # ----------------------------------------------------------- MONEY & CREDIT
     dict(id="credit", no="10", name="Bank Credit Growth (YoY)", group=G_MONEY, unit="%", dp=1, freq="F",
@@ -589,7 +637,7 @@ INDICATORS = [
 
 # Indicators whose latest figure has no working automatic source: their cards show a red
 # "Fill manually" button. Take an id out of this list once its data updates by itself.
-BY_HAND = {"cpi", "core", "food", "fuel", "gdp", "iip", "pmi", "m3", "trade",
+BY_HAND = {"cpi", "core", "food", "fuel", "gdp", "iip", "pmi", "corp_profit", "m3", "trade",
            "monsoon", "reservoir", "kharif", "rbi_cpi_proj", "rbi_gdp_proj", "gnpa"}
 
 # fields that are optional

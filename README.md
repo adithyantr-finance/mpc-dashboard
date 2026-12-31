@@ -1,6 +1,6 @@
 # Student MPC Dashboard - India
 
-A free, self-updating dashboard of 37 macroeconomic indicators for Monetary Policy Committee practice.
+A free, self-updating dashboard of 39 macroeconomic indicators for Monetary Policy Committee practice.
 It runs on GitHub, needs no paid service, and keeps working without Claude.
 
 - **Website**: GitHub Pages (free)
@@ -43,8 +43,8 @@ It runs on GitHub, needs no paid service, and keeps working without Claude.
 
 ## 2. Adding a new value (manual indicators)
 
-Indicators marked **Manual** have no free automatic feed (CPI breakdown, PMI, GDP, credit, LAF, FPI, monsoon, reservoirs and so on).
-In Phase 2 you will get an email when each one is due. Then:
+Indicators with a red **✎ Fill manually** button have no free automatic feed (CPI, PMI, GDP, operating profit growth, monsoon, reservoirs and so on).
+You get an email when each one is due. Then use **＋ Add value** on the indicator (or your Google Sheet), or edit its file:
 
 1. Open the indicator's file in `data/manual/` on GitHub, for example `data/manual/cpi.csv`, and click the pencil icon.
 2. Add **one line at the bottom**: `date,value,note`
@@ -65,14 +65,15 @@ Each indicator's detail page shows its exact file name and an example line.
 
 ## 3. What is automatic and what is manual
 
-| Automatic (no action needed) | Computed | Manual (you add values) |
+| Automatic (no action needed) | Computed | Manual (red **✎ Fill manually** on the card) |
 |---|---|---|
-| USD/INR, US 10Y yield, Brent, DXY, India VIX (Yahoo Finance, 10-yr daily history) | Real policy rate | Core, food and fuel inflation; household inflation expectations |
-| Repo, CRR, SLR, 91-day T-bill, 10Y G-Sec, FBIL USD/INR (RBI homepage, daily) | Term spread | GDP*, IIP*, Manufacturing PMI |
-| CPI*, IIP*, GDP*, M3*, WACR*, 10Y G-Sec* history (FRED) | WACR-Repo spread | Bank credit, M3*, LAF, WACR* |
-| US Fed funds rate (FRED) | | FPI flows, forex reserves, trade deficit |
-| IMF GDP forecast (IMF DataMapper) | | Monsoon, reservoirs, kharif sowing |
-| Current account % of GDP (World Bank, annual) | | GNPA, RBI inflation and GDP projections |
+| USD/INR, US 10Y yield, Brent, DXY, India VIX (Yahoo Finance, daily) | Real policy rate | CPI*, core, food and fuel inflation |
+| Repo, CRR, SLR, 91-day T-bill, 10Y G-Sec (RBI homepage, daily) | Term spread | GDP*, IIP*, Manufacturing PMI |
+| LAF, WACR, forex reserves, bank credit, corporate sales growth (RBI press releases) | WACR-Repo spread | Corporate operating profit growth (quarterly, RBI data portal) |
+| Household inflation expectations (RBI survey file) | | M3*, trade deficit |
+| FPI flows (NSDL) | | Monsoon, reservoirs, kharif sowing |
+| US Fed funds rate (FRED), IMF GDP forecast (IMF DataMapper) | | GNPA, RBI inflation and GDP projections |
+| Current account % of GDP (World Bank, annual) | | |
 
 \* FRED provides history for these, but some of those series stop updating after a while. Recent months come from your manual entries, and manual values always win over automatic ones for the same date.
 

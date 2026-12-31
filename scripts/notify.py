@@ -372,9 +372,18 @@ def policy_change(ind, old):
     return subject, wrap(f"{ind['name']}: {fmt_val(ind, old)} → {fmt_val(ind, ind['last'])}", intro, ind_block(ind), "policy")
 
 
-def new_data(ind):
+def new_data(ind, inds):
     subject = f"📊 New data: {ind['name']} {fmt_val(ind, ind['last'])} ({fmt_date(ind['last_date'], ind['freq'])})"
     intro = "A new figure has arrived automatically and your dashboard has been updated."
+    # if it shares a chart with an indicator you type in yourself, ask for the same period now
+    for pid in (ind.get("pair") or {}).get("ids", []):
+        other = inds.get(pid)
+        if other and pid != ind["id"] and other.get("by_hand") and (other.get("last_date") or "") < ind["last_date"]:
+            when, todo = fmt_date(ind["last_date"], ind["freq"]), calendar_rules.EVENTS[calendar_rules.event_of(pid)]["todo"]
+            intro += (f"<div style='margin:12px 0;padding:14px 16px;background:#fdf0f0;border-left:4px solid #b42324;border-radius:6px'>"
+                      f"<b>✎ To fill manually: {escape(other['name'])} for {when}</b><br>{escape(todo)}</div>"
+                      + button(other["source_url"], "Go to the RBI table ↗")
+                      + (button(add_url(other), "Add the value ✎", True) if add_url(other) else ""))
     return subject, wrap(ind["name"], intro, ind_block(ind), "newdata")
 
 
@@ -520,7 +529,7 @@ def main():
                     emails.append(status_change(ind, s_old))
             elif (not ind.get("derived") and ind.get("last_date") != old.get("last_date")
                   and ind.get("last_origin") not in TYPED):
-                emails.append(new_data(ind))
+                emails.append(new_data(ind, inds))
 
     sent_ok = True
     if emails:
