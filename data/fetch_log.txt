@@ -1,9 +1,9 @@
-Run 2026-12-31 01:17 IST
+Run 2026-12-31 15:09 IST
 sheet          google-sheet:Entry           ok (0 rows); 0 values used
 repo           rbi_home:repo                ok (1 pts); cache 11 pts
-laf            rbi_press:laf                ok (0 pts); cache 6 pts
+laf            rbi_press:laf                ok (1 pts); cache 7 pts
 wacr           fred:IRSTCI01INM156N         ok (707 pts); cache 707 pts
-wacr           rbi_press:wacr               ok (0 pts); cache 3 pts
+wacr           rbi_press:wacr               ok (1 pts); cache 4 pts
 crr            rbi_home:crr                 ok (1 pts); cache 11 pts
 slr            rbi_home:slr                 ok (1 pts); cache 11 pts
 tbill91        rbi_home:tbill91             ok (1 pts); cache 11 pts
@@ -17,17 +17,17 @@ gsec10         fred:INDIRLTLT01STM          ok (180 pts); cache 180 pts
 gsec10         rbi_home:gsec10              ok (1 pts); cache 11 pts
 usdinr         fred:DEXINUS                 ok (13529 pts); cache 13529 pts
 usdinr         rbi_home:usdinr              ok (1 pts); cache 11 pts
-usdinr         yahoo:INR=X                  ok (5985 pts); cache 5985 pts
+usdinr         yahoo:INR=X                  ok (5986 pts); cache 5986 pts
 fpi            nsdl_fpi:total               ok (11 pts); cache 11 pts
 fxres          rbi_press:fxres              ok (0 pts); cache 1 pts
 trade          fred_diff:XTIMVA01INM667N    ok (442 pts); cache 442 pts
 cad            worldbank:BN.CAB.XOKA.GD.ZS  ok (51 pts); cache 51 pts
 reservoir      cwc:allindia                 failed: HTTP Error 401: Unauthorized; cache 0 pts
-us10y          fred:DGS10                   ok (16231 pts); cache 16231 pts
+us10y          fred:DGS10                   ok (16232 pts); cache 16232 pts
 us10y          yahoo:^TNX                   ok (7033 pts); cache 7033 pts
 fedfunds       fred:FEDFUNDS                ok (869 pts); cache 869 pts
-dxy            yahoo:DX-Y.NYB               ok (7077 pts); cache 7077 pts
+dxy            yahoo:DX-Y.NYB               ok (7078 pts); cache 7078 pts
 brent          fred:DCOILBRENTEU            ok (9160 pts); cache 9160 pts
-brent          yahoo:BZ=F                   ok (4835 pts); cache 4835 pts
-vix            yahoo:^INDIAVIX              ok (4611 pts); cache 4611 pts
+brent          yahoo:BZ=F                   ok (4836 pts); cache 4836 pts
+vix            yahoo:^INDIAVIX              ok (4613 pts); cache 4613 pts
 imf_gdp        imf:NGDP_RPCH                ok (52 pts); cache 52 pts
