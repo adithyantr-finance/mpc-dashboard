@@ -396,8 +396,8 @@ def status_change(ind, old):
 
 def overdue(late):
     """Weekly check: figures older than they should be, split into 'add by hand' and 'automatic, stuck'."""
-    by_hand = [i for i in late if not i.get("auto_sources")]
-    stuck = [i for i in late if i.get("auto_sources")]
+    by_hand = [i for i in late if i.get("by_hand")]
+    stuck = [i for i in late if not i.get("by_hand")]
     subject = f"🧾 Weekly check: {len(late)} indicator{'s' if len(late) != 1 else ''} need{'s' if len(late) == 1 else ''} a newer value"
     intro = ("These indicators have not had a new figure for longer than their usual release gap. "
              "The 'Next release' line on each card tells you when the next one is due.")
@@ -409,7 +409,7 @@ def overdue(late):
                 f"<tr><td colspan='3' style='font-size:12px;color:#777;text-transform:uppercase;letter-spacing:.5px;padding:0 10px 2px'>{title}</td></tr>"
                 f"<tr><td colspan='3' style='font-size:13px;color:#555;padding:0 10px 6px'>{note}</td></tr>"
                 + "".join(compact(i) for i in items) + "</table>")
-    body = (block("Add these by hand", "No automatic source exists for these - add the latest figure from the release.", by_hand)
+    body = (block("Add these by hand", "No automatic source is giving these right now - add the latest figure from the release.", by_hand)
             + block("Automatic source seems stuck", "These normally update by themselves. Add the latest figure by hand for now; "
                     "the automatic update carries on once the source works again.", stuck))
     return subject, wrap("Weekly check", intro, body, "overdue")
@@ -497,7 +497,7 @@ def main():
         # 1. release-day reminders (once per event per day)
         for eid, ev in calendar_rules.EVENTS.items():
             key = f"{eid}:{TODAY.isoformat()}"
-            if ev.get("auto"):
+            if ev.get("auto") and not any(inds[i].get("by_hand") for i in ev["indicators"] if i in inds):
                 continue                               # arrives by itself - the weekly check covers a stuck source
             if TODAY in calendar_rules.dates_for(eid, TODAY, TODAY) and key not in state["sent"]:
                 emails.append(reminder(eid, inds))

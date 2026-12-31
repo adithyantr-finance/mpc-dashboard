@@ -12,8 +12,9 @@ released on the decision day; the minutes follow 14 days later. You get reminder
 emails 30, 14 and 7 days before each meeting starts.
 
 auto=True on an event below: its data now arrives by itself, so there is no release-day
-email (the dashboard still shows the date). If an automatic source stops working, the
-weekly Monday check email lists the indicator so you can add the value by hand.
+email (the dashboard still shows the date) unless one of its indicators needs typing in at
+the moment. If an automatic source stops working, the weekly Monday check email lists the
+indicator so you can add the value by hand.
 
 FOMC_MEETINGS: US Federal Reserve (FOMC) meetings as (first day, decision day), from
 https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm . The decision comes
@@ -71,8 +72,8 @@ EVENTS = {
                 indicators=["cpi", "core", "food", "fuel"],
                 todo="Add last month's headline CPI, food (CFPI) and fuel & light inflation. Core = RBI/analyst estimate (CPI excluding food & fuel) - add it when you see it.",
                 url="https://www.mospi.gov.in/"),
-    "iip": dict(name="Industrial production - IIP (MoSPI)", rule=("monthly", 28), time="4:00 PM IST",
-                indicators=["iip"], todo="Add the IIP year-on-year growth for the latest month.",
+    "iip": dict(name="Industrial production - IIP (MoSPI)", rule=("monthly", 28), time="4:00 PM IST", auto=True,
+                indicators=["iip"], todo="IIP normally updates by itself, but MoSPI's data service has not answered lately. Add the IIP year-on-year growth for the latest month from MoSPI's press release.",
                 url="https://www.mospi.gov.in/"),
     "pmi": dict(name="HSBC India Manufacturing PMI", rule=("first_working_day",), time="10:30 AM IST",
                 indicators=["pmi"], todo="Add last month's headline Manufacturing PMI.",
@@ -90,9 +91,9 @@ EVENTS = {
                  indicators=["corp_profit", "corp_sales"],
                  todo="Sales growth updates by itself within a day of RBI's release (check that it did). Add operating profit growth for all companies: on the RBI data page open table 1, choose the new quarter and press Run, then copy the 'Operating Profits' figure from the last 'Y-o-Y Growth' column. Date it on the quarter's last day (e.g. 31 Dec for Oct-Dec). If RBI shows a log-on page, close it and open the table again; it can take a few tries. If the new quarter is not listed yet, RBI is running a few days late.",
                  url="https://data.rbi.org.in/DBIE/#/dbie/reports/Statistics/Corporate%20Sector/Listed%20Non-Government%20Non-Financial%20Companies"),
-    "wss": dict(name="RBI Weekly Statistical Supplement", rule=("weekday", 4, None), time="5:00 PM IST",
+    "wss": dict(name="RBI Weekly Statistical Supplement", rule=("weekday", 4, None), time="5:00 PM IST", auto=True,
                 indicators=["fxres", "credit", "m3"],
-                todo="Forex reserves and bank credit growth update automatically. Add broad money (M3) growth from RBI's fortnightly 'Money Supply' release when it is out.",
+                todo="Forex reserves, bank credit growth and broad money (M3) growth update automatically.",
                 url="https://www.rbi.org.in/Scripts/WSSView.aspx"),
     "laf": dict(name="Weekly liquidity check (LAF / WACR)", rule=("weekday", 0, None), time="", auto=True,
                 indicators=["laf"], todo="LAF and the call rate (WACR) update automatically from RBI's daily Money Market Operations press release.",

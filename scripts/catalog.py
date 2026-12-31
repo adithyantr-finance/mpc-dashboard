@@ -285,17 +285,17 @@ INDICATORS = [
 
     dict(id="iip", no="8", name="Industrial Production (IIP, YoY)", group=G_GROWTH, unit="%", dp=1, freq="M",
          release="Monthly, around the 28th, for the previous month, by MoSPI", release_day=28,
-         refresh="Manual entry; FRED history", source_name="MoSPI - Index of Industrial Production",
+         refresh="Automatic (MoSPI data service, checked twice a day) + manual", source_name="MoSPI - Index of Industrial Production",
          source_url="https://www.mospi.gov.in/",
-         auto=[("fred", "INDPROINDMISMEI", "yoy")], manual=True, agg="last",
+         auto=[("mospi", "iip"), ("fred", "INDPROINDMISMEI", "yoy")], hand_if_blocked="mospi", stale_days=95, manual=True, agg="last",
          bands=[(0.0, "bad", "cut", "Industrial output shrinking"),
                 (3.0, "watch", "hold", "Sluggish industry"),
                 (None, "good", "hold", "Healthy industrial growth")],
          ref_lines=[(0, "Zero")],
          up="good",
          up_text="Higher industrial output means stronger manufacturing, mining and power activity, and more jobs.",
-         about="Year-on-year growth in the volume of output of mining, manufacturing and electricity. A monthly proxy for the industrial part of GDP.",
-         read="It is volatile and prone to base effects - read the 3-month average. Capital goods and consumer durables tell you about investment and urban demand.",
+         about="Year-on-year growth in the volume of output of mining, manufacturing and electricity (the new series adds gas and water supply). A monthly proxy for the industrial part of GDP.",
+         read="It is volatile and prone to base effects - read the 3-month average. Capital goods and consumer durables tell you about investment and urban demand. Figures up to March 2024 use the old base year (2011-12), later ones the new base (2022-23).",
          mpc="A timely growth signal between GDP releases."),
 
     dict(id="pmi", no="9", name="Manufacturing PMI (HSBC India)", group=G_GROWTH, unit="", dp=1, freq="M",
@@ -361,17 +361,17 @@ INDICATORS = [
          mpc="Strong credit with high inflation argues for tightening; weak credit despite cuts suggests a transmission or demand problem."),
 
     dict(id="m3", no="15", name="Broad Money (M3) Growth (YoY)", group=G_MONEY, unit="%", dp=1, freq="F",
-         release="Fortnightly, RBI Weekly Statistical Supplement",
-         refresh="Manual entry; FRED history", source_name="RBI - Money Supply (WSS)",
+         release="Every fortnight (for the 15th and the month end), one to two weeks later, in RBI's Weekly Statistical Supplement",
+         refresh="Automatic (RBI weekly tables, checked twice a day) + manual", source_name="RBI - Money Supply (WSS)",
          source_url="https://www.rbi.org.in/Scripts/WSSView.aspx",
-         auto=[("fred", "MABMM301INM189S", "yoy")], manual=True, agg="last",
+         auto=[("rbi_wss", "m3")], manual=True, agg="last",
          bands=[(8.0, "watch", "cut", "Slow money growth"),
                 (12.0, "good", "hold", "Consistent with target inflation + growth"),
                 (None, "watch", "hike", "Fast money growth - inflation risk")],
          up="depends",
          up_text="Money growth well above nominal GDP growth can fuel inflation; too little starves the economy.",
          about="Growth in M3 = currency with the public + bank deposits + other deposits with the RBI. A broad gauge of the money supply.",
-         read="Its link with inflation is loose in the short run but matters over several years. Compare with nominal GDP growth.",
+         read="Its link with inflation is loose in the short run but matters over several years. Compare with nominal GDP growth. During 2026 the rate zigzags: RBI moved to reporting on the 15th and the last day of each month, but compared with the nearest Friday of 2025. From December 2026 the dates match again.",
          mpc="A cross-check: rapid money and credit expansion together with rising inflation strengthens the case for tightening."),
 
     # ---------------------------------------------------- MARKETS & EXTERNAL
@@ -637,7 +637,8 @@ INDICATORS = [
 
 # Indicators whose latest figure has no working automatic source: their cards show a red
 # "Fill manually" button. Take an id out of this list once its data updates by itself.
-BY_HAND = {"cpi", "core", "food", "fuel", "gdp", "iip", "pmi", "corp_profit", "m3", "trade",
+# (hand_if_blocked="..." on an indicator: the button appears by itself if that automatic source stops answering.)
+BY_HAND = {"cpi", "core", "food", "fuel", "gdp", "pmi", "corp_profit", "trade",
            "monsoon", "reservoir", "kharif", "rbi_cpi_proj", "rbi_gdp_proj", "gnpa"}
 
 # fields that are optional
@@ -653,3 +654,5 @@ for _i in INDICATORS:
     _i.setdefault("release_day", None)
     _i.setdefault("next_hint", None)
     _i.setdefault("forecast_years", False)
+    _i.setdefault("hand_if_blocked", None)
+    _i.setdefault("stale_days", None)            # None = the usual limit for its frequency (see STALE_DAYS in update.py)

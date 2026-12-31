@@ -68,14 +68,17 @@ Each indicator's detail page shows its exact file name and an example line.
 | Automatic (no action needed) | Computed | Manual (red **✎ Fill manually** on the card) |
 |---|---|---|
 | USD/INR, US 10Y yield, Brent, DXY, India VIX (Yahoo Finance, daily) | Real policy rate | CPI*, core, food and fuel inflation |
-| Repo, CRR, SLR, 91-day T-bill, 10Y G-Sec (RBI homepage, daily) | Term spread | GDP*, IIP*, Manufacturing PMI |
+| Repo, CRR, SLR, 91-day T-bill, 10Y G-Sec (RBI homepage, daily) | Term spread | GDP*, Manufacturing PMI |
 | LAF, WACR, forex reserves, bank credit, corporate sales growth (RBI press releases) | WACR-Repo spread | Corporate operating profit growth (quarterly, RBI data portal) |
-| Household inflation expectations (RBI survey file) | | M3*, trade deficit |
-| FPI flows (NSDL) | | Monsoon, reservoirs, kharif sowing |
-| US Fed funds rate (FRED), IMF GDP forecast (IMF DataMapper) | | GNPA, RBI inflation and GDP projections |
+| Broad money M3 (RBI weekly tables), industrial production IIP (MoSPI data service) | | Trade deficit |
+| Household inflation expectations (RBI survey file) | | Monsoon, reservoirs, kharif sowing |
+| FPI flows (NSDL) | | GNPA, RBI inflation and GDP projections |
+| US Fed funds rate (FRED), IMF GDP forecast (IMF DataMapper) | | |
 | Current account % of GDP (World Bank, annual) | | |
 
 \* FRED provides history for these, but some of those series stop updating after a while. Recent months come from your manual entries, and manual values always win over automatic ones for the same date.
+
+If MoSPI's data service ever stops answering for 10 days, the red **✎ Fill manually** button and the release-day email for IIP come back by themselves.
 
 ---
 

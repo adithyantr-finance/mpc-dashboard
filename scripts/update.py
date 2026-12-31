@@ -370,6 +370,81 @@ def fetch_rbi_press(field):
     return _press["v"][field]
 
 
+# ----------------------------------------------------------------- RBI weekly tables (broad money, M3)
+RBI_WSS_URL = "https://www.rbi.org.in/Scripts/WSSView.aspx?Id={}"
+
+
+def wss_m3(t):
+    """(date, year-on-year growth of M3) from the weekly table 'Money Stock: Components and Sources';
+    None for any other table. M3 is its first row: 12 numbers, the last one being the growth rate.
+    The rate must agree with the amounts in the same row, so if RBI changes the layout the dashboard
+    shows no new figure rather than a wrong one."""
+    h = re.search(r"Date\s*:\s*([A-Z][a-z]{2} \d{1,2}, \d{4})\s+Money Stock\s*:\s*Components and Sources"
+                  r"(.{0,700}?)\s1 2 3 4 5 6 7 8 9 10 11 12\s+M\s?3\b[*#^]?\s+(.{0,300})", t)
+    if not h:
+        return None
+    issued = long_date(h.group(1))
+    days = [(MONTHS[m], int(day)) for m, day in re.findall(r"\b([A-Z][a-z]{2})[a-z]*\.?\s?(\d{1,2})\b", h.group(2).split("Amount")[0])
+            if m in MONTHS]                      # 'Mar. 31 Dec. 15': the last one is the latest fortnight
+    vals = [0.0 if x in "-–−—" else num(re.sub("[–−—]", "-", x)) for x in h.group(3).split()[:12]]
+    now, change, growth = vals[1], vals[10], vals[11]
+    if abs(change / (now - change) * 100 - growth) > 0.15:
+        raise ValueError("M3 growth does not match the amounts in its own row")
+    dt = date(issued.year, *days[-1])
+    return (dt if dt <= issued else dt.replace(year=dt.year - 1)), growth
+
+
+def fetch_rbi_wss():
+    """Reads the tables of each new Weekly Statistical Supplement (about 15 every Friday, numbered in
+    order) and picks out M3 growth, which RBI updates every fortnight."""
+    found, start = {}, STATE.get("rbi_wss_next", 28929)
+
+    def handle(k, raw, t):
+        try:
+            got = wss_m3(t)
+        except (ValueError, IndexError, ZeroDivisionError) as e:   # unreadable table: note it, carry on with the next
+            print(f"   ! RBI weekly table {k} not used: {e}")
+            return
+        if got:
+            found[got[0]] = got[1]
+
+    nxt, err = scan_numbered(RBI_WSS_URL, start, handle)
+    STATE["rbi_wss_next"] = nxt
+    if err and nxt == start:
+        raise err
+    return found
+
+
+# ----------------------------------------------------------------- MoSPI data service (industrial production)
+MOSPI_IIP = "https://api.mospi.gov.in/api/iip/getIIPMonthly?base_year={}&type=General&limit=200&Format=JSON"
+
+
+def iip_growth(rows):
+    """{month: year-on-year growth} for one base year of the IIP. For the first year of a base MoSPI's
+    service gives 'index minus 100', which is not growth over a year earlier. So a month is used only
+    when the same month a year earlier is in the same base and the two index numbers confirm the rate."""
+    idx = {}
+    for r in rows:
+        g = str(r.get("growth_rate") or "").strip()
+        idx[date(int(r["year"]), MONTH_NAMES.index(r["month"]) + 1, 1)] = (float(r["index"]), float(g) if re.fullmatch(r"-?\d+(\.\d+)?", g) else None)
+    out = {}
+    for dt, (index, g) in idx.items():
+        before = idx.get(dt.replace(year=dt.year - 1))
+        if before and g is not None and abs((index / before[0] - 1) * 100 - g) <= 0.2:
+            out[dt] = g
+    return out
+
+
+def fetch_mospi_iip():
+    """Industrial production growth, official series: base 2011-12 up to Mar 2024, base 2022-23 after that."""
+    out = {}
+    for base in ("2011-12", "2022-23"):          # the newer base comes last, so it wins where both exist
+        out.update(iip_growth(json.loads(http_get(MOSPI_IIP.format(base), timeout=60))["data"]))
+    if len(out) < 100:
+        raise ValueError(f"only {len(out)} months found")
+    return out
+
+
 def xlsx_sheet(blob, want):
     """{row: {column letter: value}} for the first sheet whose name contains `want`."""
     z = zipfile.ZipFile(io.BytesIO(blob))
@@ -569,6 +644,10 @@ def _run_source(ind, src):
         return fetch_rbi_press(src[1])
     if kind == "rbi_iesh":
         return fetch_rbi_iesh(cache_file(ind, src))
+    if kind == "rbi_wss":
+        return fetch_rbi_wss()
+    if kind == "mospi":
+        return fetch_mospi_iip()
     if kind == "nsdl_fpi":
         return fetch_nsdl_fpi()
     if kind == "cwc":
@@ -577,7 +656,7 @@ def _run_source(ind, src):
 
 
 # sources that return only the newest figures: their cache keeps building up the history
-ACCUMULATE = {"rbi_home", "rbi_press", "nsdl_fpi", "cwc"}
+ACCUMULATE = {"rbi_home", "rbi_press", "rbi_wss", "nsdl_fpi", "cwc"}
 
 
 def cache_file(ind, src):
@@ -605,6 +684,8 @@ def collect(ind, log):
                         cached = fresh               # full-history sources: replace (also drops revised points)
                     write_cache(cache_path, cached)
                     status = f"ok ({len(fresh)} pts)"
+                if src[0] == ind["hand_if_blocked"]:
+                    STATE["ok_" + src[0]] = TODAY.isoformat()
             except Exception as e:                   # noqa: BLE001 - any failure just falls back to cache
                 status = f"failed: {str(e)[:90]}"
         log.append(f"{ind['id']:<14} {tag:<28} {status}; cache {len(cached)} pts")
@@ -816,7 +897,7 @@ def analyse(ind, pts):
     else:
         info["status"], info["signal"] = "info", "none"
         info["status_text"] = "Status needs about 3 months of history - it will appear as data builds up"
-    if (TODAY - last_dt).days > STALE_DAYS.get(ind["freq"], 9999) and not ind["forecast_years"]:
+    if (TODAY - last_dt).days > (ind["stale_days"] or STALE_DAYS.get(ind["freq"], 9999)) and not ind["forecast_years"]:
         info["stale"] = True
         if (TODAY - last_dt).days > 400:   # far too old to judge the economy today
             info["status"], info["signal"] = "nodata", "none"
@@ -852,6 +933,10 @@ def main():
             continue
         raw[ind["id"]], notes, origin = collect(ind, log)
         extra[ind["id"]] = (notes, origin)
+        src = ind["hand_if_blocked"]             # its automatic source has not answered for 10 days: ask for it by hand
+        if src and (TODAY - date.fromisoformat(STATE.get("ok_" + src, "2000-01-01"))).days > 10:
+            ind["by_hand"] = True
+            log.append(f"{ind['id']:<14} {src:<28} no answer for 10 days: card asks for manual entry")
     if not OFFLINE:
         save_state(STATE)   # saved after every cache is written, so no release is skipped
     for ind in INDICATORS:
