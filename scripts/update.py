@@ -563,7 +563,9 @@ MOSPI_GDP = ("https://api.mospi.gov.in/api/nas/getNASData?base_year={}&series=Cu
 
 def fetch_mospi_gdp():
     """Real GDP growth by quarter: base 2011-12 up to March 2023, base 2022-23 after that. Worked out from GDP at
-    constant prices, always within one base, and checked against MoSPI's own rate (which it cuts to one decimal)."""
+    constant prices, always within one base, and checked against MoSPI's own rate (which it cuts to one decimal).
+    The service stopped giving the old base on 31 Dec 2026. Those quarters are final and stay in the saved file, so
+    only the new base has to answer."""
     out = {}
     for base in ("2011-12", "2022-23"):          # the newer base comes last, so it wins where both exist
         level, rate = ({fiscal_quarter_end(int(r["quarter"][1]), int(r["year"][:4])): float(r["constant_price"])
@@ -576,8 +578,8 @@ def fetch_mospi_gdp():
                 if dt in rate and abs(g - rate[dt]) > 0.11:
                     raise ValueError(f"GDP growth for {dt} does not match its rupee figures")
                 out[dt] = round(g, 1)
-    if len(out) < 55:
-        raise ValueError(f"only {len(out)} quarters found")
+    if len(level) < 18 or max(level) not in out:             # the new base, read last: 18 quarters up to Sep 2026
+        raise ValueError(f"only {len(level)} quarters found in the new series")
     return out
 
 
@@ -976,8 +978,8 @@ def _run_source(ind, src):
     raise ValueError(f"unknown source {kind}")
 
 
-# sources that return only the newest figures: their cache keeps building up the history
-ACCUMULATE = {"rbi_home", "rbi_press", "rbi_wss", "mospi_cpi", "pib", "pib_gdp", "pib_kharif", "pib_monsoon", "nsdl_fpi", "cwc"}
+# sources that return only the newest figures, or not always the oldest: their cache keeps the history
+ACCUMULATE = {"rbi_home", "rbi_press", "rbi_wss", "mospi_cpi", "mospi_gdp", "pib", "pib_gdp", "pib_kharif", "pib_monsoon", "nsdl_fpi", "cwc"}
 
 
 def cache_file(ind, src):
