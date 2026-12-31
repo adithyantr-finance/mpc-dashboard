@@ -76,9 +76,9 @@
    "status": "good"
   },
   "iip": {
-   "last_date": "2023-01-01",
-   "last": 5.552647300770763,
-   "status": "nodata"
+   "last_date": "2026-11-01",
+   "last": 2.8,
+   "status": "watch"
   },
   "pmi": {
    "last_date": "2026-11-01",
@@ -101,9 +101,9 @@
    "status": "watch"
   },
   "m3": {
-   "last_date": "2018-12-01",
-   "last": 9.648435526344157,
-   "status": "nodata"
+   "last_date": "2026-12-15",
+   "last": 15.58,
+   "status": "watch"
   },
   "gsec10": {
    "last_date": "2026-12-31",
@@ -112,7 +112,7 @@
   },
   "usdinr": {
    "last_date": "2026-12-31",
-   "last": 93.48699951171875,
+   "last": 93.45999908447266,
    "status": "watch"
   },
   "fpi": {
@@ -162,17 +162,17 @@
   },
   "dxy": {
    "last_date": "2026-12-31",
-   "last": 106.93499755859375,
+   "last": 107.00800323486328,
    "status": "bad"
   },
   "brent": {
    "last_date": "2026-12-31",
-   "last": 88.88999938964844,
+   "last": 88.9000015258789,
    "status": "watch"
   },
   "vix": {
    "last_date": "2026-12-31",
-   "last": 13.40999984741211,
+   "last": 13.387499809265137,
    "status": "good"
   },
   "imf_gdp": {
