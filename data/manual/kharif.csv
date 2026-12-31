@@ -2,9 +2,73 @@
 # Source: Ministry of Agriculture & Farmers Welfare - https://agriwelfare.gov.in/
 # One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
 date,value,note
-2026-07-10,-16.0,Agriculture Ministry weekly coverage via news reports: 531.25 vs 632.69 lakh ha last year (verify)
-2026-07-17,-6.0,Agriculture Ministry weekly coverage via news reports: 658.19 vs 700.47 lakh ha last year (verify)
-2026-07-24,-4.7,Agriculture Ministry weekly coverage via news reports: 787.37 vs 826.19 lakh ha last year (verify)
-2026-08-28,-1.7,Agriculture Ministry weekly coverage via news reports: 1071.1 vs 1090.01 lakh ha last year (verify)
-2026-09-04,-1.6,Agriculture Ministry weekly coverage via news reports: 1086.31 vs 1104.0 lakh ha last year (verify)
-2026-09-11,-1.4,Agriculture Ministry weekly coverage via news reports: 1096.49 vs 1112.54 lakh ha last year (verify)
+2016-07-08,-5.9,Agriculture Ministry (PIB archive 146925): 406.27 vs 431.82 lakh hectares a year earlier
+2016-07-22,3.3,Agriculture Ministry (PIB archive 147561): 692.98 vs 671.01 lakh hectares a year earlier
+2016-07-29,6.3,Agriculture Ministry (PIB archive 148032): 799.51 vs 752.29 lakh hectares a year earlier
+2016-09-09,4.2,Agriculture Ministry (PIB archive 149657): 1054.49 vs 1012.35 lakh hectares a year earlier
+2016-09-16,3.6,Agriculture Ministry via news report (BioVoice News): 1059.48 vs 1022.61 lakh hectares a year earlier (verify)
+2017-07-07,8.9,Agriculture Ministry (PIB release 1494848): 404.27 vs 371.39 lakh hectares a year earlier
+2017-07-14,7.9,Agriculture Ministry (PIB release 1495658): 563.17 vs 521.8 lakh hectares a year earlier
+2017-07-21,1.8,Agriculture Ministry (PIB release 1496791): 685.31 vs 673.41 lakh hectares a year earlier
+2017-08-11,0.7,Agriculture Ministry (PIB release 1499371): 943.45 vs 936.95 lakh hectares a year earlier
+2017-08-18,-0.8,Agriculture Ministry (PIB release 1500078): 976.34 vs 984.57 lakh hectares a year earlier
+2017-08-25,-0.6,Agriculture Ministry (PIB release 1500725): 1013.83 vs 1019.6 lakh hectares a year earlier
+2017-09-01,-0.6,Agriculture Ministry (PIB release 1501472): 1028.14 vs 1034.28 lakh hectares a year earlier
+2017-09-08,-0.8,Agriculture Ministry (PIB release 1502216): 1041.17 vs 1049.87 lakh hectares a year earlier
+2018-07-06,-14.2,Agriculture Ministry (PIB release 1538021): 333.76 vs 388.89 lakh hectares a year earlier
+2018-07-27,-7.5,"RBI, MPC resolution of 1 Aug 2018"
+2018-09-28,-1.9,Agriculture Ministry via news report (MoneyWorks4Me): 1052.38 vs 1072.79 lakh hectares a year earlier (verify)
+2019-08-02,-6.6,"RBI, MPC resolution of 7 Aug 2019"
+2019-08-30,-1.7,Agriculture Ministry via news report (Business Standard): about 1010 vs 1027 lakh hectares a year earlier (verify); RBI says sowing had caught up by 27 Sep
+2020-07-17,21.2,Agriculture Ministry (PIB release 1639340): 691.86 vs 570.86 lakh hectares a year earlier
+2020-07-31,13.9,Agriculture Ministry (PIB release 1642607): 882.18 vs 774.38 lakh hectares a year earlier
+2020-08-14,8.5,Agriculture Ministry (PIB release 1645835): 1015.58 vs 935.7 lakh hectares a year earlier
+2020-08-21,8.6,Agriculture Ministry (PIB release 1647580): 1062.93 vs 979.15 lakh hectares a year earlier
+2020-08-28,7.2,Agriculture Ministry (PIB release 1649216): 1082.22 vs 1009.98 lakh hectares a year earlier
+2020-09-04,6.3,Agriculture Ministry (PIB release 1651248): 1095.38 vs 1030.32 lakh hectares a year earlier
+2020-09-11,5.7,Agriculture Ministry (PIB release 1653302): 1104.54 vs 1045.18 lakh hectares a year earlier
+2020-09-18,5.7,Agriculture Ministry (PIB release 1656192): 1113.63 vs 1053.52 lakh hectares a year earlier
+2020-09-25,4.8,Agriculture Ministry (PIB release 1658997): 1116.88 vs 1066.06 lakh hectares a year earlier
+2021-09-17,-0.8,"Agriculture Ministry presentation on PIB, 21 Sep 2021: 1105.19 vs 1114.5 lakh hectares a year earlier"
+2022-09-23,-1.2,"RBI Governor's statement, 30 Sep 2022"
+2023-07-21,1.2,Agriculture Ministry (PIB release 1942000): 733.42 vs 724.99 lakh hectares a year earlier
+2023-07-28,-0.2,Agriculture Ministry (PIB release 1943892): 830.31 vs 831.65 lakh hectares a year earlier
+2023-08-04,0.4,Agriculture Ministry (PIB release 1945880): 915.46 vs 911.68 lakh hectares a year earlier
+2023-08-11,0.8,Agriculture Ministry (PIB release 1947852): 979.88 vs 972.58 lakh hectares a year earlier
+2023-08-18,0.1,Agriculture Ministry (PIB release 1950123): 1022.51 vs 1021.48 lakh hectares a year earlier
+2023-08-25,0.3,Agriculture Ministry (PIB release 1952062): 1053.59 vs 1049.96 lakh hectares a year earlier
+2023-09-01,0.4,Agriculture Ministry (PIB release 1954081): 1077.82 vs 1073.22 lakh hectares a year earlier
+2023-09-08,0.0,Agriculture Ministry (PIB release 1956284): 1088.5 vs 1088.02 lakh hectares a year earlier
+2023-09-15,0.3,Agriculture Ministry (PIB release 1957620): 1095.43 vs 1091.87 lakh hectares a year earlier
+2023-09-22,0.3,Agriculture Ministry (PIB release 1959592): 1102.99 vs 1099.23 lakh hectares a year earlier
+2024-07-08,14.1,Agriculture Ministry (PIB release 2031557): 378.72 vs 331.9 lakh hectares a year earlier
+2024-07-15,10.3,Agriculture Ministry (PIB release 2033381): 575.13 vs 521.25 lakh hectares a year earlier
+2024-07-19,3.5,Agriculture Ministry (PIB release 2034439): 704.04 vs 680.36 lakh hectares a year earlier
+2024-07-26,2.3,Agriculture Ministry (PIB release 2037611): 811.87 vs 793.63 lakh hectares a year earlier
+2024-08-02,2.9,Agriculture Ministry (PIB release 2040781): 904.6 vs 879.22 lakh hectares a year earlier
+2024-08-12,1.4,Agriculture Ministry (PIB release 2044581): 979.89 vs 966.4 lakh hectares a year earlier
+2024-08-20,2.1,Agriculture Ministry (PIB release 2046974): 1031.56 vs 1010.52 lakh hectares a year earlier
+2024-08-27,1.9,Agriculture Ministry (PIB release 2049147): 1065.08 vs 1044.85 lakh hectares a year earlier
+2024-09-02,1.9,Agriculture Ministry (PIB release 2050935): 1087.33 vs 1066.89 lakh hectares a year earlier
+2024-09-09,2.2,Agriculture Ministry (PIB release 2053185): 1092.33 vs 1069.29 lakh hectares a year earlier
+2024-09-17,2.2,Agriculture Ministry (PIB release 2055662): 1096.65 vs 1072.94 lakh hectares a year earlier
+2024-09-23,1.5,Agriculture Ministry (PIB release 2057972): 1104.63 vs 1088.26 lakh hectares a year earlier
+2025-07-11,6.6,Agriculture Ministry (PIB release 2144621): 597.86 vs 560.59 lakh hectares a year earlier
+2025-07-18,4.1,Agriculture Ministry (PIB release 2146558): 708.31 vs 680.38 lakh hectares a year earlier
+2025-07-25,4.0,Agriculture Ministry (PIB release 2149394): 829.64 vs 797.91 lakh hectares a year earlier
+2025-08-01,5.1,Agriculture Ministry (PIB release 2152401): 932.93 vs 887.97 lakh hectares a year earlier
+2025-08-08,4.0,Agriculture Ministry (PIB release 2155134): 995.63 vs 957.15 lakh hectares a year earlier
+2025-08-15,3.7,Agriculture Ministry (PIB release 2157624): 1039.81 vs 1002.41 lakh hectares a year earlier
+2025-09-05,2.5,Agriculture Ministry (PIB release 2164741): 1105.42 vs 1078.49 lakh hectares a year earlier
+2025-09-12,1.4,Agriculture Ministry (PIB release 2166839): 1110.8 vs 1095.88 lakh hectares a year earlier
+2025-09-26,0.6,Agriculture Ministry (PIB release 2172830): 1120.73 vs 1113.72 lakh hectares a year earlier
+2025-10-03,0.6,Agriculture Ministry (PIB release 2175483): 1121.46 vs 1114.95 lakh hectares a year earlier
+2026-07-10,-16.0,Agriculture Ministry (PIB release 2284230): 531.25 vs 632.69 lakh hectares a year earlier
+2026-07-17,-6.0,Agriculture Ministry (PIB release 2286977): 658.19 vs 700.47 lakh hectares a year earlier
+2026-07-24,-4.7,Agriculture Ministry (PIB release 2290176): 787.37 vs 826.19 lakh hectares a year earlier
+2026-08-07,-1.8,Agriculture Ministry (PIB release 2297504): 967.92 vs 985.89 lakh hectares a year earlier
+2026-08-14,-2.0,Agriculture Ministry (PIB release 2300628): 1016.57 vs 1037.52 lakh hectares a year earlier
+2026-08-21,-1.5,Agriculture Ministry (PIB release 2302874): 1056.7 vs 1072.77 lakh hectares a year earlier
+2026-08-28,-1.7,Agriculture Ministry (PIB release 2305161): 1071.1 vs 1090.01 lakh hectares a year earlier
+2026-09-04,-1.6,Agriculture Ministry (PIB release 2307791): 1086.31 vs 1104 lakh hectares a year earlier
+2026-09-11,-1.4,Agriculture Ministry via news reports: 1096.49 vs 1112.54 lakh hectares a year earlier (verify)

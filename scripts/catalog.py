@@ -468,11 +468,11 @@ INDICATORS = [
 
     # -------------------------------------------------------- MONSOON & AGRI
     dict(id="monsoon", no="21", name="IMD Monsoon Forecast (% of LPA)", group=G_AGRI, unit="%", dp=0, freq="S",
-         release="Seasonal: first forecast mid-April, update late May/June; actual rainfall Jun-Sep",
+         release="Twice a year: first forecast in mid-April, update at the end of May",
          next_hint="First-stage forecast mid-April 2027",
-         refresh="Manual entry (seasonal)", source_name="India Meteorological Department",
+         refresh="Automatic (IMD's forecast on PIB, checked twice a day from April to June) + manual", source_name="India Meteorological Department",
          source_url="https://mausam.imd.gov.in/",
-         auto=[], manual=True, agg="last",
+         auto=[("pib_monsoon", "forecast")], hand_if_blocked="pib_monsoon", manual=True, agg="last",
          bands=[(90, "bad", "hike", "Deficient monsoon - food inflation risk"),
                 (96, "watch", "hold", "Below normal"),
                 (104, "good", "hold", "Normal monsoon"),
@@ -481,7 +481,7 @@ INDICATORS = [
          ref_band=(96, 104, "Normal"),
          up="good",
          up_text="A normal or above-normal monsoon (up to ~110% of LPA) boosts crop output, rural incomes and lowers food inflation.",
-         about="IMD's forecast of June-September rainfall as a % of the Long Period Average (LPA, the 1971-2020 average of ~87 cm). About half of India's farmland is rain-fed, so the monsoon drives food supply and rural demand.",
+         about="IMD's forecast of June-September rainfall as a % of the Long Period Average (LPA, the 1971-2020 average of ~87 cm). Two points a year: the first forecast in April and the update around the end of May, which replaces it. About half of India's farmland is rain-fed, so the monsoon drives food supply and rural demand.",
          read="96-104% = normal, 90-95% = below normal, below 90% = deficient. Spatial and monthly distribution matter as much as the total. El Nino years tend to be weaker.",
          mpc="A poor monsoon forecast is an upside risk to food inflation - a reason for caution before cutting."),
 
@@ -500,18 +500,18 @@ INDICATORS = [
          mpc="Low storage after a weak monsoon raises the risk of rabi crop shortfalls and food inflation next spring."),
 
     dict(id="kharif", no="23", name="Kharif Sowing Area (% change YoY)", group=G_AGRI, unit="%", dp=1, freq="S",
-         release="Weekly during kharif season (Jun-Sep), Ministry of Agriculture & Farmers Welfare",
-         next_hint="Kharif season starts June 2027",
-         refresh="Manual entry (seasonal)", source_name="Ministry of Agriculture & Farmers Welfare",
+         release="Weekly during the sowing season (July to September), Ministry of Agriculture & Farmers Welfare",
+         next_hint="First weekly report of the new season: early July 2027",
+         refresh="Automatic (the ministry's weekly report on PIB, checked twice a day from July to October) + manual", source_name="Ministry of Agriculture & Farmers Welfare",
          source_url="https://agriwelfare.gov.in/",
-         auto=[], manual=True, agg="last",
+         auto=[("pib_kharif", "area")], hand_if_blocked="pib_kharif", manual=True, agg="last",
          bands=[(-5.0, "bad", "hike", "Sowing well behind last year"),
                 (0.0, "watch", "hold", "Sowing slightly behind"),
                 (None, "good", "hold", "Sowing at or ahead of last year")],
          ref_lines=[(0, "Same as last year")],
          up="good",
          up_text="More area sown means a bigger expected harvest (rice, pulses, oilseeds, cotton) and lower food-price risk.",
-         about="Cumulative area sown under kharif (monsoon-season) crops compared with the same date last year. Enter the % change; the actual area (lakh hectares) can go in the note column.",
+         about="Cumulative area sown under kharif (monsoon-season) crops compared with the same date last year. Each point is one weekly report. July swings a lot because sowing has only begun; the last weeks (September) matter most. June is left out, because too little has been sown to compare. For 2018, 2019, 2021 and 2022 only one to three weekly figures were found.",
          read="Look crop by crop: pulses and oilseeds shortfalls matter most for inflation because India imports them.",
          mpc="An early read on autumn food supply."),
 
@@ -624,17 +624,17 @@ INDICATORS = [
          mpc="Strong projected growth gives room to tighten; weak growth with benign inflation gives room to ease."),
 
     # ----------------------------------------------------------- STABILITY
-    dict(id="gnpa", no="26", name="Gross NPA Ratio (Scheduled Commercial Banks)", group=G_STAB, unit="%", dp=1, freq="H",
-         release="Half-yearly, RBI Financial Stability Report (June and December)",
-         refresh="Manual entry", source_name="RBI - Financial Stability Report",
-         source_url="https://www.rbi.org.in/Scripts/FsReports.aspx",
-         auto=[], manual=True, agg="last",
+    dict(id="gnpa", no="26", name="Gross NPA Ratio (Scheduled Commercial Banks)", group=G_STAB, unit="%", dp=2, freq="Q",
+         release="Quarterly figure, quoted in the RBI Governor's statement on MPC day (about two to three months after the quarter)",
+         refresh="Automatic (RBI Governor's statement, same evening) + manual", source_name="RBI - Governor's Statement; Financial Stability Report",
+         source_url="https://www.rbi.org.in/Scripts/Annualpolicy.aspx",
+         auto=[("rbi_press", "gnpa")], hand_if_stale=True, manual=True, agg="last",
          bands=[(3.0, "good", "hold", "Healthy asset quality"),
                 (6.0, "watch", "hold", "Asset quality under strain"),
                 (None, "bad", "cut", "High bad loans - banking stress")],
          up="bad",
          up_text="More bad loans weaken banks, make them cautious lenders and can require government recapitalisation.",
-         about="Non-performing (bad) loans as a share of total loans of scheduled commercial banks. It peaked at 11.2% in March 2018 and fell to multi-decade lows by 2025-26.",
+         about="Non-performing (bad) loans as a share of total loans of scheduled commercial banks. It peaked at 11.5% in March 2018 and fell to multi-decade lows by 2025-26. Each point is the ratio at the end of a quarter (half-yearly up to 2022). Newer figures come from the Governor's statements, older ones from RBI's Financial Stability Report; the two can differ by about 0.1 point.",
          read="Also read net NPAs (after provisions) and the FSR stress-test scenarios.",
          mpc="A healthy banking system transmits policy well. High NPAs blunt rate cuts because banks don't pass them on."),
 ]
@@ -642,8 +642,7 @@ INDICATORS = [
 # Indicators whose latest figure has no working automatic source: their cards show a red
 # "Fill manually" button. Take an id out of this list once its data updates by itself.
 # (hand_if_blocked="..." on an indicator: the button appears by itself if that automatic source, or every one of several, stops answering.)
-BY_HAND = {"pmi", "corp_profit",
-           "monsoon", "reservoir", "kharif", "gnpa"}
+BY_HAND = {"pmi", "corp_profit", "reservoir"}
 
 # fields that are optional
 for _i in INDICATORS:
@@ -661,6 +660,7 @@ for _i in INDICATORS:
     _h = _i.setdefault("hand_if_blocked", ())
     _i["hand_if_blocked"] = (_h,) if isinstance(_h, str) else _h
     _i.setdefault("hand_if_missed", None)        # a calendar event: the button appears if it passed without a new figure
+    _i.setdefault("hand_if_stale", False)        # the button appears once the latest figure is marked old
     _i.setdefault("note_year", False)            # note the financial year next to each automatic figure
     _i.setdefault("fred_until", None)            # use FRED only up to this date
     _i.setdefault("stale_days", None)            # None = the usual limit for its frequency (see STALE_DAYS in update.py)

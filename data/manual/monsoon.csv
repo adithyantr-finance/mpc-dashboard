@@ -2,15 +2,27 @@
 # Source: India Meteorological Department - https://mausam.imd.gov.in/
 # One row per release: date,value,note   (date as YYYY-MM-DD, or YYYY-MM for a monthly figure)
 date,value,note
-2015-04,93,IMD first (April) forecast for the 2015 monsoon
-2016-04,106,IMD first (April) forecast for the 2016 monsoon
-2017-04,96,IMD first (April) forecast for the 2017 monsoon
-2018-04,97,IMD first (April) forecast for the 2018 monsoon
-2019-04,96,IMD first (April) forecast for the 2019 monsoon
-2020-04,100,IMD first (April) forecast for the 2020 monsoon
-2021-04,98,IMD first (April) forecast for the 2021 monsoon
-2022-04,99,IMD first (April) forecast for the 2022 monsoon
-2023-04,96,IMD first (April) forecast for the 2023 monsoon
-2024-04,106,IMD first (April) forecast for the 2024 monsoon
-2025-04,105,IMD first (April) forecast for the 2025 monsoon
-2026-04,92,IMD first (April) forecast for the 2026 monsoon
+2015-04-22,93,IMD first forecast for the 2015 monsoon
+2015-06-02,88,IMD update for the 2015 monsoon
+2016-04-12,106,IMD first forecast for the 2016 monsoon
+2016-06-02,106,IMD update for the 2016 monsoon
+2017-04-18,96,IMD first forecast for the 2017 monsoon
+2017-06-06,98,IMD update for the 2017 monsoon
+2018-04-16,97,IMD first forecast for the 2018 monsoon
+2018-05-30,97,IMD update for the 2018 monsoon
+2019-04-15,96,IMD first forecast for the 2019 monsoon
+2019-05-31,96,IMD update for the 2019 monsoon
+2020-04-15,100,IMD first forecast for the 2020 monsoon
+2020-06-01,102,IMD update for the 2020 monsoon
+2021-04-16,98,IMD first forecast for the 2021 monsoon
+2021-06-01,101,IMD update for the 2021 monsoon
+2022-04-14,99,IMD first forecast for the 2022 monsoon
+2022-05-31,103,IMD update for the 2022 monsoon
+2023-04-11,96,IMD first forecast for the 2023 monsoon
+2023-05-26,96,IMD update for the 2023 monsoon
+2024-04-15,106,IMD first forecast for the 2024 monsoon
+2024-05-27,106,IMD update for the 2024 monsoon
+2025-04-15,105,IMD first forecast for the 2025 monsoon
+2025-05-27,106,IMD update for the 2025 monsoon
+2026-04-13,92,IMD first forecast for the 2026 monsoon
+2026-05-29,90,IMD update for the 2026 monsoon

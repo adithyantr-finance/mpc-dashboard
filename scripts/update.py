@@ -329,6 +329,24 @@ def parse_rbi_press(t, found):
         dt = long_date(m.group(1))
         for field, v in rbi_projections(t, fiscal_year(dt)).items():
             found[field][dt] = v
+        return
+    if re.search(r"Date\s*:\s*[A-Z][a-z]{2} \d{1,2}, \d{4}\s+Governor.s Statement", t):
+        got = gnpa_ratio(t)
+        if got:
+            found["gnpa"][got[0]] = got[1]
+
+
+def gnpa_ratio(t):
+    """(quarter end, gross NPA ratio of banks) from the Governor's statement on MPC day, for example 'GNPA ratio at 1.52 per
+    cent in September 2026' or 'GNPA and NNPA ratios at 2.05 per cent and 0.47 per cent respectively in September 2025'.
+    The statement gives the ratio of non-bank lenders (NBFCs) too, further down; that one is never used."""
+    n = r"(\d+\.\d+) per cent"
+    for m in re.finditer(rf"(?:GNPA|gross non-performing assets?)\b(?:(?!\bfrom\b)[^\d.;]){{0,110}}?{n}(?: and [\d.]+ per cent)?,? ?(?:respectively,? ?)?"
+                         rf"(?:in|as at end-|at end-|as of|as on) ?({'|'.join(MONTH_NAMES)}) (\d{{4}})", t, re.I):
+        if not re.search(r"NBFC|non-bank", t[max(0, m.start() - 400):m.start()]):
+            y, mon = int(m[3]), MONTH_NAMES.index(m[2].title()) + 1
+            return date(y + mon // 12, mon % 12 + 1, 1) - timedelta(days=1), float(m[1])
+    return None
 
 
 def fiscal_year(d):
@@ -390,11 +408,11 @@ _press = {}
 
 def fetch_rbi_press(field):
     """Reads the RBI press releases issued since the last run (once per run, shared by LAF, WACR,
-    forex reserves, bank credit, company sales and RBI's projections): the daily 'Money Market
+    forex reserves, bank credit, company sales, RBI's projections and GNPA): the daily 'Money Market
     Operations', the weekly 'Weekly Statistical Supplement - Extract', the quarterly 'Performance of
-    Private Corporate Business Sector' and the MPC statement."""
+    Private Corporate Business Sector', the MPC's resolution and the Governor's statement."""
     if "v" not in _press:
-        found = {"laf": {}, "wacr": {}, "fxres": {}, "credit": {}, "corp_sales": {}, "rbi_gdp_proj": {}, "rbi_cpi_proj": {}}
+        found = {"laf": {}, "wacr": {}, "fxres": {}, "credit": {}, "corp_sales": {}, "rbi_gdp_proj": {}, "rbi_cpi_proj": {}, "gnpa": {}}
         start = STATE.get("rbi_press_next", 64250)
         nxt, err = scan_numbered(RBI_PR_URL, start, lambda k, raw, t: parse_rbi_press(t, found))
         STATE["rbi_press_next"] = nxt
@@ -563,11 +581,11 @@ def fetch_mospi_gdp():
     return out
 
 
-# ----------------------------------------------------------------- PIB press releases (merchandise trade, GDP)
+# ----------------------------------------------------------------- PIB press releases (trade, GDP, kharif sowing, monsoon)
 PIB_LIST = "https://www.pib.gov.in/allRel.aspx?reg=3&lang=1"        # 'All Press Release': ministry, day, month, year
 PIB_PAGE = "https://www.pib.gov.in/PressReleasePage.aspx?PRID={}"
 PIB_FIELD = "ctl00$ContentPlaceHolder1$ddl"
-PIB_COMMERCE, PIB_STATISTICS = "16", "55"                            # Commerce & Industry; Statistics (MoSPI) in that list
+PIB_COMMERCE, PIB_STATISTICS, PIB_AGRICULTURE, PIB_EARTH_SCIENCES = "16", "55", "27", "67"     # the ministries in that list
 
 
 def pib_form(page):
@@ -606,6 +624,33 @@ def pib_releases(ministry, months):
     return found
 
 
+def read_pib(key, ministry, wanted, read, due):
+    """{date: value} from a ministry's new releases of this month and last month. Every release whose title matches
+    `wanted` is opened once; read(text) returns (date, value), or None if it finds no figure (a value of None means:
+    understood, but not worth a point). A title that matches `due` must hold a figure: if the newest of these cannot be
+    read, this fails, and after 10 days the card asks for the figure by hand."""
+    out, unread, seen, last = {}, None, STATE.get(key, 0), TODAY.replace(day=1) - timedelta(days=1)
+    listed = pib_releases(ministry, [(TODAY.year, TODAY.month), (last.year, last.month)])
+    for prid in sorted(listed):
+        if prid <= STATE.get(key, 0) or not re.search(wanted, listed[prid], re.I):
+            continue
+        t = page_text(http_get(PIB_PAGE.format(prid), timeout=60))
+        try:
+            got = read(t)
+        except ValueError:                          # figures that do not add up count as unreadable
+            got = None
+        if got:
+            out[got[0]], unread, seen = got[1], None, prid
+        elif re.search(due, listed[prid], re.I):
+            unread = prid
+        elif not unread:
+            seen = prid
+    if unread and not out:
+        raise ValueError(f"PIB release {unread} could not be read")
+    STATE[key] = seen                               # only now, so nothing is lost if the site fails halfway
+    return {dt: v for dt, v in out.items() if v is not None}
+
+
 def trade_deficit(t):
     """(month, goods imports minus goods exports in US$ billion) from the ministry's monthly trade release;
     None for any other release. The sentences and the release's own table must give the same two numbers."""
@@ -621,21 +666,9 @@ def trade_deficit(t):
 
 
 def fetch_pib_trade():
-    """Merchandise trade deficit from the Commerce Ministry's release around the 15th: looks through the
-    ministry's releases of this month and last month, and reads each trade release once."""
-    out, last = {}, TODAY.replace(day=1) - timedelta(days=1)
-    listed = pib_releases(PIB_COMMERCE, [(TODAY.year, TODAY.month), (last.year, last.month)])
-    trade = [n for n in sorted(listed) if re.search(r"exports? \(merchandise (?:&|and) services\)", listed[n], re.I)]
-    for prid in trade:
-        if prid <= STATE.get("pib_trade", 0):
-            continue
-        got = trade_deficit(page_text(http_get(PIB_PAGE.format(prid), timeout=60)))
-        if got:
-            out[got[0]] = got[1]
-            STATE["pib_trade"] = prid
-        elif prid == trade[-1]:      # reworded: say so, and after 10 days the card asks for the figure by hand
-            raise ValueError(f"trade release {prid} is worded differently")
-    return out
+    """Merchandise trade deficit from the Commerce Ministry's release around the 15th."""
+    monthly = r"exports? \(merchandise (?:&|and) services\)"
+    return read_pib("pib_trade", PIB_COMMERCE, monthly, trade_deficit, monthly)
 
 
 def gdp_growth(t):
@@ -655,21 +688,70 @@ def gdp_growth(t):
 
 
 def fetch_pib_gdp():
-    """Real GDP growth on release day, from MoSPI's press release (end of February, May, August and November).
-    Looks through the ministry's releases of this month and last month, and reads each GDP release once."""
-    out, last = {}, TODAY.replace(day=1) - timedelta(days=1)
-    listed = pib_releases(PIB_STATISTICS, [(TODAY.year, TODAY.month), (last.year, last.month)])
-    for prid in sorted(listed):
-        title = listed[prid]
-        if prid <= STATE.get("pib_gdp", 0) or not re.search(r"(?i)(?=.*(?:gross domestic product|\bGDP\b|national income))(?=.*\bestimates?\b)", title):
-            continue
-        got = gdp_growth(page_text(http_get(PIB_PAGE.format(prid), timeout=60)))
-        if got:
-            out[got[0]] = got[1]
-        elif re.match(r"(?i)(?!corrigendum).*estimates? of (?:gross domestic product|GDP) for (?:the \w+ quarter|Q ?[1-4])", title):
-            raise ValueError(f"GDP release {prid} is worded differently")
-        STATE["pib_gdp"] = prid
-    return out
+    """Real GDP growth on release day, from MoSPI's press release (end of February, May, August and November)."""
+    return read_pib("pib_gdp", PIB_STATISTICS, r"(?=.*(?:gross domestic product|\bGDP\b|national income))(?=.*\bestimates?\b)", gdp_growth,
+                    r"^(?!corrigendum).*estimates? of (?:gross domestic product|GDP) for (?:the \w+ quarter|Q ?[1-4])")
+
+
+def pib_date(t):
+    """The day a press release was issued."""
+    d, m, y = re.search(r"Posted On: (\d{1,2}) ([A-Z]{3}) (\d{4})", t).groups()
+    return date(int(y), MONTHS[m.title()], int(d))
+
+
+def report_date(t):
+    """The 'as on' date of a weekly report (2026-08-28, 14.08.2026 or 4 September 2026); the day it was issued if there
+    is none, or if it lies more than two weeks before the issue."""
+    issued = pib_date(t)
+    for on in re.findall(r"as on (\d{4}-\d\d-\d\d|\d\d\.\d\d\.\d{4}|\d{1,2} ?(?:st|nd|rd|th)? [A-Z][a-z]+,? \d{4})", t):
+        for form in ("%Y-%m-%d", "%d.%m.%Y", "%d %B %Y"):
+            try:
+                d = datetime.strptime(re.sub(r"(?<=\d) ?(?:st|nd|rd|th)\b|,", "", on), form).date()
+            except ValueError:
+                continue
+            if 0 <= (issued - d).days <= 14:
+                return d
+    return issued
+
+
+def kharif_change(t):
+    """(report date, % change on last year) from the Agriculture Ministry's weekly kharif report. Its last row, for example
+    'Total 1104.46 1086.31 1104.00 -17.69', gives the normal area, this year, last year and the difference in lakh hectares.
+    Some weeks have more columns, so this year and last year are the two neighbours whose difference comes right after them.
+    Until last year's area reaches 300 lakh hectares (early July) the change means little and gives no point."""
+    for row in re.findall(r"\bTotal ((?:-?\d+\.\d+ ){3,9})", t) if re.search("kharif", t, re.I) else ():
+        v = [float(x) for x in row.split()]
+        for now, ago, diff in zip(v, v[1:], v[2:]):
+            if min(now, ago) > 20 and abs(now - ago - diff) < 0.03:
+                return report_date(t), round((now / ago - 1) * 100, 1) if ago >= 300 else None
+    return None
+
+
+def fetch_pib_kharif():
+    """Kharif sowing compared with last year, from the ministry's weekly report (July to early October)."""
+    if not 7 <= TODAY.month <= 10:
+        return {}
+    return read_pib("pib_kharif", PIB_AGRICULTURE, r"^(?!.*\b(?:summer|rabi)\b).*(?:\bsow(?:n|ing)\b|area coverage)", kharif_change,
+                    r"^(?!.*\b(?:summer|rabi)\b)(?=.*kharif).*(?:\bsow(?:n|ing)\b|area coverage)")
+
+
+def monsoon_forecast(t):
+    """(issue date, June-September rain as % of the long period average) from IMD's forecast for the whole country:
+    '... for the country as a whole is likely to be 90% of the Long Period Average (LPA) with a model error of 4%'.
+    A sentence that names the country wins over one that does not; if two different figures still fit, none is used."""
+    found = [(int(m[1]), "country" in t[max(0, m.start() - 110):m.start()].lower()) for m in re.finditer(
+        r"\b(\d{2,3}) ?(?:%|per ?cent) of (?:the )?(?:long[ -]?period average|LPA)(?: ?\(LPA\))?,? with an? (?:model )?error", t, re.I)]
+    got = {x for x, country in found if country} or {x for x, _ in found}
+    if len(got) > 1:
+        raise ValueError("more than one seasonal figure in the forecast")
+    return (pib_date(t), float(got.pop())) if got else None
+
+
+def fetch_pib_monsoon():
+    """IMD's monsoon forecast: the first one in mid-April and the update at the end of May."""
+    if not 4 <= TODAY.month <= 6:
+        return {}
+    return read_pib("pib_monsoon", PIB_EARTH_SCIENCES, r"monsoon|long range forecast", monsoon_forecast, r"long range forecast.*season")
 
 
 def xlsx_sheet(blob, want):
@@ -883,6 +965,10 @@ def _run_source(ind, src):
         return fetch_pib_trade()
     if kind == "pib_gdp":
         return fetch_pib_gdp()
+    if kind == "pib_kharif":
+        return fetch_pib_kharif()
+    if kind == "pib_monsoon":
+        return fetch_pib_monsoon()
     if kind == "nsdl_fpi":
         return fetch_nsdl_fpi()
     if kind == "cwc":
@@ -891,7 +977,7 @@ def _run_source(ind, src):
 
 
 # sources that return only the newest figures: their cache keeps building up the history
-ACCUMULATE = {"rbi_home", "rbi_press", "rbi_wss", "mospi_cpi", "pib", "pib_gdp", "nsdl_fpi", "cwc"}
+ACCUMULATE = {"rbi_home", "rbi_press", "rbi_wss", "mospi_cpi", "pib", "pib_gdp", "pib_kharif", "pib_monsoon", "nsdl_fpi", "cwc"}
 
 
 def cache_file(ind, src):
@@ -1191,6 +1277,8 @@ def main():
     out = []
     for ind in INDICATORS:
         pts, info = analyse(ind, raw[ind["id"]])
+        if ind["hand_if_stale"] and info.get("stale"):      # its source works but has not given a new figure for too long
+            ind["by_hand"] = True
         notes, origin = extra[ind["id"]]
         meta = {k: v for k, v in ind.items() if k not in ("auto",)}
         meta["auto_sources"] = [f"{s[0]}:{s[1]}" for s in ind["auto"]]
