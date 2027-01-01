@@ -1,24 +1,24 @@
 {
  "ind": {
   "repo": {
-   "last_date": "2026-12-31",
+   "last_date": "2027-01-01",
    "last": 6.0,
    "status": "info"
   },
   "laf": {
-   "last_date": "2026-12-30",
-   "last": -2.614277,
+   "last_date": "2026-12-31",
+   "last": -1.509607,
    "status": "bad"
   },
   "wacr": {
-   "last_date": "2026-12-30",
-   "last": 6.04,
+   "last_date": "2026-12-31",
+   "last": 6.27,
    "status": "info"
   },
   "wacr_spread": {
-   "last_date": "2026-12-30",
-   "last": 4.0000000000000036,
-   "status": "good"
+   "last_date": "2026-12-31",
+   "last": 26.999999999999957,
+   "status": "bad"
   },
   "crr": {
    "last_date": "2027-01-01",
@@ -32,7 +32,7 @@
   },
   "tbill91": {
    "last_date": "2027-01-01",
-   "last": 6.087,
+   "last": 6.1077,
    "status": "info"
   },
   "real_rate": {
@@ -112,7 +112,7 @@
   },
   "usdinr": {
    "last_date": "2027-01-01",
-   "last": 93.55500030517578,
+   "last": 93.555,
    "status": "watch"
   },
   "fpi": {
@@ -121,8 +121,8 @@
    "status": "good"
   },
   "fxres": {
-   "last_date": "2026-12-18",
-   "last": 700.87,
+   "last_date": "2026-12-25",
+   "last": 702.429,
    "status": "bad"
   },
   "trade": {
@@ -132,7 +132,7 @@
   },
   "cad": {
    "last_date": "2025-12-31",
-   "last": -0.517469460281285,
+   "last": -0.517469,
    "status": "good"
   },
   "monsoon": {
@@ -152,7 +152,7 @@
   },
   "us10y": {
    "last_date": "2026-12-31",
-   "last": 5.199999809265137,
+   "last": 5.2,
    "status": "bad"
   },
   "fedfunds": {
@@ -162,17 +162,17 @@
   },
   "dxy": {
    "last_date": "2026-12-31",
-   "last": 107.44000244140625,
+   "last": 107.440002,
    "status": "bad"
   },
   "brent": {
    "last_date": "2026-12-31",
-   "last": 90.33000183105469,
+   "last": 90.330002,
    "status": "bad"
   },
   "vix": {
    "last_date": "2027-01-01",
-   "last": 13.364999771118164,
+   "last": 13.365,
    "status": "good"
   },
   "imf_gdp": {

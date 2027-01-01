@@ -1,33 +1,33 @@
-Run 2027-01-01 20:48 IST
+Run 2027-01-01 21:08 IST
 sheet          google-sheet:Entry           ok (2 rows); 2 values used
-repo           rbi_home:repo                failed: 'repo' not found on RBI homepage; cache 11 pts
-laf            rbi_press:laf                ok (0 pts); cache 7 pts
+repo           rbi_home:repo                ok (1 pts); cache 12 pts
+laf            rbi_press:laf                ok (20 pts); cache 22 pts
 wacr           fred:IRSTCI01INM156N         ok (707 pts); cache 707 pts
-wacr           rbi_press:wacr               ok (0 pts); cache 4 pts
-crr            rbi_home:crr                 failed: 'crr' not found on RBI homepage; cache 12 pts
-slr            rbi_home:slr                 failed: 'slr' not found on RBI homepage; cache 12 pts
-tbill91        rbi_home:tbill91             failed: 'tbill91' not found on RBI homepage; cache 12 pts
+wacr           rbi_press:wacr               ok (15 pts); cache 16 pts
+crr            rbi_home:crr                 ok (1 pts); cache 12 pts
+slr            rbi_home:slr                 ok (1 pts); cache 12 pts
+tbill91        rbi_home:tbill91             ok (1 pts); cache 12 pts
 cpi            fred:INDCPIALLMINMEI         ok (807 pts); cache 807 pts
 cpi            mospi_cpi:general            ok (2 pts); cache 155 pts
 core           mospi_cpi:core               ok (2 pts); cache 155 pts
 food           mospi_cpi:food               ok (2 pts); cache 155 pts
 fuel           mospi_cpi:fuel               ok (2 pts); cache 155 pts
-infl_exp       rbi_iesh:median1y            no new release; cache 90 pts
+infl_exp       rbi_iesh:median1y            ok (7 pts); cache 90 pts
 gdp            fred:NGDPRNSAXDCINQ          ok (86 pts); cache 86 pts
 gdp            pib_gdp:growth               ok (0 pts); cache 1 pts
 gdp            mospi_gdp:growth             ok (14 pts); cache 58 pts
 iip            fred:INDPROINDMISMEI         ok (334 pts); cache 334 pts
 iip            mospi:iip                    ok (163 pts); cache 163 pts
 corp_sales     rbi_press:corp_sales         ok (0 pts); cache 0 pts
-credit         rbi_press:credit             ok (0 pts); cache 1 pts
-m3             rbi_wss:m3                   ok (0 pts); cache 700 pts
+credit         rbi_press:credit             ok (2 pts); cache 2 pts
+m3             rbi_wss:m3                   ok (2 pts); cache 700 pts
 gsec10         fred:INDIRLTLT01STM          ok (180 pts); cache 180 pts
-gsec10         rbi_home:gsec10              failed: 'gsec10' not found on RBI homepage; cache 12 pts
+gsec10         rbi_home:gsec10              ok (1 pts); cache 12 pts
 usdinr         fred:DEXINUS                 ok (13529 pts); cache 13529 pts
-usdinr         rbi_home:usdinr              failed: 'usdinr' not found on RBI homepage; cache 12 pts
+usdinr         rbi_home:usdinr              ok (1 pts); cache 12 pts
 usdinr         yahoo:INR=X                  ok (5987 pts); cache 5987 pts
 fpi            nsdl_fpi:total               ok (12 pts); cache 12 pts
-fxres          rbi_press:fxres              ok (0 pts); cache 1 pts
+fxres          rbi_press:fxres              ok (4 pts); cache 4 pts
 trade          pib:trade                    ok (0 pts); cache 2 pts
 trade          fred_diff:XTIMVA01INM667N    ok (442 pts); cache 442 pts
 cad            worldbank:BN.CAB.XOKA.GD.ZS  ok (51 pts); cache 51 pts
