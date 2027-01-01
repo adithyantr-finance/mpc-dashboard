@@ -1,7 +1,7 @@
 {
  "ind": {
   "repo": {
-   "last_date": "2027-01-01",
+   "last_date": "2027-01-02",
    "last": 6.0,
    "status": "info"
   },
@@ -21,17 +21,17 @@
    "status": "bad"
   },
   "crr": {
-   "last_date": "2027-01-01",
+   "last_date": "2027-01-02",
    "last": 3.0,
    "status": "info"
   },
   "slr": {
-   "last_date": "2027-01-01",
+   "last_date": "2027-01-02",
    "last": 18.0,
    "status": "info"
   },
   "tbill91": {
-   "last_date": "2027-01-01",
+   "last_date": "2027-01-02",
    "last": 6.1077,
    "status": "info"
   },
@@ -41,7 +41,7 @@
    "status": "bad"
   },
   "term_spread": {
-   "last_date": "2027-01-01",
+   "last_date": "2027-01-02",
    "last": 126.98999999999998,
    "status": "good"
   },
@@ -106,13 +106,13 @@
    "status": "watch"
   },
   "gsec10": {
-   "last_date": "2027-01-01",
+   "last_date": "2027-01-02",
    "last": 7.2699,
    "status": "info"
   },
   "usdinr": {
-   "last_date": "2027-01-01",
-   "last": 93.555,
+   "last_date": "2027-01-02",
+   "last": 93.6409,
    "status": "watch"
   },
   "fpi": {
@@ -171,8 +171,8 @@
    "status": "bad"
   },
   "vix": {
-   "last_date": "2027-01-01",
-   "last": 13.365,
+   "last_date": "2026-12-31",
+   "last": 13.37,
    "status": "good"
   },
   "imf_gdp": {

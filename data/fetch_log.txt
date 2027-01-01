@@ -1,12 +1,12 @@
-Run 2027-01-01 21:09 IST
+Run 2027-01-02 03:54 IST
 sheet          google-sheet:Entry           ok (2 rows); 2 values used
-repo           rbi_home:repo                ok (1 pts); cache 12 pts
-laf            rbi_press:laf                ok (0 pts); cache 22 pts
+repo           rbi_home:repo                ok (1 pts); cache 13 pts
+laf            rbi_press:laf                ok (1 pts); cache 22 pts
 wacr           fred:IRSTCI01INM156N         ok (707 pts); cache 707 pts
 wacr           rbi_press:wacr               ok (0 pts); cache 16 pts
-crr            rbi_home:crr                 ok (1 pts); cache 12 pts
-slr            rbi_home:slr                 ok (1 pts); cache 12 pts
-tbill91        rbi_home:tbill91             ok (1 pts); cache 12 pts
+crr            rbi_home:crr                 ok (1 pts); cache 13 pts
+slr            rbi_home:slr                 ok (1 pts); cache 13 pts
+tbill91        rbi_home:tbill91             ok (1 pts); cache 13 pts
 cpi            fred:INDCPIALLMINMEI         ok (807 pts); cache 807 pts
 cpi            mospi_cpi:general            ok (2 pts); cache 155 pts
 core           mospi_cpi:core               ok (2 pts); cache 155 pts
@@ -22,9 +22,9 @@ corp_sales     rbi_press:corp_sales         ok (0 pts); cache 0 pts
 credit         rbi_press:credit             ok (0 pts); cache 2 pts
 m3             rbi_wss:m3                   ok (0 pts); cache 700 pts
 gsec10         fred:INDIRLTLT01STM          ok (180 pts); cache 180 pts
-gsec10         rbi_home:gsec10              ok (1 pts); cache 12 pts
+gsec10         rbi_home:gsec10              ok (1 pts); cache 13 pts
 usdinr         fred:DEXINUS                 ok (13529 pts); cache 13529 pts
-usdinr         rbi_home:usdinr              ok (1 pts); cache 12 pts
+usdinr         rbi_home:usdinr              ok (1 pts); cache 13 pts
 usdinr         yahoo:INR=X                  ok (5987 pts); cache 5987 pts
 fpi            nsdl_fpi:total               ok (12 pts); cache 12 pts
 fxres          rbi_press:fxres              ok (0 pts); cache 4 pts
@@ -40,7 +40,7 @@ fedfunds       fred:FEDFUNDS                ok (869 pts); cache 869 pts
 dxy            yahoo:DX-Y.NYB               ok (7078 pts); cache 7078 pts
 brent          fred:DCOILBRENTEU            ok (9160 pts); cache 9160 pts
 brent          yahoo:BZ=F                   ok (4836 pts); cache 4836 pts
-vix            yahoo:^INDIAVIX              ok (4614 pts); cache 4614 pts
+vix            yahoo:^INDIAVIX              ok (4613 pts); cache 4613 pts
 imf_gdp        imf:NGDP_RPCH                ok (52 pts); cache 52 pts
 rbi_cpi_proj   rbi_press:rbi_cpi_proj       ok (0 pts); cache 0 pts
 rbi_gdp_proj   rbi_press:rbi_gdp_proj       ok (0 pts); cache 0 pts
