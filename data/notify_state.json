@@ -112,12 +112,12 @@
   },
   "usdinr": {
    "last_date": "2027-01-01",
-   "last": 93.7658,
+   "last": 93.5625,
    "status": "watch"
   },
   "fpi": {
-   "last_date": "2026-11-01",
-   "last": 17.65,
+   "last_date": "2026-12-01",
+   "last": 4.052,
    "status": "good"
   },
   "fxres": {
@@ -162,17 +162,17 @@
   },
   "dxy": {
    "last_date": "2026-12-31",
-   "last": 107.44300079345703,
+   "last": 107.44000244140625,
    "status": "bad"
   },
   "brent": {
    "last_date": "2026-12-31",
-   "last": 90.25,
+   "last": 90.33000183105469,
    "status": "bad"
   },
   "vix": {
-   "last_date": "2026-12-30",
-   "last": 13.390000343322754,
+   "last_date": "2027-01-01",
+   "last": 13.260000228881836,
    "status": "good"
   },
   "imf_gdp": {
