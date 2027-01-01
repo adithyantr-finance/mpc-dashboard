@@ -81,8 +81,8 @@
    "status": "watch"
   },
   "pmi": {
-   "last_date": "2026-11-01",
-   "last": 55.7,
+   "last_date": "2026-12-01",
+   "last": 56.5,
    "status": "good"
   },
   "corp_sales": {
@@ -112,7 +112,7 @@
   },
   "usdinr": {
    "last_date": "2027-01-01",
-   "last": 93.5625,
+   "last": 93.55500030517578,
    "status": "watch"
   },
   "fpi": {
@@ -172,7 +172,7 @@
   },
   "vix": {
    "last_date": "2027-01-01",
-   "last": 13.260000228881836,
+   "last": 13.364999771118164,
    "status": "good"
   },
   "imf_gdp": {

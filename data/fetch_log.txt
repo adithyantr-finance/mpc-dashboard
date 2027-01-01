@@ -1,5 +1,5 @@
-Run 2027-01-01 15:28 IST
-sheet          google-sheet:Entry           ok (1 rows); 1 values used
+Run 2027-01-01 20:48 IST
+sheet          google-sheet:Entry           ok (2 rows); 2 values used
 repo           rbi_home:repo                failed: 'repo' not found on RBI homepage; cache 11 pts
 laf            rbi_press:laf                ok (0 pts); cache 7 pts
 wacr           fred:IRSTCI01INM156N         ok (707 pts); cache 707 pts
