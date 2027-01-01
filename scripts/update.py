@@ -4,6 +4,8 @@ computes status / statistics, and writes data/dashboard.js (read by the web page
 
 Run:  python scripts/update.py            (fetch + build)
       python scripts/update.py --offline  (build from cached + manual data only)
+      python scripts/update.py --check       (GitHub's hourly look: is there anything to do? builds nothing)
+      python scripts/update.py --sheet-only  (read your Google Sheet, take everything else from the saved data)
 
 Only the Python standard library is used. Reading the CWC reservoir bulletin also needs
 'pypdf' (pip install pypdf); without it, or when CWC refuses the connection (it refuses
@@ -17,12 +19,10 @@ import math
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
-import zipfile
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -41,6 +41,8 @@ SEED = os.path.join(DATA, "seed")            # older history typed in from offic
 SHEET_CACHE = os.path.join(AUTO, "sheet_entries.csv")
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"
 OFFLINE = "--offline" in sys.argv
+SHEET_ONLY = "--sheet-only" in sys.argv       # new typed values only: no other website is contacted
+FULL_EVERY = timedelta(hours=5)               # GitHub's hourly check asks for a full fetch once the last is this old
 
 
 # ----------------------------------------------------------------- helpers
@@ -154,16 +156,20 @@ def fetch_yahoo(symbol):
 
 
 _rbi_cache = {}
+RBI_SITE = "https://www.rbi.org.in/"
 
 
 def rbi_home_values():
     """Reads the 'Current Rates' panel of the RBI homepage."""
     if "v" in _rbi_cache:
         return _rbi_cache["v"]
-    html = http_get("https://www.rbi.org.in/")
+    html = _rbi_cache["html"] = http_get(RBI_SITE)
     text = re.sub(r"<[^>]+>", " ", html)
     text = re.sub(r"&nbsp;|&#160;", " ", text)
     text = re.sub(r"\s+", " ", text)
+    # RBI's new website (1 Jan 2027) keeps the rates as a list of "label", "value" pairs inside the page
+    for label, value in re.findall(r'"label":"((?:[^"\\]|\\.)*)","value":"([^"]*)"', html):
+        text += f" ; {json.loads(chr(34) + label + chr(34))} : {value}"
     v = {}
 
     def grab(pattern, key):
@@ -253,46 +259,61 @@ def fetch_imf(code):
         return {date(int(y), 12, 31): float(v) for y, v in vals.items() if v is not None}
 
 
-# ----------------------------------------------------------------- RBI releases (numbered pages)
-STATE = {}   # scan positions, loaded in main() and saved at the end of an online run
-RBI_PR_URL = "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid={}"
-RBI_PUB_URL = "https://www.rbi.org.in/Scripts/PublicationsView.aspx?id={}"
-RBI_REF = {"Referer": "https://www.rbi.org.in/"}
-ISSUED = re.compile(r"Date\s*:\s*[A-Z][a-z]{2} \d{1,2}, \d{4}")   # every issued release carries one
+# ----------------------------------------------------------------- RBI press releases and surveys
+STATE = {}   # what was already read, loaded in main() and saved at the end of an online run
+RBI_API = "https://services.rbi.org.in/content/api/v1/"   # the open data service that fills RBI's web pages (new website, 1 Jan 2027)
+RBI_KINDS = {   # words in a press release's title -> the indicators read from it
+    r"money market operations": ("laf", "wacr"),
+    r"weekly statistical supplement": ("fxres", "credit", "m3"),
+    r"resolution.{0,8}monetary policy committee": ("rbi_cpi_proj", "rbi_gdp_proj"),
+    r"governor.?s statement": ("gnpa",),
+    r"private corporate (?:business )?sector": ("corp_sales",)}
 
 
-def rbi_page(url):
-    """(raw html, text) of an RBI release page, or None if that number is not issued yet."""
-    raw = http_get(url, timeout=60, headers=RBI_REF)
-    t = page_text(raw)
-    return (raw, t) if ISSUED.search(t) else None
-
-
-def scan_numbered(url_fmt, start, handle, limit=250, batch=6):
-    """RBI numbers its press releases and publications in order. Reads start, start+1, ... and calls
-    handle(number, raw, text) for every issued page; stops where the numbers run out (peeking a
-    little further ahead to step over a skipped number). Returns (next number to read, error)."""
-    nxt, n, reach = start, start, start
+def rbi_json(path, page):
+    """One answer of RBI's data service. It is sometimes overloaded (error 502), so a failed request is repeated once;
+    after that the same data is looked for inside the web page that shows it."""
+    for again in (True, False):
+        try:
+            return json.loads(http_get(RBI_API + path))
+        except Exception as e:   # noqa: BLE001
+            problem = e if isinstance(e, OSError) else ValueError("RBI's website refused the request (this is not 'nothing new')")
+            if again:
+                time.sleep(4)
     try:
-        while n < start + limit:
-            nums = list(range(n, min(n + batch, start + limit)))
-            with ThreadPoolExecutor(len(nums)) as ex:
-                pages = list(ex.map(lambda k: rbi_page(url_fmt.format(k)), nums))
-            for k, pg in zip(nums, pages):
-                if pg:
-                    handle(k, *pg)
-                    nxt = k + 1
-            n = nums[-1] + 1
-            if n - nxt >= 5 and n > reach:
-                ahead = [n + 3, n + 10, n + 25]
-                with ThreadPoolExecutor(3) as ex:
-                    hits = [k for k, pg in zip(ahead, ex.map(lambda k: rbi_page(url_fmt.format(k)), ahead)) if pg]
-                if not hits:
-                    break
-                reach = max(hits)
-        return nxt, None
-    except Exception as e:   # noqa: BLE001 - keep what was read before the problem
-        return nxt, e
+        inside = re.search(r'<script[^>]*id="ng-state"[^>]*>(.*?)</script>', http_get(RBI_SITE + page), re.S)
+        return next(v["body"] for k, v in json.loads(inside[1]).items() if f"/api/v1/{path.split('?')[0]}?" in k and v.get("status") == 200)
+    except Exception:   # noqa: BLE001
+        raise problem from None
+
+
+def rbi_item(slug):
+    """(date, text) of one release or survey: 'Date : Jan 01, 2027 <title> <text of the page>'."""
+    j = rbi_json(slug + "?lang=en", slug)
+    parts = [x["data"] for x in j["sections"] if isinstance(x.get("data"), dict)]
+    issued = date.fromisoformat(next(p["date_iso"] for p in parts if p.get("date_iso"))[:10])
+    body = " ".join(p[k] for p in parts for k in ("body", "description") if isinstance(p.get(k), str))
+    return issued, f"Date : {issued:%b %d, %Y} {page_text(j['title'])} {page_text(body)}"
+
+
+def rbi_list(since):
+    """([(date, number, title, address)] of the press releases dated `since` or later, whether the list is complete)."""
+    out = []
+    try:
+        for page in range(1, 13):
+            items = rbi_json(f"listing/items?page={page}&per_page=50&sort=newest&content_type=press_releases&lang=en", "press-releases")["items"]
+            out += [(date.fromisoformat(x["date_iso"][:10]), x["nid"], page_text(x["title"]), x["slug"]) for x in items if x.get("slug")]
+            if not items or items[-1]["date_iso"][:10] < since.isoformat():
+                break
+        return [x for x in out if x[0] >= since], True
+    except Exception:   # noqa: BLE001
+        if out:
+            return [x for x in out if x[0] >= since], False
+        html = _rbi_cache.get("html") or ""          # the home page shows the newest nine or so
+        links = dict.fromkeys(re.findall(r'href="/?(press-releases/([a-z0-9\-]+)-(\d+))"', html))
+        if not links:
+            raise
+        return [(TODAY, int(n), words.replace("-", " "), slug) for slug, words, n in links], False
 
 
 def parse_rbi_press(t, found):
@@ -300,23 +321,33 @@ def parse_rbi_press(t, found):
     m = re.search(r"Money Market Operations as on (\w+\.? \d{1,2}, \d{4})", t)
     if m:   # daily: LAF position and the call money rate (WACR)
         dt = long_date(m.group(1))
+        # the day is printed again beside today's operations: RBI's page for 30 Dec 2026 carries the figures of the 28th
+        day = re.search(r"\bMSF\W{0,6}(?:[A-Z][a-z]{2}, )?(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})", t)
+        if not day or date(int(day[3]), int(day[2]), int(day[1])) != dt:
+            raise ValueError(f"the page for {dt} shows the operations of {day[0][-10:] if day else 'no day'}")
         c = re.search(r"I\. Call Money\s+[\d,]+(?:\.\d+)?\s+(\d+(?:\.\d+)?)\s", t)
         if c:
             found["wacr"][dt] = float(c.group(1))
         f = re.search(r"F\. Net liquidity injected \(outstanding including today.s operations\)\s*"
-                      r"(?:\[[^\]]*\])?\*?\s*(-?[\d,]+(?:\.\d+)?)", t)
-        if f:   # RBI reports net injection (+); the dashboard shows surplus liquidity as positive, in lakh crore
-            found["laf"][dt] = -num(f.group(1)) / 1e5
+                      r"(?:\[[^\]]*\])?\s*\*?\s*(-?[\d,]+(?:\.\d+)?)", t)
+        if not f:
+            raise ValueError("the daily LAF release has a new layout")
+        # RBI reports net injection (+); the dashboard shows surplus liquidity as positive, in lakh crore
+        found["laf"][dt] = -num(f.group(1)) / 1e5
         return
     if re.search(r"Weekly Statistical Supplement\s*[–-]\s*Extract", t):
         m = re.search(r"Foreign Exchange Reserves\*?\s+Item\s+As on (\w+\.? \d{1,2}, \d{4}).{0,400}?"
                       r"1 Total Reserves\s+(-?[\d,]+)\s+(-?[\d,]+)", t)
-        if m:   # US$ million -> US$ billion
-            found["fxres"][long_date(m.group(1))] = num(m.group(3)) / 1000
+        if not m:
+            raise ValueError("the weekly release has a new layout")
+        found["fxres"][long_date(m.group(1))] = num(m.group(3)) / 1000   # US$ million -> US$ billion
         m = re.search(r"Business in India.{0,40}?Outstanding as on (\w+\.? \d{1,2}, \d{4}).{0,1500}?"
                       r"7\.1a Growth \(Per cent\)\s+((?:-?[\d.]+\s+){4}-?[\d.]+)", t)
         if m:   # last column = year-on-year growth of bank credit
             found["credit"][long_date(m.group(1))] = float(m.group(2).split()[-1])
+        m = wss_m3(t)
+        if m:
+            found["m3"][m[0]] = m[1]
         return
     m = re.search(r"Performance of (?:the )?Private Corporate (?:Business )?Sector during Q([1-4])\s*:\s*(\d{4})-\d{2}", t, re.I)
     if m:   # quarterly: sales growth of listed private non-financial companies, all companies together
@@ -403,42 +434,17 @@ def corp_sales_growth(t):
     return v if -70 <= v <= 150 else None
 
 
-_press = {}
-
-
-def fetch_rbi_press(field):
-    """Reads the RBI press releases issued since the last run (once per run, shared by LAF, WACR,
-    forex reserves, bank credit, company sales, RBI's projections and GNPA): the daily 'Money Market
-    Operations', the weekly 'Weekly Statistical Supplement - Extract', the quarterly 'Performance of
-    Private Corporate Business Sector', the MPC's resolution and the Governor's statement."""
-    if "v" not in _press:
-        found = {"laf": {}, "wacr": {}, "fxres": {}, "credit": {}, "corp_sales": {}, "rbi_gdp_proj": {}, "rbi_cpi_proj": {}, "gnpa": {}}
-        start = STATE.get("rbi_press_next", 64250)
-        nxt, err = scan_numbered(RBI_PR_URL, start, lambda k, raw, t: parse_rbi_press(t, found))
-        STATE["rbi_press_next"] = nxt
-        _press["v"] = err if (err and nxt == start) else found
-    if isinstance(_press["v"], Exception):
-        raise _press["v"]
-    return _press["v"][field]
-
-
-# ----------------------------------------------------------------- RBI weekly tables (broad money, M3)
-RBI_WSS_URL = "https://www.rbi.org.in/Scripts/WSSView.aspx?Id={}"
-
-
 def wss_m3(t):
-    """(date, year-on-year growth of M3) from the weekly table 'Money Stock: Components and Sources';
-    None for any other table. M3 is its first row: 12 numbers, the last one being the growth rate.
-    The rate must agree with the amounts in the same row, so if RBI changes the layout the dashboard
-    shows no new figure rather than a wrong one."""
-    h = re.search(r"Date\s*:\s*([A-Z][a-z]{2} \d{1,2}, \d{4})\s+Money Stock\s*:\s*Components and Sources"
-                  r"(.{0,700}?)\s1 2 3 4 5 6 7 8 9 10 11 12\s+M\s?3\b[*#^]?\s+(.{0,300})", t)
+    """(date, year-on-year growth of M3) from the table 'Money Stock: Components and Sources' of the weekly release.
+    M3 is its first row: 12 numbers, the last one being the growth rate. The rate must agree with the amounts in the
+    same row, so if RBI changes the layout the dashboard shows no new figure rather than a wrong one."""
+    h = re.search(r"Money Stock\s*:\s*Components and Sources(.{0,700}?)\s1 2 3 4 5 6 7 8 9 10 11 12\s+M\s?3\b[*#^]?\s+(.{0,300})", t)
     if not h:
         return None
-    issued = long_date(h.group(1))
-    days = [(MONTHS[m], int(day)) for m, day in re.findall(r"\b([A-Z][a-z]{2})[a-z]*\.?\s?(\d{1,2})\b", h.group(2).split("Amount")[0])
+    issued = long_date(re.match(r"Date : (\w+ \d+, \d+)", t)[1])
+    days = [(MONTHS[m], int(day)) for m, day in re.findall(r"\b([A-Z][a-z]{2})[a-z]*\.?\s?(\d{1,2})\b", h.group(1).split("Amount")[0])
             if m in MONTHS]                      # 'Mar. 31 Dec. 15': the last one is the latest fortnight
-    vals = [0.0 if x in "-–−—" else num(re.sub("[–−—]", "-", x)) for x in h.group(3).split()[:12]]
+    vals = [0.0 if x in "-–−—" else num(re.sub("[–−—]", "-", x)) for x in h.group(2).split()[:12]]
     now, change, growth = vals[1], vals[10], vals[11]
     if abs(change / (now - change) * 100 - growth) > 0.15:
         raise ValueError("M3 growth does not match the amounts in its own row")
@@ -446,25 +452,59 @@ def wss_m3(t):
     return (dt if dt <= issued else dt.replace(year=dt.year - 1)), growth
 
 
-def fetch_rbi_wss():
-    """Reads the tables of each new Weekly Statistical Supplement (about 15 every Friday, numbered in
-    order) and picks out M3 growth, which RBI updates every fortnight."""
-    found, start = {}, STATE.get("rbi_wss_next", 28929)
+_press = {}
 
-    def handle(k, raw, t):
+
+def read_rbi_press():
+    """Reads the RBI press releases issued since the last run and keeps what the dashboard needs: the daily 'Money Market
+    Operations', the 'Weekly Statistical Supplement - Extract', the quarterly 'Performance of Private Corporate Business
+    Sector', the MPC's resolution and the Governor's statement. A release that cannot be read is tried again at the next
+    runs, for 45 days. Returns ({field: {date: value}}, {field: what went wrong})."""
+    found, wrong = {f: {} for fields in RBI_KINDS.values() for f in fields}, {}
+    done = STATE.setdefault("rbi_read", {})      # number of each release already read -> its date
+    start = date.fromisoformat(STATE.get("rbi_read_to") or (TODAY - timedelta(days=14)).isoformat())
+    since = max(start, TODAY - timedelta(days=38)) - timedelta(days=7)   # a week again: RBI sometimes adds older releases later
+    listed, complete = rbi_list(since)
+    wanted = sorted({(day, n, slug, fields) for day, n, title, slug in listed    # a set: the list can repeat a release
+                     for words, fields in RBI_KINDS.items() if re.search(words, title, re.I)})
+    newest = {fields: n for day, n, slug, fields in wanted}
+    unread, silent, stopped = [], 0, None
+    for day, n, slug, fields in wanted:          # oldest first, one at a time
+        if str(n) in done:
+            continue
         try:
-            got = wss_m3(t)
-        except (ValueError, IndexError, ZeroDivisionError) as e:   # unreadable table: note it, carry on with the next
-            print(f"   ! RBI weekly table {k} not used: {e}")
-            return
-        if got:
-            found[got[0]] = got[1]
+            if silent >= 3:                      # RBI's website stopped answering: leave the rest for the next run
+                raise stopped
+            issued, t = rbi_item(slug)
+            silent = 0
+            parse_rbi_press(t, found)
+            done[str(n)] = issued.isoformat()
+        except Exception as e:   # noqa: BLE001 - keep the others
+            if isinstance(e, OSError):
+                silent, stopped = silent + 1, e
+            unread.append(day)
+            if n == newest[fields]:              # an older one is no gap that the card would notice
+                wrong.update(dict.fromkeys(fields, e))
+            print(f"   ! RBI release not used: {slug[-70:]}: {str(e)[:80]}")
+    if complete:
+        STATE["rbi_read_to"] = min(unread + [TODAY]).isoformat()
+    STATE["rbi_read"] = {n: day for n, day in done.items() if day >= (TODAY - timedelta(days=60)).isoformat()}
+    return found, wrong
 
-    nxt, err = scan_numbered(RBI_WSS_URL, start, handle)
-    STATE["rbi_wss_next"] = nxt
-    if err and nxt == start:
-        raise err
-    return found
+
+def fetch_rbi_press(field):
+    """One field of the press releases, which are read once per run and shared by nine indicators."""
+    if "v" not in _press:
+        try:
+            _press["v"] = read_rbi_press()
+        except Exception as e:   # noqa: BLE001
+            _press["v"] = e
+    if isinstance(_press["v"], Exception):
+        raise _press["v"]
+    found, wrong = _press["v"]
+    if field in wrong and not found[field]:
+        raise wrong[field]
+    return found[field]
 
 
 # ----------------------------------------------------------------- MoSPI data service (industrial production)
@@ -756,69 +796,29 @@ def fetch_pib_monsoon():
     return read_pib("pib_monsoon", PIB_EARTH_SCIENCES, r"monsoon|long range forecast", monsoon_forecast, r"long range forecast.*season")
 
 
-def xlsx_sheet(blob, want):
-    """{row: {column letter: value}} for the first sheet whose name contains `want`."""
-    z = zipfile.ZipFile(io.BytesIO(blob))
-    m_ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
-    r_ns = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
-    shared = []
-    if "xl/sharedStrings.xml" in z.namelist():
-        shared = ["".join(t.text or "" for t in si.iter(m_ns + "t"))
-                  for si in ET.fromstring(z.read("xl/sharedStrings.xml")).iter(m_ns + "si")]
-    sheets = ET.fromstring(z.read("xl/workbook.xml")).iter(m_ns + "sheet")
-    rid = next(s.get(r_ns + "id") for s in sheets if want.lower() in s.get("name", "").lower())
-    target = next(r.get("Target") for r in ET.fromstring(z.read("xl/_rels/workbook.xml.rels")) if r.get("Id") == rid)
-    path = target.lstrip("/") if target.startswith("/") else "xl/" + target
-    rows = {}
-    for c in ET.fromstring(z.read(path)).iter(m_ns + "c"):
-        col = re.match(r"[A-Z]+", c.get("r")).group(0)
-        v = c.find(m_ns + "v")
-        if v is not None:
-            val = shared[int(v.text)] if c.get("t") == "s" else v.text
-        else:
-            val = "".join(t.text or "" for t in c.iter(m_ns + "t")) or None
-        rows.setdefault(int(c.get("r")[len(col):]), {})[col] = val
-    return rows
+IESH_TABLE = (r"Household Inflation Expectations\W+Current Perception, Three Months and One Year Ahead Expectations Current Perception "
+              r"Three Months ahead Expectation One Year ahead Expectation (?:Mean Median ){3}(?:Estimate SE ){6}(.+?) Note")
 
 
-def iesh_series(blob):
-    """Sheet 'T2 Household IE': column C = survey round (Excel date), K = 1-year-ahead median."""
-    out = {}
-    for row in xlsx_sheet(blob, "Household IE").values():
-        try:
-            serial, val = float(row.get("C")), float(row.get("K"))
-        except (TypeError, ValueError):
-            continue
-        if 30000 < serial < 80000:
-            dt = date(1899, 12, 30) + timedelta(days=int(serial))
-            out[date(dt.year, dt.month, 1)] = round(val, 1)   # as RBI publishes it
-    if len(out) < 20:
-        raise ValueError("IESH sheet layout changed")
+def iesh_table(t):
+    """{survey month: median inflation expected one year ahead} from Table 3 of RBI's household survey: one row per round,
+    'Nov-26' and 12 numbers (mean and median, each with its error, for now, three months and one year ahead)."""
+    m = re.search(IESH_TABLE, t)
+    rows = re.findall(r"([A-Z][a-z]{2})-(\d{2})((?: \d+\.\d+){12})(?= |$)", m[1]) if m else []
+    out = {date(2000 + int(yy), MONTHS[mon], 1): float(nums.split()[10]) for mon, yy, nums in rows}
+    if len(out) < 3:
+        raise ValueError("the household survey's Table 3 has a new layout")
     return out
 
 
-def fetch_rbi_iesh(cache_file):
-    """Household inflation expectations: watches the RBI publications for each new IESH round
-    and reads the whole time series from its Excel file. Returns None when nothing is new."""
-    latest = STATE.get("iesh_xlsx", "https://rbidocs.rbi.org.in/rdocs/content/docs/IESH04122026_F.xlsx")
-
-    def handle(k, raw, t):
-        nonlocal latest
-        head = t[ISSUED.search(t).start():][:300]
-        m = re.search(r'href="([^"]*IESH[^"]*\.xlsx)"', raw, re.I) or re.search(r'href="([^"]+\.xlsx)"', raw, re.I)
-        if "Inflation Expectations Survey" in head and m:
-            latest = urllib.parse.urljoin("https://www.rbi.org.in/", m.group(1))
-
-    start = STATE.get("rbi_pub_next", 24300)
-    nxt, err = scan_numbered(RBI_PUB_URL, start, handle)
-    STATE["rbi_pub_next"] = nxt
-    STATE["iesh_xlsx"] = latest
-    if latest == STATE.get("iesh_read") and os.path.exists(cache_file):
-        if err and nxt == start:
-            raise err
+def fetch_rbi_iesh():
+    """Household inflation expectations: the last few rounds, from the page of the newest survey. None when nothing is new."""
+    newest = rbi_json("listing/items?page=1&per_page=10&sort=newest&content_type=publications&series=40464&lang=en",
+                      "publications/inflation-expectations-survey-households-bi-monthly")["items"][0]["slug"]
+    if newest == STATE.get("iesh_read"):
         return None
-    pts = iesh_series(http_bytes(latest, timeout=90, headers=RBI_REF))
-    STATE["iesh_read"] = latest
+    pts = iesh_table(rbi_item(newest)[1])
+    STATE["iesh_read"] = newest
     return pts
 
 
@@ -954,9 +954,9 @@ def _run_source(ind, src):
     if kind == "rbi_press":
         return fetch_rbi_press(src[1])
     if kind == "rbi_iesh":
-        return fetch_rbi_iesh(cache_file(ind, src))
+        return fetch_rbi_iesh()
     if kind == "rbi_wss":
-        return fetch_rbi_wss()
+        return fetch_rbi_press("m3")
     if kind == "mospi":
         return fetch_mospi_iip()
     if kind == "mospi_cpi":
@@ -979,7 +979,7 @@ def _run_source(ind, src):
 
 
 # sources that return only the newest figures, or not always the oldest: their cache keeps the history
-ACCUMULATE = {"rbi_home", "rbi_press", "rbi_wss", "mospi_cpi", "mospi_gdp", "pib", "pib_gdp", "pib_kharif", "pib_monsoon", "nsdl_fpi", "cwc"}
+ACCUMULATE = {"rbi_home", "rbi_press", "rbi_wss", "rbi_iesh", "mospi_cpi", "mospi_gdp", "pib", "pib_gdp", "pib_kharif", "pib_monsoon", "nsdl_fpi", "cwc"}
 
 
 def cache_file(ind, src):
@@ -995,12 +995,13 @@ def collect(ind, log):
         cache_path = cache_file(ind, src)
         cached = read_cache(cache_path)
         status = "cached"
-        if not OFFLINE:
+        if not OFFLINE and not SHEET_ONLY:
             try:
                 fresh = run_source(ind, src)
                 if fresh is None:
                     status = "no new release"
                 else:
+                    fresh = {dt: round(v, 6) for dt, v in fresh.items()}   # as saved, so a rebuild from saved data gives the same page
                     if src[0] in ACCUMULATE:
                         cached.update(fresh)         # newest figures only: build history up over time
                     else:
@@ -1054,9 +1055,8 @@ def parse_entry_date(s):
     return d(s)
 
 
-def load_sheet_entries(log):
-    """Reads the Entry tab of your Google Sheet through its web app (needs SHEET_PASSCODE).
-    On any problem the last good copy (data/auto/sheet_entries.csv) is used, so values never vanish."""
+def sheet_rows():
+    """The rows of your Google Sheet's Entry tab, through its web app; None if it is not set up. Raises on a problem."""
     url = ""
     try:
         with open(os.path.join(ROOT, "assets", "config.js"), encoding="utf-8") as f:
@@ -1065,27 +1065,49 @@ def load_sheet_entries(log):
     except OSError:
         pass
     pw = os.environ.get("SHEET_PASSCODE", "").strip()
+    if not (url and pw) or OFFLINE:
+        return None
+    req = urllib.request.Request(url, data=json.dumps({"action": "entries", "passcode": pw}).encode(),
+                                 headers={"Content-Type": "text/plain;charset=utf-8", "User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        j = json.loads(r.read().decode("utf-8"))
+    if not j.get("ok"):
+        raise ValueError(j.get("error", "web app said no"))
+    return j.get("rows", [])
+
+
+def sheet_text(rows):
+    """The rows as they are saved in data/auto/sheet_entries.csv."""
+    f = io.StringIO(newline="")
+    w = csv.writer(f)
+    w.writerow(["date", "indicator", "value", "note"])
+    w.writerows(rows)
+    return f.getvalue()
+
+
+def saved_sheet():
+    """The rows of the last saved copy, or None if there is none yet."""
+    if not os.path.exists(SHEET_CACHE):
+        return None
+    with open(SHEET_CACHE, encoding="utf-8", newline="") as f:
+        return list(csv.reader(f))[1:]
+
+
+def load_sheet_entries(log):
+    """Reads the Entry tab of your Google Sheet through its web app (needs SHEET_PASSCODE).
+    On any problem the last good copy (data/auto/sheet_entries.csv) is used, so values never vanish."""
     rows, status = None, "not set up (no web app URL / SHEET_PASSCODE secret)"
-    if url and pw and not OFFLINE:
-        try:
-            req = urllib.request.Request(url, data=json.dumps({"action": "entries", "passcode": pw}).encode(),
-                                         headers={"Content-Type": "text/plain;charset=utf-8", "User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=60) as r:
-                j = json.loads(r.read().decode("utf-8"))
-            if not j.get("ok"):
-                raise ValueError(j.get("error", "web app said no"))
-            rows = j.get("rows", [])
+    try:
+        rows = sheet_rows()
+        if rows is not None:
             os.makedirs(AUTO, exist_ok=True)
             with open(SHEET_CACHE, "w", encoding="utf-8", newline="") as f:
-                w = csv.writer(f)
-                w.writerow(["date", "indicator", "value", "note"])
-                w.writerows(rows)
+                f.write(sheet_text(rows))
             status = f"ok ({len(rows)} rows)"
-        except Exception as e:   # noqa: BLE001
-            status = f"failed: {str(e)[:90]}"
+    except Exception as e:   # noqa: BLE001
+        status = f"failed: {str(e)[:90]}"
     if rows is None and os.path.exists(SHEET_CACHE):
-        with open(SHEET_CACHE, encoding="utf-8") as f:
-            rows = list(csv.reader(f))[1:]
+        rows = saved_sheet()
         status += f"; using last saved copy ({len(rows)} rows)"
     ids = {i["id"] for i in INDICATORS if not i["derived"]}
     by_name = {i["name"].lower(): i["id"] for i in INDICATORS}
@@ -1249,6 +1271,37 @@ def ensure_manual_templates():
             f.write("date,value,note\n")
 
 
+# ----------------------------------------------------------------- GitHub's hourly check
+def check():
+    """Decides what this hourly run has to do, without building anything:
+    'full'  = the last full fetch is more than five hours old, 'sheet' = the Google Sheet has changed, 'no' = nothing."""
+    now = datetime.now(timezone.utc)
+    try:
+        age = now - datetime.fromisoformat(load_state()["full_run"])
+    except (KeyError, ValueError, TypeError):
+        age = None                                   # never recorded: fetch everything now
+    if age is None or age >= FULL_EVERY or age < timedelta(0):
+        need, why = "full", "the last full update was " + (f"{age.total_seconds() / 3600:.1f} hours ago" if age else "not recorded")
+    else:
+        try:
+            rows = sheet_rows()
+            if rows is None:
+                need, why = "no", "the Google Sheet is not set up here (SHEET_PASSCODE secret missing)"
+            elif list(csv.reader(io.StringIO(sheet_text(rows), newline="")))[1:] != (saved_sheet() or []):
+                need, why = "sheet", f"the Google Sheet has changed ({len(rows)} rows now)"
+            else:
+                need, why = "no", f"the Google Sheet has not changed ({len(rows)} rows)"
+        except Exception as e:                       # noqa: BLE001 - try again at the next check
+            need, why = "no", f"the Google Sheet did not answer: {' '.join(str(e).split())[:90]}"
+        why += f"; last full update {age.total_seconds() / 3600:.1f} hours ago"
+    say = {"full": "Full update", "sheet": "Adding your typed values", "no": "Nothing to do"}[need]
+    print(f"::notice title={say}::{why}")            # shown on the run's page on GitHub
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"need={need}\n")
+    return need
+
+
 # ----------------------------------------------------------------- main
 def main():
     ensure_manual_templates()
@@ -1266,10 +1319,11 @@ def main():
                 ind["by_hand"] = True
                 log.append(f"{ind['id']:<14} {past[-1]} brought no figure: card asks for manual entry")
         src = ind["hand_if_blocked"]             # no automatic source of this card has answered for 10 days: ask for it by hand
-        if src and all((TODAY - date.fromisoformat(STATE.get("ok_" + s, "2000-01-01"))).days > 10 for s in src):
+        if src and all((TODAY - date.fromisoformat(STATE.setdefault("ok_" + s, TODAY.isoformat()))).days > 10 for s in src):
             ind["by_hand"] = True
             log.append(f"{ind['id']:<14} {'/'.join(src):<28} no answer for 10 days: card asks for manual entry")
-    if not OFFLINE:
+    if not OFFLINE and not SHEET_ONLY:
+        STATE["full_run"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         save_state(STATE)   # saved after every cache is written, so no release is skipped
     for ind in INDICATORS:
         if ind["derived"]:
@@ -1324,12 +1378,15 @@ def main():
     with open(os.path.join(DATA, "history.json"), "w", encoding="utf-8") as f:
         json.dump({"generated": payload["generated"], "start": HIST_START.isoformat(), "indicators": hist},
                   f, ensure_ascii=False, separators=(",", ":"))
-    with open(os.path.join(DATA, "fetch_log.txt"), "w", encoding="utf-8") as f:
-        f.write(f"Run {payload['generated']}{' (offline)' if OFFLINE else ''}\n" + "\n".join(log) + "\n")
+    if SHEET_ONLY:          # keep the last full run's log and add to it what came from the Sheet
+        log = [ln for ln in log if ln.startswith("sheet ")]
+    with open(os.path.join(DATA, "fetch_log.txt"), "a" if SHEET_ONLY else "w", encoding="utf-8") as f:
+        f.write(("\n" if SHEET_ONLY else "") + f"Run {payload['generated']}{' (offline)' if OFFLINE else ' (typed values only)' if SHEET_ONLY else ''}\n"
+                + "\n".join(log) + "\n")
     print("\n".join(log))
     have = sum(1 for i in out if i["n"])
     print(f"\nBuilt data/dashboard.js - {have}/{len(out)} indicators have data.")
 
 
 if __name__ == "__main__":
-    main()
+    check() if "--check" in sys.argv else main()

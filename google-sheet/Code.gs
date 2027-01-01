@@ -21,7 +21,7 @@ const DASHBOARD_LINK = "https://adithyantr-finance.github.io/mpc-dashboard/";
 const ENTRY_HEADERS = ["Date", "Indicator", "Value", "Note", "Added via", "Added at"];
 const ORIGIN_NAMES = {
   yahoo: "Yahoo Finance", fred: "FRED", fred_diff: "FRED (computed)", rbi_home: "RBI website", worldbank: "World Bank", imf: "IMF",
-  rbi_press: "RBI press release", rbi_iesh: "RBI household survey file", nsdl_fpi: "NSDL", cwc: "CWC bulletin",
+  rbi_press: "RBI press release", rbi_iesh: "RBI household survey", nsdl_fpi: "NSDL", cwc: "CWC bulletin",
   manual: "Typed in (GitHub file)", sheet: "Typed in (this Sheet)", seed: "Typed in (RBI announcements)", computed: "Computed",
 };
 const FILL_TEXT = "✎ Fill manually";   // same red label as on the dashboard cards
@@ -233,7 +233,7 @@ function setPasscode() {
 function showHelp() {
   SpreadsheetApp.getUi().alert("MPC Dashboard",
     "• Type new values in the Entry tab: Date (2026-12 or 2026-12-31), Indicator (pick from list), Value, Note.\n" +
-    "• The dashboard picks them up at its next update (about 8 AM and 6 PM IST).\n" +
+    "• The dashboard looks for new values about once an hour; they usually show within a few hours.\n" +
     "• Latest, History, Monthly and Indicators are rebuilt automatically - don't type in them.\n" +
     "• Wrong entry? Delete or fix the row in Entry. File > Version history shows every change.",
     SpreadsheetApp.getUi().ButtonSet.OK);
@@ -249,7 +249,7 @@ function writeHelp_() {
     ["ENTRY - the only tab you type in"],
     ["  Date: 2026-12 for a monthly figure, 2026-12-31 for a day or the last day of a quarter."],
     ["  Indicator: pick from the list. Value: number only (6.21, not 6.21%). Note: optional (e.g. 'MoSPI release 12-Jan')."],
-    ["  The dashboard reads this tab at its next update (about 8 AM and 6 PM IST). A value here beats any other source for the same date."],
+    ["  The dashboard looks at this tab about once an hour, so a new value usually shows within a few hours. A value here beats any other source for the same date."],
     ["  To fix a mistake, edit or delete the row. File > Version history shows every change."],
     [""],
     ["LATEST - one row per indicator. HISTORY - every observation since 2000. MONTHLY - one column per indicator, good for charts."],
@@ -259,7 +259,7 @@ function writeHelp_() {
     ["Status and MPC lean are learning aids based on RBI targets and long-run ranges, not official assessments."],
     [""],
     ["'How it updates' (Latest and Indicators tabs): " + FILL_TEXT + " (in red) = no automatic source gives the latest figure, so type it in Entry after each release."],
-    ["  Automatic = fetched by the dashboard twice a day. Computed = worked out from other indicators."],
+    ["  Automatic = fetched by the dashboard several times a day. Computed = worked out from other indicators."],
   ];
   sh.getRange(1, 1, lines.length, 1).setValues(lines);
   sh.getRange("A1").setFontWeight("bold").setFontSize(14);

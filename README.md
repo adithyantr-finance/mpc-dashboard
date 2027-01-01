@@ -4,7 +4,7 @@ A free, self-updating dashboard of 39 macroeconomic indicators for Monetary Poli
 It runs on GitHub, needs no paid service, and keeps working without Claude.
 
 - **Website**: GitHub Pages (free)
-- **Daily data refresh**: GitHub Actions, twice a day (08:00 and 18:00 IST), plus every time you edit a data file
+- **Data refresh**: GitHub Actions, by itself. About once an hour it looks for new values in your Google Sheet, and it fetches all sources again when the last full update is more than 5 hours old. It also updates every time you edit a data file. GitHub often starts these checks late, so allow a few hours
 - **Data**: Yahoo Finance, RBI website, FRED, World Bank and IMF (automatic), plus CSV files you update by hand for releases that have no free feed
 
 ---
@@ -59,6 +59,8 @@ You get an email when each one is due. Then use **＋ Add value** on the indicat
    - Value: the number only (no % sign). Trade deficit as a positive number. LAF: positive = surplus.
 3. Click **Commit changes**. The dashboard rebuilds itself within about 3 minutes.
 
+A value added with **＋ Add value** or in the Google Sheet shows by itself, usually within a few hours. To see it in about 3 minutes, open **Actions → Update data and publish dashboard → Run workflow**.
+
 Each indicator's detail page shows its exact file name and an example line.
 
 ---
@@ -75,8 +77,8 @@ Each indicator's detail page shows its exact file name and an example line.
 | Kharif sowing (Agriculture Ministry's weekly report on PIB, July to October) | | |
 | IMD monsoon forecast (IMD's April and May releases on PIB) | | |
 | LAF, WACR, forex reserves, bank credit, corporate sales growth, RBI inflation and GDP projections, GNPA ratio (RBI press releases) | | |
-| Broad money M3 (RBI weekly tables) | | |
-| Household inflation expectations (RBI survey file) | | |
+| Broad money M3 (RBI weekly press release) | | |
+| Household inflation expectations (RBI survey page) | | |
 | FPI flows (NSDL) | | |
 | US Fed funds rate (FRED), IMF GDP forecast (IMF DataMapper) | | |
 | Current account % of GDP (World Bank, annual) | | |
@@ -85,13 +87,13 @@ A value you type in always wins over an automatic one for the same date.
 
 Core inflation is not published by MoSPI. It is worked out from MoSPI's indices with RBI's definition (no food and beverages, no household fuel and, since January 2026, no petrol, diesel or CNG).
 
-If MoSPI's data service or PIB ever stops answering for 10 days, the red **✎ Fill manually** button and the release-day email come back by themselves for the cards that depend on it. (GDP uses both, so it asks only if both are silent.) The two RBI projections ask for a figure if an MPC meeting has passed and none was found, and GNPA asks if its latest figure is more than about six and a half months old.
+If MoSPI's data service, PIB or RBI's press releases ever stop answering for 10 days, the red **✎ Fill manually** button and the release-day email come back by themselves for the cards that depend on it. (GDP uses both, so it asks only if both are silent.) The two RBI projections ask for a figure if an MPC meeting has passed and none was found, and GNPA asks if its latest figure is more than about six and a half months old.
 
 ---
 
 ## 3b. Email alerts
 
-GitHub sends the alerts through your Gmail (checked at 08:00 and 18:00 IST):
+GitHub sends the alerts through your Gmail (checked several times a day, at each full update):
 
 | Email | When |
 |---|---|
@@ -165,7 +167,7 @@ assets/config.js           your GitHub repository name (optional)
 data/manual/*.csv          values you enter by hand
 data/auto/*.csv            cached automatic data (don't edit)
 data/dashboard.js / .json  built data the page reads (don't edit)
-data/fetch_log.txt         what each data source returned on the last run
+data/fetch_log.txt         what each data source returned on the last full run, and typed values added since
 scripts/catalog.py         indicator definitions: explanations, thresholds, sources
 scripts/update.py          fetches data and builds the dashboard
 scripts/notify.py          email alerts and countdowns
@@ -174,7 +176,7 @@ scripts/build_notes.js     builds the study notes from notes/src
 notes/src/*.md             study note text (edit these)
 notes/*.html, notes/word/  built study note pages and Word files (don't edit)
 notes/img/                 diagrams used in the notes
-.github/workflows/update.yml  the twice-daily automatic update
+.github/workflows/update.yml  the automatic update (hourly look, full update every 5 hours or more)
 ```
 
 To change a good/watch/bad threshold or an explanation, edit `scripts/catalog.py`.

@@ -492,8 +492,8 @@
           throw new Error(j.error || "Not saved.");
         }
         msg.className = "addmsg small ok";
-        const run = CFG.githubRepo ? ` <a href="https://github.com/${CFG.githubRepo}/actions/workflows/update.yml" target="_blank" rel="noopener">Update now ↗</a> (Run workflow)` : "";
-        msg.innerHTML = `✔ ${esc(j.message || "Saved.")} It will show here after the next update (about 8 AM / 6 PM IST).${run}`;
+        const run = CFG.githubRepo ? ` Want it sooner? <a href="https://github.com/${CFG.githubRepo}/actions/workflows/update.yml" target="_blank" rel="noopener">Update now ↗</a>, then press Run workflow (about 3 minutes).` : "";
+        msg.innerHTML = `✔ ${esc(j.message || "Saved.")} It will show here by itself, usually within a few hours.${run}`;
         f.value.value = ""; f.note.value = "";
       } catch (e) {
         msg.className = "addmsg small err";
