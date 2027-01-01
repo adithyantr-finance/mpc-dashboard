@@ -2,8 +2,7 @@ name: Update data and publish dashboard
 
 on:
   schedule:
-    - cron: "30 2 * * *"      # every day at 08:00 IST
-    - cron: "30 12 * * *"     # and at 18:00 IST (after most Indian releases)
+    - cron: "23 * * * *"      # every hour: a quick look for new typed values (GitHub often starts these late or skips some)
   push:
     branches: [main]          # rebuild whenever you edit a manual CSV or the page
   workflow_dispatch:          # "Run workflow" button in the Actions tab
@@ -18,12 +17,33 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: update-and-deploy
-  cancel-in-progress: false
-
 jobs:
+  # The hourly look, about 15 seconds. It reads only your Google Sheet and decides what the "update" job does:
+  #   full  = the last full fetch is more than 5 hours old, sheet = you typed something new, no = nothing (job skipped)
+  check:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      need: ${{ steps.look.outputs.need }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: look
+        run: python3 scripts/update.py --check
+        env:
+          SHEET_PASSCODE: ${{ secrets.SHEET_PASSCODE }}
+
+  # Runs after the hourly look if there is something to do, and always after an upload or "Run workflow".
+  # If the look itself breaks, this runs in full, so the data never stops because of it.
   update:
+    needs: check
+    if: ${{ !cancelled() && needs.check.outputs.need != 'no' }}
+    concurrency:
+      group: update-and-deploy
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -38,7 +58,7 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch data and build dashboard
-        run: python scripts/update.py
+        run: python scripts/update.py ${{ needs.check.outputs.need == 'sheet' && '--sheet-only' || '' }}
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           SHEET_PASSCODE: ${{ secrets.SHEET_PASSCODE }}   # reads the Entry tab of your Google Sheet
