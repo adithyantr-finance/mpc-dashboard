@@ -4,7 +4,7 @@ A free, self-updating dashboard of 39 macroeconomic indicators for Monetary Poli
 It runs on GitHub, needs no paid service, and keeps working without Claude.
 
 - **Website**: GitHub Pages (free)
-- **Data refresh**: GitHub Actions, by itself. About once an hour it looks for new values in your Google Sheet, and it fetches all sources again when the last full update is more than 5 hours old. It also updates every time you edit a data file. GitHub often starts these checks late, so allow a few hours
+- **Data refresh**: GitHub Actions, by itself. Your Google Sheet starts an update within 5 minutes of a new value (after the one-time link in [google-sheet/SETUP.md](google-sheet/SETUP.md), step 8). GitHub's own timer also fetches all sources a few times a day. It is set for every hour, but GitHub skips most of those runs. An update also starts every time you edit a data file
 - **Data**: Yahoo Finance, RBI website, FRED, World Bank and IMF (automatic), plus CSV files you update by hand for releases that have no free feed
 
 ---
@@ -59,7 +59,7 @@ You get an email when each one is due. Then use **＋ Add value** on the indicat
    - Value: the number only (no % sign). Trade deficit as a positive number. LAF: positive = surplus.
 3. Click **Commit changes**. The dashboard rebuilds itself within about 3 minutes.
 
-A value added with **＋ Add value** or in the Google Sheet shows by itself, usually within a few hours. To see it in about 3 minutes, open **Actions → Update data and publish dashboard → Run workflow**.
+A value added with **＋ Add value** or in the Google Sheet shows by itself, usually in 5 to 15 minutes. If it does not, look at cell H1 of the Sheet's Entry tab, or open **Actions → Update data and publish dashboard → Run workflow**.
 
 Each indicator's detail page shows its exact file name and an example line.
 

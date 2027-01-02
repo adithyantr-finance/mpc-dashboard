@@ -51,6 +51,27 @@ Add a repository secret at
 2. Enter the month, value and passcode → **Save to Sheet**. The row appears in the **Entry** tab.
 3. **Actions → Update data and publish dashboard → Run workflow**. When it's green, the value is on the dashboard.
 
+## 8. Let the Sheet start the update (values show in 5 to 15 minutes)
+GitHub's own timer skips most of its runs. With this step your Sheet tells GitHub about a new value itself.
+
+**Make a key on GitHub**
+1. Open this page (name, 1 year and the one permission are already filled in):
+   https://github.com/settings/personal-access-tokens/new?name=MPC+Dashboard+Sheet&description=Lets+my+Google+Sheet+start+the+dashboard+update&expires_in=366&actions=write
+2. **Repository access → Only select repositories →** choose **mpc-dashboard**.
+3. Under **Permissions**, check that **Actions** says **Read and write**.
+4. **Generate token**, then copy the key. It starts with `github_pat_` and GitHub shows it only once.
+
+**Give it to the Sheet**
+1. In the Sheet: **MPC Dashboard → 3. Connect to GitHub (faster updates)**.
+2. Paste the key and press **OK**. You should see **Connected ✔**, and one test update starts.
+
+Good to know:
+- The key can only start, stop or clear runs of this one repository. It cannot change your files.
+- Treat it like a password: never put it in a cell, a chat or a screenshot.
+- It is kept in the script's settings. People with **Viewer** access cannot see it, but an **Editor** could, so share the Sheet as Viewer only.
+- Cell **H1** of the Entry tab shows the last result. When the key expires after a year, H1 says so: make a new one the same way.
+- To stop it, choose the same menu item and type `OFF`, then delete the key on GitHub.
+
 ## Everyday use
 - Add values with **＋ Add value** on the dashboard, or type them in the **Entry** tab:
   `Date` (2026-12 or 2026-12-31) · `Indicator` (pick from the list) · `Value` (number only) · `Note`.
